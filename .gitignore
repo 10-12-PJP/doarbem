@@ -1,0 +1,45 @@
+# Java e Maven
+backend/target/
+*.class
+
+# Logs
+*.log
+logs/
+
+# Uploads locais
+backend/uploads/
+uploads/
+
+# Variáveis e arquivos locais
+.env
+.env.*
+!.env.example
+application-local.properties
+application-local.yml
+application-local.yaml
+
+# IntelliJ IDEA
+.idea/
+*.iml
+
+# Eclipse e STS
+.classpath
+.project
+.settings/
+.springBeans
+.sts4-cache/
+
+# VS Code
+.vscode/
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Node, caso seja utilizado futuramente
+node_modules/
+
+# Arquivos temporários
+*.tmp
+*.temp

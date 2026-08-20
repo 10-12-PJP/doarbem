@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Criar conta | DoarBem</title>
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/auth.css" />
+    <link rel="icon" href="../assets/logo-icon.svg" type="image/svg+xml" />
+  </head>
+
+  <body class="auth-body">
+    <header class="auth-header">
+      <div class="container auth-header-container">
+        <a href="../index.html" class="logo">
+          <span class="logo-icon" aria-hidden="true"></span>
+          <span class="logo-text">Doar<span>Bem</span></span>
+        </a>
+
+        <a href="../index.html" class="back-home">
+          <span
+            class="icon icon-sm"
+            data-icon="arrow-left"
+            aria-hidden="true"
+          ></span>
+          <span class="back-home-text">Voltar para o início</span>
+        </a>
+      </div>
+    </header>
+
+    <main class="auth-main register-main">
+      <div class="container register-container">
+        <section class="page-header register-header">
+          <span class="section-subtitle">Faça parte da plataforma</span>
+          <h1 class="page-title">Crie sua conta</h1>
+          <p class="page-description">
+            Escolha como deseja utilizar o DoarBem e preencha seus dados.
+          </p>
+        </section>
+
+        <form id="registerForm" class="register-form">
+          <!-- TIPO DA CONTA -->
+          <section class="register-section">
+            <div class="register-section-header">
+              <div class="section-number">1</div>
+              <div>
+                <h2>Tipo de conta</h2>
+                <p>Selecione como você participará da plataforma.</p>
+              </div>
+            </div>
+
+            <div class="profile-options">
+              <label class="profile-option active">
+                <input type="radio" name="tipoPerfil" value="DOADOR" checked />
+                <div class="profile-option-icon">
+                  <span
+                    class="icon icon-lg"
+                    data-icon="heart"
+                    aria-hidden="true"
+                  ></span>
+                </div>
+                <div class="profile-option-content">
+                  <strong>Doador / Voluntário</strong>
+                  <span>Quero anunciar itens para doação.</span>
+                </div>
+                <div class="profile-check">
+                  <span
+                    class="icon icon-sm"
+                    data-icon="check"
+                    aria-hidden="true"
+                  ></span>
+                </div>
+              </label>
+
+              <label class="profile-option">
+                <input type="radio" name="tipoPerfil" value="INSTITUICAO" />
+                <div class="profile-option-icon">
+                  <span
+                    class="icon icon-lg"
+                    data-icon="institution"
+                    aria-hidden="true"
+                  ></span>
+                </div>
+                <div class="profile-option-content">
+                  <strong>ONG / Instituição / Entidade</strong>
+                  <span>Quero encontrar e receber doações.</span>
+                </div>
+                <div class="profile-check">
+                  <span
+                    class="icon icon-sm"
+                    data-icon="check"
+                    aria-hidden="true"
+                  ></span>
+                </div>
+              </label>
+            </div>
+          </section>
+
+          <!-- DADOS -->
+          <section class="register-section">
+            <div class="register-section-header">
+              <div class="section-number">2</div>
+              <div>
+                <h2>Seus dados</h2>
+                <p>Informe os dados necessários para sua conta.</p>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group form-full">
+                <label for="nome" id="nomeLabel">Nome completo</label>
+                <input
+                  type="text"
+                  id="nome"
+                  name="nome"
+                  placeholder="Digite seu nome completo"
+                  required
+                  autocomplete="name"
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="documento" id="documentoLabel">CPF</label>
+                <input
+                  type="text"
+                  id="documento"
+                  name="documento"
+                  placeholder="000.000.000-00"
+                  maxlength="18"
+                  required
+                  autocomplete="off"
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="telefone">Telefone</label>
+                <input
+                  type="tel"
+                  id="telefone"
+                  name="telefone"
+                  placeholder="(47) 99999-9999"
+                  maxlength="15"
+                  required
+                  autocomplete="tel"
+                />
+              </div>
+
+              <div class="form-group form-full">
+                <label for="registerEmail">E-mail</label>
+                <input
+                  type="email"
+                  id="registerEmail"
+                  name="email"
+                  placeholder="seuemail@exemplo.com"
+                  required
+                  autocomplete="email"
+                />
+              </div>
+            </div>
+          </section>
+
+          <!-- SENHA -->
+          <section class="register-section">
+            <div class="register-section-header">
+              <div class="section-number">3</div>
+              <div>
+                <h2>Segurança</h2>
+                <p>Defina uma senha segura para acessar sua conta.</p>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="registerSenha">Senha</label>
+                <div class="password-field">
+                  <input
+                    type="password"
+                    id="registerSenha"
+                    name="senha"
+                    placeholder="Digite sua senha"
+                    minlength="8"
+                    required
+                    autocomplete="new-password"
+                  />
+                  <button
+                    type="button"
+                    class="password-toggle"
+                    data-password-toggle="registerSenha"
+                    aria-label="Mostrar senha"
+                  >
+                    Mostrar
+                  </button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="confirmarSenha">Confirmar senha</label>
+                <div class="password-field">
+                  <input
+                    type="password"
+                    id="confirmarSenha"
+                    name="confirmarSenha"
+                    placeholder="Repita sua senha"
+                    minlength="8"
+                    required
+                    autocomplete="new-password"
+                  />
+                  <button
+                    type="button"
+                    class="password-toggle"
+                    data-password-toggle="confirmarSenha"
+                    aria-label="Mostrar senha"
+                  >
+                    Mostrar
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="password-requirements">
+              <span>Sua senha deve possuir pelo menos 8 caracteres.</span>
+            </div>
+          </section>
+
+          <!-- TERMOS -->
+          <section class="register-footer">
+            <label class="checkbox-field">
+              <input
+                type="checkbox"
+                id="termos"
+                name="aceiteTermos"
+                value="true"
+                required
+              />
+              <span
+                >Li e concordo com os <a href="#">Termos de Uso</a> e a
+                <a href="#">Política de Privacidade</a>.</span
+              >
+            </label>
+
+            <div
+              id="registerMessage"
+              class="form-message"
+              aria-live="polite"
+            ></div>
+
+            <button type="submit" class="btn btn-primary register-button">
+              Criar minha conta
+            </button>
+
+            <p class="already-account">
+              Já possui uma conta?
+
+              <a href="login.html"> Entrar </a>
+            </p>
+          </section>
+        </form>
+      </div>
+    </main>
+
+    <script src="../js/auth.js"></script>
+  </body>
+</html>

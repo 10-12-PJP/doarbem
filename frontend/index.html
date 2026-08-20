@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Plataforma para conectar doadores a ONGs, instituições e entidades."
+    />
+    <title>Doações | Conectando quem doa a quem precisa</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <!-- Importe do arquivo css -->
+    <link rel="icon" href="assets/logo-icon.svg" type="image/svg+xml" />
+    <!-- Logo do site -->
+  </head>
+
+  <body>
+    <!-- =========================
+         HEADER
+    ========================== -->
+    <header class="header">
+      <div class="container header-container">
+        <a href="index.html" class="logo">
+          <span class="logo-icon" aria-hidden="true"></span>
+          <span class="logo-text"> Doar<span>Bem</span> </span>
+        </a>
+
+        <div class="header-menu" id="nav" aria-hidden="false">
+          <nav class="nav" aria-label="Navegação principal">
+            <a href="#inicio" class="nav-link active" aria-current="location">
+              Início
+            </a>
+            <a href="#doacoes" class="nav-link"> Doações </a>
+            <a href="#como-funciona" class="nav-link"> Como funciona </a>
+            <a href="#sobre" class="nav-link"> Sobre </a>
+          </nav>
+
+          <div class="header-actions header-actions-guest">
+            <a href="pages/login.html" class="btn-login"> Entrar </a>
+            <a href="pages/registro.html" class="btn btn-primary btn-small">
+              Criar conta
+            </a>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          class="menu-button"
+          id="menuButton"
+          aria-label="Abrir menu"
+          aria-expanded="false"
+          aria-controls="nav"
+        >
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <!-- =========================
+             HERO
+        ========================== -->
+      <section class="hero" id="inicio">
+        <div class="container hero-container">
+          <div class="hero-content">
+            <div class="hero-badge">
+              Conectando pessoas que querem fazer o bem
+            </div>
+            <h1>
+              O que você não precisa pode fazer a
+              <span>diferença para alguém.</span>
+            </h1>
+            <p class="hero-description">
+              Encontre instituições próximas e doe alimentos, roupas, móveis e
+              outros itens para quem realmente precisa.
+            </p>
+            <div class="hero-actions">
+              <a href="pages/nova-doacao.html" class="btn btn-primary">
+                Quero fazer uma doação
+              </a>
+              <a href="pages/doacoes.html" class="btn btn-secondary">
+                Ver doações disponíveis
+              </a>
+            </div>
+            <div class="hero-info">
+              <div class="hero-info-item">
+                <strong>Simples</strong>
+                <span>Publique em poucos minutos</span>
+              </div>
+              <div class="hero-divider"></div>
+              <div class="hero-info-item">
+                <strong>Seguro</strong>
+                <span>Instituições identificadas</span>
+              </div>
+              <div class="hero-divider"></div>
+              <div class="hero-info-item">
+                <strong>Gratuito</strong>
+                <span>Sem custos para doar</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- VISUAL DO HERO -->
+          <div class="hero-visual">
+            <div class="hero-background-shape"></div>
+            <div class="donation-card donation-card-main">
+              <div class="donation-card-header">
+                <div class="donation-icon">
+                  <span
+                    class="icon icon-md"
+                    data-icon="donation"
+                    aria-hidden="true"
+                  ></span>
+                </div>
+                <span class="status"> Disponível </span>
+              </div>
+              <div class="donation-image-placeholder">
+                <span>Doação</span>
+              </div>
+              <div class="donation-card-content">
+                <span class="category"> Alimentos </span>
+                <h3>Cesta de alimentos</h3>
+                <p>Blumenau, SC</p>
+                <div class="donation-user">
+                  <div class="avatar">A</div>
+                  <div>
+                    <strong>André</strong>
+                    <span aria-label="Avaliação 4,9 de 5">
+                      <span
+                        class="icon icon-stars"
+                        data-icon="star"
+                        aria-hidden="true"
+                      ></span>
+                      4.9
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="floating-card floating-card-one">
+              <div class="floating-icon">
+                <span
+                  class="icon icon-md"
+                  data-icon="check"
+                  aria-hidden="true"
+                ></span>
+              </div>
+              <div>
+                <strong>Doação realizada!</strong>
+                <span>Mais uma entrega concluída</span>
+              </div>
+            </div>
+            <div class="floating-card floating-card-two">
+              <div class="floating-icon">
+                <span
+                  class="icon icon-md"
+                  data-icon="heart-filled"
+                  aria-hidden="true"
+                ></span>
+              </div>
+              <div>
+                <strong>ONG interessada</strong>
+                <span>Novo interesse recebido</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================
+             CATEGORIAS
+        ========================== -->
+      <section class="section categories" id="doacoes">
+        <div class="container">
+          <div class="section-header">
+            <div>
+              <span class="section-subtitle"> Categorias </span>
+              <h2>O que você pode doar?</h2>
+            </div>
+            <p>
+              Praticamente tudo que ainda esteja em boas condições pode ganhar
+              um novo destino.
+            </p>
+          </div>
+          <div class="category-grid">
+            <a href="#" class="category-card">
+              <div class="category-icon" aria-hidden="true">
+                <img src="assets/categories/alimentos.svg" alt="" />
+              </div>
+              <h3>Alimentos</h3>
+              <p>Alimentos e cestas básicas</p>
+            </a>
+            <a href="#" class="category-card">
+              <div class="category-icon" aria-hidden="true">
+                <img src="assets/categories/roupas.svg" alt="" />
+              </div>
+              <h3>Roupas</h3>
+              <p>Roupas, calçados e acessórios</p>
+            </a>
+            <a href="#" class="category-card">
+              <div class="category-icon" aria-hidden="true">
+                <img src="assets/categories/moveis.svg" alt="" />
+              </div>
+              <h3>Móveis</h3>
+              <p>Móveis e itens para casa</p>
+            </a>
+            <a href="#" class="category-card">
+              <div class="category-icon" aria-hidden="true">
+                <img src="assets/categories/higiene.svg" alt="" />
+              </div>
+              <h3>Higiene</h3>
+              <p>Produtos de higiene pessoal</p>
+            </a>
+            <a href="#" class="category-card">
+              <div class="category-icon" aria-hidden="true">
+                <img src="assets/categories/brinquedos.svg" alt="" />
+              </div>
+              <h3>Brinquedos</h3>
+              <p>Brinquedos e itens infantis</p>
+            </a>
+            <a href="#" class="category-card">
+              <div class="category-icon" aria-hidden="true">
+                <img src="assets/categories/outros.svg" alt="" />
+              </div>
+              <h3>Outros</h3>
+              <p>Outros tipos de doações</p>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================
+             COMO FUNCIONA
+        ========================== -->
+      <section class="section how-it-works" id="como-funciona">
+        <div class="container">
+          <div class="section-title-center">
+            <span class="section-subtitle"> Como funciona </span>
+            <h2>Doar pode ser mais simples</h2>
+            <p>
+              A plataforma conecta quem possui algo para doar diretamente com
+              instituições interessadas.
+            </p>
+          </div>
+          <div class="steps">
+            <div class="step">
+              <div class="step-number">01</div>
+              <div class="step-icon">
+                <span
+                  class="icon icon-lg"
+                  data-icon="add"
+                  aria-hidden="true"
+                ></span>
+              </div>
+              <h3>Publique sua doação</h3>
+              <p>
+                Informe o que deseja doar, quantidade, categoria e localização.
+              </p>
+            </div>
+            <div class="step">
+              <div class="step-number">02</div>
+              <div class="step-icon">
+                <span
+                  class="icon icon-lg"
+                  data-icon="heart"
+                  aria-hidden="true"
+                ></span>
+              </div>
+              <h3>Receba interessados</h3>
+              <p>
+                ONGs e instituições poderão demonstrar interesse na sua
+                publicação.
+              </p>
+            </div>
+            <div class="step">
+              <div class="step-number">03</div>
+              <div class="step-icon">
+                <span
+                  class="icon icon-lg"
+                  data-icon="exchange"
+                  aria-hidden="true"
+                ></span>
+              </div>
+              <h3>Combine a retirada</h3>
+              <p>
+                Escolha uma instituição e disponibilize seus dados de contato.
+              </p>
+            </div>
+            <div class="step">
+              <div class="step-number">04</div>
+              <div class="step-icon">
+                <span
+                  class="icon icon-lg"
+                  data-icon="check"
+                  aria-hidden="true"
+                ></span>
+              </div>
+              <h3>Conclua a doação</h3>
+              <p>
+                Após a retirada, finalize a publicação e avalie a experiência.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================
+             SOBRE
+        ========================== -->
+      <section class="section about" id="sobre">
+        <div class="container about-container">
+          <div class="about-visual">
+            <div class="about-box">
+              <span class="about-number" aria-hidden="true">
+                <span class="icon icon-lg" data-icon="add"></span>
+              </span>
+              <h3>Uma ponte entre quem quer doar e quem precisa.</h3>
+            </div>
+          </div>
+          <div class="about-content">
+            <span class="section-subtitle"> Nossa proposta </span>
+            <h2>
+              Menos desperdício.
+              <br />
+              Mais solidariedade.
+            </h2>
+            <p>
+              Muitos itens que poderiam ajudar outras pessoas acabam sendo
+              descartados simplesmente porque o doador não sabe para onde
+              encaminhá-los.
+            </p>
+            <p>
+              A plataforma aproxima doadores de organizações que possuem
+              estrutura para receber e distribuir essas doações.
+            </p>
+            <div class="benefits">
+              <div class="benefit">
+                <span
+                  class="icon icon-sm"
+                  data-icon="check"
+                  aria-hidden="true"
+                ></span>
+                Instituições cadastradas
+              </div>
+              <div class="benefit">
+                <span
+                  class="icon icon-sm"
+                  data-icon="check"
+                  aria-hidden="true"
+                ></span>
+                Sistema de avaliações
+              </div>
+              <div class="benefit">
+                <span
+                  class="icon icon-sm"
+                  data-icon="check"
+                  aria-hidden="true"
+                ></span>
+                Processo transparente
+              </div>
+              <div class="benefit">
+                <span
+                  class="icon icon-sm"
+                  data-icon="check"
+                  aria-hidden="true"
+                ></span>
+                Contato controlado
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================
+             CTA
+        ========================== -->
+      <section class="cta-section">
+        <div class="container">
+          <div class="cta">
+            <div>
+              <span> Faça parte dessa rede </span>
+              <h2>Tem algo parado em casa?</h2>
+              <p>
+                Encontre quem precisa e dê um novo destino para aquilo que você
+                não utiliza mais.
+              </p>
+            </div>
+            <div class="cta-actions">
+              <a href="pages/login.html" class="btn btn-white">
+                Quero doar agora
+              </a>
+              <a href="pages/registro.html" class="btn btn-outline-white">
+                Criar minha conta
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- =========================
+         FOOTER
+    ========================== -->
+    <footer class="footer">
+      <div class="container footer-container">
+        <div class="footer-brand">
+          <a href="#" class="logo">
+            <span class="logo-icon" aria-hidden="true"></span>
+            <span class="logo-text"> Doar<span>Bem</span> </span>
+          </a>
+          <p>
+            Conectando doadores, instituições e pessoas para transformar
+            solidariedade em ação.
+          </p>
+        </div>
+        <div class="footer-column">
+          <h4>Plataforma</h4>
+          <a href="pages/doacoes.html">Doações</a>
+          <a href="#como-funciona">Como funciona</a>
+          <a href="#">Instituições</a>
+        </div>
+        <div class="footer-column">
+          <h4>Conta</h4>
+          <a href="pages/login.html">Entrar</a>
+          <a href="pages/registro.html">Criar conta</a>
+          <a href="pages/dashboard.html">Minha conta</a>
+        </div>
+        <div class="footer-column">
+          <h4>Informações</h4>
+          <a href="#sobre">Sobre</a>
+          <a href="#">Privacidade</a>
+          <a href="#">Termos de uso</a>
+        </div>
+      </div>
+      <div class="container footer-bottom">
+        <p>
+          © <span id="currentYear"></span>
+          DoarBem. Todos os direitos reservados.
+        </p>
+      </div>
+    </footer>
+
+    <script src="js/script.js"></script>
+  </body>
+</html>

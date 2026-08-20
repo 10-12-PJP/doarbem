@@ -1,0 +1,1598 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Minha conta | DoarBem</title>
+
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/dashboard.css" />
+    <link rel="icon" href="../assets/logo-icon.svg" type="image/svg+xml" />
+  </head>
+
+  <body class="dashboard-body">
+    <!-- ========================================
+         HEADER
+    ========================================= -->
+
+    <header class="header">
+      <div class="container header-container">
+        <a href="../index.html" class="logo">
+          <span class="logo-icon" aria-hidden="true"></span>
+
+          <span class="logo-text"> Doar<span>Bem</span> </span>
+        </a>
+
+        <div class="header-menu" id="nav" aria-hidden="false">
+          <nav class="nav" aria-label="Navegação principal">
+            <a href="../index.html" class="nav-link"> Início </a>
+
+            <a href="doacoes.html" class="nav-link"> Doações </a>
+
+            <a
+              href="dashboard.html"
+              class="nav-link active"
+              aria-current="page"
+            >
+              Minha conta
+            </a>
+          </nav>
+
+          <div class="header-actions header-actions-user">
+            <a href="nova-doacao.html" class="btn btn-primary btn-small">
+              <span
+                class="icon icon-sm"
+                data-icon="add"
+                aria-hidden="true"
+              ></span>
+              Nova doação
+            </a>
+
+            <button
+              class="notification-header-button"
+              id="notificationButton"
+              type="button"
+              aria-label="Notificações"
+              data-dashboard-section="notifications"
+              data-menu-close
+            >
+              <span
+                class="icon icon-md"
+                data-icon="notification"
+                aria-hidden="true"
+              ></span>
+              <span class="mobile-action-label">Notificações</span>
+
+              <small> 3 </small>
+            </button>
+
+            <button
+              class="dashboard-user-button"
+              id="userMenuButton"
+              type="button"
+              aria-label="Abrir menu da conta de Andrew"
+              aria-expanded="false"
+              aria-controls="userDropdown"
+            >
+              <div class="dashboard-avatar">AS</div>
+
+              <div>
+                <strong> Andrew </strong>
+
+                <span> Doador </span>
+              </div>
+
+              <span
+                class="user-arrow icon icon-sm"
+                data-icon="chevron-down"
+                aria-hidden="true"
+              ></span>
+            </button>
+
+            <div class="user-dropdown" id="userDropdown" aria-hidden="true">
+              <button
+                type="button"
+                data-dashboard-section="profile"
+                data-menu-close
+              >
+                Meu perfil
+              </button>
+
+              <a href="../index.html"> Sair </a>
+            </div>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          class="menu-button"
+          id="menuButton"
+          aria-label="Abrir menu"
+          aria-expanded="false"
+          aria-controls="nav"
+        >
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ========================================
+         DASHBOARD
+    ========================================= -->
+
+    <main class="dashboard-main">
+      <div class="container dashboard-layout">
+        <!-- ========================================
+                 SIDEBAR
+            ========================================= -->
+
+        <aside class="dashboard-sidebar">
+          <div class="dashboard-profile-summary">
+            <div class="profile-summary-avatar">AS</div>
+
+            <div>
+              <strong> Andrew Souza </strong>
+
+              <span> Doador / Voluntário </span>
+            </div>
+          </div>
+
+          <nav class="dashboard-nav">
+            <button
+              type="button"
+              class="dashboard-nav-item active"
+              data-dashboard-section="overview"
+            >
+              <span class="dashboard-nav-icon">
+                <span
+                  class="icon icon-sm"
+                  data-icon="dashboard"
+                  aria-hidden="true"
+                ></span>
+              </span>
+
+              Visão geral
+            </button>
+
+            <button
+              type="button"
+              class="dashboard-nav-item"
+              data-dashboard-section="donations"
+            >
+              <span class="dashboard-nav-icon">
+                <span
+                  class="icon icon-sm"
+                  data-icon="donation"
+                  aria-hidden="true"
+                ></span>
+              </span>
+
+              Minhas doações
+
+              <small> 4 </small>
+            </button>
+
+            <button
+              type="button"
+              class="dashboard-nav-item"
+              data-dashboard-section="interests"
+            >
+              <span class="dashboard-nav-icon">
+                <span
+                  class="icon icon-sm"
+                  data-icon="heart"
+                  aria-hidden="true"
+                ></span>
+              </span>
+
+              Meus interesses
+            </button>
+
+            <button
+              type="button"
+              class="dashboard-nav-item"
+              data-dashboard-section="notifications"
+            >
+              <span class="dashboard-nav-icon">
+                <span
+                  class="icon icon-sm"
+                  data-icon="notification"
+                  aria-hidden="true"
+                ></span>
+              </span>
+
+              Notificações
+
+              <small> 3 </small>
+            </button>
+
+            <button
+              type="button"
+              class="dashboard-nav-item"
+              data-dashboard-section="profile"
+            >
+              <span class="dashboard-nav-icon">
+                <span
+                  class="icon icon-sm"
+                  data-icon="profile"
+                  aria-hidden="true"
+                ></span>
+              </span>
+
+              Meu perfil
+            </button>
+          </nav>
+
+          <div class="dashboard-sidebar-footer">
+            <a href="nova-doacao.html">
+              <span
+                class="icon icon-sm"
+                data-icon="add"
+                aria-hidden="true"
+              ></span>
+
+              Publicar nova doação
+            </a>
+          </div>
+        </aside>
+
+        <!-- ========================================
+                 CONTEÚDO
+            ========================================= -->
+
+        <div class="dashboard-content">
+          <!-- =====================================
+                     VISÃO GERAL
+                ====================================== -->
+
+          <section class="dashboard-section active" id="section-overview">
+            <div class="page-header dashboard-page-header">
+              <div>
+                <span class="section-subtitle"> Minha conta </span>
+
+                <h1 class="page-title">Olá, Andrew!</h1>
+
+                <p class="page-description">
+                  Veja o que está acontecendo com suas doações e negociações.
+                </p>
+              </div>
+
+              <a href="nova-doacao.html" class="btn btn-primary">
+                <span
+                  class="icon icon-sm"
+                  data-icon="add"
+                  aria-hidden="true"
+                ></span>
+                Nova doação
+              </a>
+            </div>
+
+            <!-- INDICADORES -->
+
+            <div class="dashboard-stats">
+              <div class="dashboard-stat-card">
+                <div class="dashboard-stat-icon">
+                  <span
+                    class="icon icon-md"
+                    data-icon="donation"
+                    aria-hidden="true"
+                  ></span>
+                </div>
+
+                <div>
+                  <span> Doações publicadas </span>
+
+                  <strong> 24 </strong>
+
+                  <small> 2 disponíveis </small>
+                </div>
+              </div>
+
+              <div class="dashboard-stat-card">
+                <div class="dashboard-stat-icon">
+                  <span
+                    class="icon icon-md"
+                    data-icon="check"
+                    aria-hidden="true"
+                  ></span>
+                </div>
+
+                <div>
+                  <span> Concluídas </span>
+
+                  <strong> 21 </strong>
+
+                  <small> 87% das publicações </small>
+                </div>
+              </div>
+
+              <div class="dashboard-stat-card">
+                <div class="dashboard-stat-icon">
+                  <span
+                    class="icon icon-md"
+                    data-icon="heart"
+                    aria-hidden="true"
+                  ></span>
+                </div>
+
+                <div>
+                  <span> Interesses recebidos </span>
+
+                  <strong> 37 </strong>
+
+                  <small> 3 novos </small>
+                </div>
+              </div>
+
+              <div class="dashboard-stat-card">
+                <div class="dashboard-stat-icon">
+                  <span
+                    class="icon icon-md"
+                    data-icon="star"
+                    aria-hidden="true"
+                  ></span>
+                </div>
+
+                <div>
+                  <span> Reputação </span>
+
+                  <strong> 4.9 </strong>
+
+                  <small> 18 avaliações </small>
+                </div>
+              </div>
+            </div>
+
+            <!-- ATIVIDADE -->
+
+            <div class="dashboard-grid">
+              <section class="dashboard-card recent-donations-card">
+                <div class="dashboard-card-header">
+                  <div>
+                    <h2>Minhas doações</h2>
+
+                    <p>Publicações mais recentes</p>
+                  </div>
+
+                  <button
+                    type="button"
+                    class="dashboard-link-button"
+                    data-dashboard-section="donations"
+                  >
+                    Ver todas
+                    <span
+                      class="icon icon-sm"
+                      data-icon="arrow-right"
+                      aria-hidden="true"
+                    ></span>
+                  </button>
+                </div>
+
+                <div class="dashboard-donation-list">
+                  <article class="dashboard-donation-item">
+                    <div class="dashboard-donation-image food-image">AL</div>
+
+                    <div class="dashboard-donation-info">
+                      <strong> Cesta de alimentos </strong>
+
+                      <span> Publicado hoje </span>
+                    </div>
+
+                    <span class="status status-available"> Disponível </span>
+
+                    <div class="dashboard-donation-interest">
+                      <strong> 3 </strong>
+
+                      <span> interessados </span>
+                    </div>
+
+                    <button
+                      class="btn btn-icon dashboard-item-menu"
+                      type="button"
+                      aria-label="Abrir ações da doação Cesta de alimentos"
+                    >
+                      <span
+                        class="icon icon-md"
+                        data-icon="more-options"
+                        aria-hidden="true"
+                      ></span>
+                    </button>
+                  </article>
+
+                  <article class="dashboard-donation-item">
+                    <div class="dashboard-donation-image clothes-image">RO</div>
+
+                    <div class="dashboard-donation-info">
+                      <strong> Roupas masculinas </strong>
+
+                      <span> Publicado há 3 dias </span>
+                    </div>
+
+                    <span class="status status-negotiation">
+                      Em negociação
+                    </span>
+
+                    <div class="dashboard-donation-interest">
+                      <strong> 1 </strong>
+
+                      <span> selecionado </span>
+                    </div>
+
+                    <button
+                      class="btn btn-icon dashboard-item-menu"
+                      type="button"
+                      aria-label="Abrir ações da doação Mesa de jantar"
+                    >
+                      <span
+                        class="icon icon-md"
+                        data-icon="more-options"
+                        aria-hidden="true"
+                      ></span>
+                    </button>
+                  </article>
+
+                  <article class="dashboard-donation-item">
+                    <div class="dashboard-donation-image furniture-image">
+                      MO
+                    </div>
+
+                    <div class="dashboard-donation-info">
+                      <strong> Cadeira de madeira </strong>
+
+                      <span> Finalizado há 8 dias </span>
+                    </div>
+
+                    <span class="status status-completed"> Finalizada </span>
+
+                    <div class="dashboard-donation-interest">
+                      <strong>
+                        <span
+                          class="icon icon-sm"
+                          data-icon="check"
+                          aria-hidden="true"
+                        ></span>
+                      </strong>
+
+                      <span> concluída </span>
+                    </div>
+
+                    <button
+                      class="btn btn-icon dashboard-item-menu"
+                      type="button"
+                      aria-label="Abrir ações da doação Roupas infantis"
+                    >
+                      <span
+                        class="icon icon-md"
+                        data-icon="more-options"
+                        aria-hidden="true"
+                      ></span>
+                    </button>
+                  </article>
+                </div>
+              </section>
+
+              <!-- NOTIFICAÇÕES -->
+
+              <section class="dashboard-card activity-card">
+                <div class="dashboard-card-header">
+                  <div>
+                    <h2>Atividade recente</h2>
+
+                    <p>Últimas atualizações</p>
+                  </div>
+                </div>
+
+                <div class="activity-list">
+                  <article class="activity-item unread">
+                    <div class="activity-icon">
+                      <span
+                        class="icon icon-sm"
+                        data-icon="heart"
+                        aria-hidden="true"
+                      ></span>
+                    </div>
+
+                    <div>
+                      <p>
+                        <strong> Instituto Esperança </strong>
+                        demonstrou interesse na sua doação de alimentos.
+                      </p>
+
+                      <span> Há 12 minutos </span>
+                    </div>
+                  </article>
+
+                  <article class="activity-item unread">
+                    <div class="activity-icon">
+                      <span
+                        class="icon icon-sm"
+                        data-icon="heart"
+                        aria-hidden="true"
+                      ></span>
+                    </div>
+
+                    <div>
+                      <p>
+                        <strong> ONG Vida Nova </strong>
+                        demonstrou interesse na sua publicação.
+                      </p>
+
+                      <span> Há 47 minutos </span>
+                    </div>
+                  </article>
+
+                  <article class="activity-item">
+                    <div class="activity-icon">
+                      <span
+                        class="icon icon-sm"
+                        data-icon="check"
+                        aria-hidden="true"
+                      ></span>
+                    </div>
+
+                    <div>
+                      <p>
+                        Sua doação
+                        <strong> "Cadeira de madeira" </strong>
+                        foi finalizada.
+                      </p>
+
+                      <span> Há 8 dias </span>
+                    </div>
+                  </article>
+                </div>
+
+                <button
+                  type="button"
+                  class="activity-view-all"
+                  data-dashboard-section="notifications"
+                >
+                  Ver todas as notificações
+                </button>
+              </section>
+            </div>
+          </section>
+
+          <!-- =====================================
+                     MINHAS DOAÇÕES
+                ====================================== -->
+
+          <section class="dashboard-section" id="section-donations">
+            <div class="page-header dashboard-page-header">
+              <div>
+                <span class="section-subtitle"> Publicações </span>
+
+                <h1 class="page-title">Minhas doações</h1>
+
+                <p class="page-description">
+                  Gerencie suas publicações e veja quem demonstrou interesse.
+                </p>
+              </div>
+
+              <a href="nova-doacao.html" class="btn btn-primary">
+                <span
+                  class="icon icon-sm"
+                  data-icon="add"
+                  aria-hidden="true"
+                ></span>
+                Nova doação
+              </a>
+            </div>
+
+            <div class="dashboard-toolbar">
+              <div class="dashboard-search">
+                <span
+                  class="icon icon-md"
+                  data-icon="search"
+                  aria-hidden="true"
+                ></span>
+
+                <input
+                  type="search"
+                  placeholder="Buscar minhas doações..."
+                  id="myDonationSearch"
+                  name="buscaDoacoes"
+                  aria-label="Buscar minhas doações"
+                />
+              </div>
+
+              <select
+                id="donationStatusFilter"
+                aria-label="Filtrar doações por status"
+              >
+                <option value="ALL">Todos os status</option>
+
+                <option value="AVAILABLE">Disponível</option>
+
+                <option value="NEGOTIATION">Em negociação</option>
+
+                <option value="FINISHED">Finalizada</option>
+              </select>
+            </div>
+
+            <div class="my-donations-list">
+              <!-- DISPONÍVEL -->
+
+              <article class="my-donation-card" data-status="AVAILABLE">
+                <div class="my-donation-image food-image">ALIMENTOS</div>
+
+                <div class="my-donation-main">
+                  <div class="my-donation-title-row">
+                    <div>
+                      <span class="status status-available"> Disponível </span>
+
+                      <h2>Cesta de alimentos não perecíveis</h2>
+                    </div>
+
+                    <button
+                      class="btn btn-icon dashboard-item-menu"
+                      type="button"
+                      aria-label="Abrir ações da doação Cesta de alimentos não perecíveis"
+                    >
+                      <span
+                        class="icon icon-md"
+                        data-icon="more-options"
+                        aria-hidden="true"
+                      ></span>
+                    </button>
+                  </div>
+
+                  <div class="my-donation-meta">
+                    <span> Alimentos </span>
+
+                    <span> • </span>
+
+                    <span> 2 caixas </span>
+
+                    <span> • </span>
+
+                    <span> Blumenau, SC </span>
+
+                    <span> • </span>
+
+                    <span> Publicado hoje </span>
+                  </div>
+
+                  <div class="interest-summary">
+                    <div class="interest-summary-icon">
+                      <span
+                        class="icon icon-md"
+                        data-icon="heart"
+                        aria-hidden="true"
+                      ></span>
+                    </div>
+
+                    <div>
+                      <strong> 3 instituições interessadas </strong>
+
+                      <span>
+                        Existem novos interesses aguardando sua análise.
+                      </span>
+                    </div>
+                  </div>
+
+                  <div class="my-donation-actions">
+                    <button
+                      type="button"
+                      class="btn btn-primary btn-small open-interested-modal"
+                    >
+                      Ver interessados
+                    </button>
+
+                    <a
+                      href="doacao.html"
+                      class="btn btn-outline btn-small dashboard-outline-button"
+                    >
+                      Ver publicação
+                    </a>
+
+                    <button
+                      type="button"
+                      class="btn btn-text btn-small dashboard-text-button"
+                    >
+                      Editar
+                    </button>
+                  </div>
+                </div>
+              </article>
+
+              <!-- NEGOCIAÇÃO -->
+
+              <article class="my-donation-card" data-status="NEGOTIATION">
+                <div class="my-donation-image clothes-image">ROUPAS</div>
+
+                <div class="my-donation-main">
+                  <div class="my-donation-title-row">
+                    <div>
+                      <span class="status status-negotiation">
+                        Em negociação
+                      </span>
+
+                      <h2>Roupas masculinas tamanho M e G</h2>
+                    </div>
+                  </div>
+
+                  <div class="my-donation-meta">
+                    <span> Roupas </span>
+
+                    <span> • </span>
+
+                    <span> 24 unidades </span>
+
+                    <span> • </span>
+
+                    <span> Blumenau, SC </span>
+                  </div>
+
+                  <div class="negotiation-summary">
+                    <div class="negotiation-avatar">IE</div>
+
+                    <div>
+                      <span> Negociando com </span>
+
+                      <strong> Instituto Esperança </strong>
+
+                      <small>
+                        <span
+                          class="icon icon-sm"
+                          data-icon="star"
+                          aria-hidden="true"
+                        ></span>
+                        4.9 • 38 avaliações
+                      </small>
+                    </div>
+                  </div>
+
+                  <div class="my-donation-actions">
+                    <button
+                      type="button"
+                      class="btn btn-primary btn-small"
+                      id="openFinalizeModal"
+                    >
+                      Finalizar doação
+                    </button>
+
+                    <button
+                      type="button"
+                      class="btn btn-outline btn-small dashboard-outline-button"
+                    >
+                      Ver contato
+                    </button>
+
+                    <a
+                      href="doacao.html"
+                      class="btn btn-text btn-small dashboard-text-button"
+                    >
+                      Ver publicação
+                    </a>
+                  </div>
+                </div>
+              </article>
+
+              <!-- FINALIZADA -->
+
+              <article class="my-donation-card" data-status="FINISHED">
+                <div class="my-donation-image furniture-image">MÓVEL</div>
+
+                <div class="my-donation-main">
+                  <div class="my-donation-title-row">
+                    <div>
+                      <span class="status status-completed"> Finalizada </span>
+
+                      <h2>Cadeira de madeira</h2>
+                    </div>
+                  </div>
+
+                  <div class="my-donation-meta">
+                    <span> Móveis </span>
+
+                    <span> • </span>
+
+                    <span> 1 unidade </span>
+
+                    <span> • </span>
+
+                    <span> Finalizada há 8 dias </span>
+                  </div>
+
+                  <div class="finished-summary">
+                    <span> Doado para </span>
+
+                    <strong> ONG Vida Nova </strong>
+
+                    <small> Doação concluída em 06/08/2026 </small>
+                  </div>
+
+                  <div class="my-donation-actions">
+                    <button
+                      type="button"
+                      class="btn btn-outline btn-small dashboard-outline-button"
+                      id="openReviewModal"
+                    >
+                      Avaliar instituição
+                    </button>
+
+                    <a
+                      href="doacao.html"
+                      class="btn btn-text btn-small dashboard-text-button"
+                    >
+                      Ver publicação
+                    </a>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <!-- =====================================
+                     MEUS INTERESSES
+                ====================================== -->
+
+          <section class="dashboard-section" id="section-interests">
+            <div class="page-header dashboard-page-header">
+              <div>
+                <span class="section-subtitle"> Instituições </span>
+
+                <h1 class="page-title">Meus interesses</h1>
+
+                <p class="page-description">
+                  Acompanhe as doações nas quais sua instituição demonstrou
+                  interesse.
+                </p>
+              </div>
+            </div>
+
+            <div class="interest-dashboard-tabs">
+              <button
+                type="button"
+                class="interest-tab active"
+                data-interest-filter="ALL"
+                aria-pressed="true"
+              >
+                Todos
+              </button>
+
+              <button
+                type="button"
+                class="interest-tab"
+                data-interest-filter="WAITING"
+                aria-pressed="false"
+              >
+                Aguardando
+              </button>
+
+              <button
+                type="button"
+                class="interest-tab"
+                data-interest-filter="NEGOTIATION"
+                aria-pressed="false"
+              >
+                Em negociação
+              </button>
+
+              <button
+                type="button"
+                class="interest-tab"
+                data-interest-filter="FINISHED"
+                aria-pressed="false"
+              >
+                Finalizados
+              </button>
+            </div>
+
+            <div class="dashboard-interests-list">
+              <article
+                class="dashboard-interest-card"
+                data-interest-status="WAITING"
+              >
+                <div class="interest-card-image food-image">AL</div>
+
+                <div class="interest-card-content">
+                  <span class="status status-pending">
+                    Aguardando resposta
+                  </span>
+
+                  <h2>Cesta de alimentos</h2>
+
+                  <div class="interest-card-meta">Alimentos • Blumenau, SC</div>
+
+                  <p>Você demonstrou interesse nesta doação hoje às 10:32.</p>
+                </div>
+
+                <div class="interest-card-side">
+                  <a
+                    href="doacao.html"
+                    class="btn btn-outline btn-small dashboard-outline-button"
+                  >
+                    Ver doação
+                  </a>
+
+                  <button
+                    type="button"
+                    class="btn btn-text btn-danger btn-small dashboard-text-button danger"
+                  >
+                    Retirar interesse
+                  </button>
+                </div>
+              </article>
+
+              <article
+                class="dashboard-interest-card"
+                data-interest-status="NEGOTIATION"
+              >
+                <div class="interest-card-image furniture-image">MO</div>
+
+                <div class="interest-card-content">
+                  <span class="status status-negotiation"> Em negociação </span>
+
+                  <h2>Mesa de jantar</h2>
+
+                  <div class="interest-card-meta">Móveis • Gaspar, SC</div>
+
+                  <p>
+                    O doador selecionou sua instituição para receber esta
+                    doação.
+                  </p>
+                </div>
+
+                <div class="interest-card-side">
+                  <button type="button" class="btn btn-primary btn-small">
+                    Ver contato
+                  </button>
+
+                  <a
+                    href="doacao.html"
+                    class="btn btn-text btn-small dashboard-text-button"
+                  >
+                    Ver doação
+                  </a>
+                </div>
+              </article>
+
+              <article
+                class="dashboard-interest-card"
+                data-interest-status="FINISHED"
+              >
+                <div class="interest-card-image clothes-image">RO</div>
+
+                <div class="interest-card-content">
+                  <span class="status status-completed"> Finalizado </span>
+
+                  <h2>Roupas infantis</h2>
+
+                  <div class="interest-card-meta">Roupas • Indaial, SC</div>
+
+                  <p>Esta doação foi concluída em 02/08/2026.</p>
+                </div>
+
+                <div class="interest-card-side">
+                  <button
+                    type="button"
+                    class="btn btn-outline btn-small dashboard-outline-button"
+                  >
+                    Avaliar doador
+                  </button>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <!-- =====================================
+                     NOTIFICAÇÕES
+                ====================================== -->
+
+          <section class="dashboard-section" id="section-notifications">
+            <div class="page-header dashboard-page-header">
+              <div>
+                <span class="section-subtitle"> Atualizações </span>
+
+                <h1 class="page-title">Notificações</h1>
+
+                <p class="page-description">
+                  Acompanhe interesses, negociações e atualizações das suas
+                  doações.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                class="btn btn-outline btn-small dashboard-outline-button"
+                id="markAllRead"
+              >
+                Marcar todas como lidas
+              </button>
+            </div>
+
+            <div class="notifications-list">
+              <article class="notification-item unread">
+                <div class="notification-dot"></div>
+
+                <div class="notification-icon">
+                  <span
+                    class="icon icon-md"
+                    data-icon="heart"
+                    aria-hidden="true"
+                  ></span>
+                </div>
+
+                <div class="notification-content">
+                  <p>
+                    <strong> Instituto Esperança </strong>
+                    demonstrou interesse na sua doação
+                    <strong> "Cesta de alimentos". </strong>
+                  </p>
+
+                  <span> Há 12 minutos </span>
+                </div>
+
+                <button
+                  type="button"
+                  class="notification-action"
+                  data-dashboard-section="donations"
+                >
+                  Ver
+                </button>
+              </article>
+
+              <article class="notification-item unread">
+                <div class="notification-dot"></div>
+
+                <div class="notification-icon">
+                  <span
+                    class="icon icon-md"
+                    data-icon="heart"
+                    aria-hidden="true"
+                  ></span>
+                </div>
+
+                <div class="notification-content">
+                  <p>
+                    <strong> ONG Vida Nova </strong>
+                    também está interessada na sua doação.
+                  </p>
+
+                  <span> Há 47 minutos </span>
+                </div>
+
+                <button
+                  type="button"
+                  class="notification-action"
+                  data-dashboard-section="donations"
+                >
+                  Ver
+                </button>
+              </article>
+
+              <article class="notification-item unread">
+                <div class="notification-dot"></div>
+
+                <div class="notification-icon">
+                  <span
+                    class="icon icon-md"
+                    data-icon="star"
+                    aria-hidden="true"
+                  ></span>
+                </div>
+
+                <div class="notification-content">
+                  <p>Você recebeu uma nova avaliação.</p>
+
+                  <span> Ontem </span>
+                </div>
+
+                <button
+                  type="button"
+                  class="notification-action"
+                  data-dashboard-section="profile"
+                >
+                  Ver
+                </button>
+              </article>
+
+              <article class="notification-item">
+                <div class="notification-icon">
+                  <span
+                    class="icon icon-md"
+                    data-icon="check"
+                    aria-hidden="true"
+                  ></span>
+                </div>
+
+                <div class="notification-content">
+                  <p>
+                    A doação
+                    <strong> "Cadeira de madeira" </strong>
+                    foi concluída com sucesso.
+                  </p>
+
+                  <span> Há 8 dias </span>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <!-- =====================================
+                     PERFIL
+                ====================================== -->
+
+          <section class="dashboard-section" id="section-profile">
+            <div class="page-header dashboard-page-header">
+              <div>
+                <span class="section-subtitle"> Minha conta </span>
+
+                <h1 class="page-title">Meu perfil</h1>
+
+                <p class="page-description">
+                  Gerencie suas informações pessoais e configurações.
+                </p>
+              </div>
+            </div>
+
+            <div class="profile-layout">
+              <div class="dashboard-card profile-main-card">
+                <div class="profile-card-header">
+                  <div class="profile-large-avatar">AS</div>
+
+                  <div>
+                    <h2>Andrew Souza</h2>
+
+                    <span> Doador / Voluntário </span>
+
+                    <div class="profile-rating">
+                      <span
+                        class="icon icon-sm"
+                        data-icon="star"
+                        aria-hidden="true"
+                      ></span>
+                      4.9
+                      <small> • 18 avaliações </small>
+                    </div>
+                  </div>
+                </div>
+
+                <form id="profileForm" class="profile-form">
+                  <div class="profile-form-grid">
+                    <div class="form-group profile-field">
+                      <label for="profileName"> Nome completo </label>
+
+                      <input
+                        type="text"
+                        id="profileName"
+                        name="nome"
+                        value="Andrew Souza"
+                        autocomplete="name"
+                      />
+                    </div>
+
+                    <div class="form-group profile-field">
+                      <label for="profilePhone"> Telefone </label>
+
+                      <input
+                        type="tel"
+                        id="profilePhone"
+                        name="telefone"
+                        value="(47) 99999-9999"
+                        autocomplete="tel"
+                      />
+                    </div>
+
+                    <div class="form-group profile-field form-full">
+                      <label for="profileEmail"> E-mail </label>
+
+                      <input
+                        type="email"
+                        id="profileEmail"
+                        name="email"
+                        value="andrew@email.com"
+                        autocomplete="email"
+                      />
+                    </div>
+
+                    <div class="form-group profile-field">
+                      <label for="profileDocument"> CPF </label>
+
+                      <input
+                        type="text"
+                        id="profileDocument"
+                        name="documento"
+                        value="***.***.***-00"
+                        disabled
+                      />
+
+                      <small class="form-hint">
+                        O CPF não pode ser alterado.
+                      </small>
+                    </div>
+
+                    <div class="form-group profile-field">
+                      <label for="profileType"> Tipo de perfil </label>
+
+                      <input
+                        type="text"
+                        id="profileType"
+                        name="tipoPerfil"
+                        value="Doador / Voluntário"
+                        disabled
+                      />
+                    </div>
+                  </div>
+
+                  <div
+                    class="form-message profile-message"
+                    id="profileMessage"
+                    aria-live="polite"
+                  ></div>
+
+                  <div class="profile-form-footer">
+                    <button type="submit" class="btn btn-primary">
+                      Salvar alterações
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+              <aside class="profile-sidebar">
+                <div class="dashboard-card reputation-card">
+                  <span> Sua reputação </span>
+
+                  <strong> 4.9 </strong>
+
+                  <div class="reputation-stars" aria-label="5 de 5 estrelas">
+                    <span
+                      class="icon icon-stars"
+                      data-icon="star"
+                      aria-hidden="true"
+                    ></span>
+                  </div>
+
+                  <p>Baseado em 18 avaliações</p>
+
+                  <div class="reputation-stats">
+                    <div>
+                      <strong> 21 </strong>
+
+                      <span> doações concluídas </span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="dashboard-card account-security-card">
+                  <h3>Segurança</h3>
+
+                  <p>
+                    Mantenha sua conta segura alterando sua senha
+                    periodicamente.
+                  </p>
+
+                  <button
+                    type="button"
+                    class="btn btn-outline btn-small dashboard-outline-button"
+                  >
+                    Alterar senha
+                  </button>
+                </div>
+              </aside>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <!-- ========================================
+         MODAL - INTERESSADOS
+    ========================================= -->
+
+    <div
+      class="modal-overlay dashboard-modal-overlay"
+      id="interestedModal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="interestedModalTitle"
+      aria-hidden="true"
+    >
+      <div class="modal dashboard-modal interested-modal">
+        <button
+          type="button"
+          class="modal-close dashboard-modal-close"
+          data-close-modal
+          aria-label="Fechar modal"
+        >
+          <span
+            class="icon icon-md"
+            data-icon="close"
+            aria-hidden="true"
+          ></span>
+        </button>
+
+        <span class="section-subtitle"> Cesta de alimentos </span>
+
+        <h2 id="interestedModalTitle">Instituições interessadas</h2>
+
+        <p class="dashboard-modal-description">
+          Selecione uma instituição para liberar seu contato e iniciar a
+          negociação.
+        </p>
+
+        <div class="interested-list">
+          <article class="interested-item">
+            <div class="institution-avatar">IE</div>
+
+            <div class="institution-info">
+              <strong> Instituto Esperança </strong>
+
+              <span>
+                <span
+                  class="icon icon-sm"
+                  data-icon="star"
+                  aria-hidden="true"
+                ></span>
+                4.9 • 38 avaliações
+              </span>
+
+              <small> Blumenau, SC </small>
+            </div>
+
+            <button
+              type="button"
+              class="btn btn-primary btn-small select-institution"
+            >
+              Selecionar
+            </button>
+          </article>
+
+          <article class="interested-item">
+            <div class="institution-avatar">VN</div>
+
+            <div class="institution-info">
+              <strong> ONG Vida Nova </strong>
+
+              <span>
+                <span
+                  class="icon icon-sm"
+                  data-icon="star"
+                  aria-hidden="true"
+                ></span>
+                5.0 • 24 avaliações
+              </span>
+
+              <small> Gaspar, SC </small>
+            </div>
+
+            <button
+              type="button"
+              class="btn btn-primary btn-small select-institution"
+            >
+              Selecionar
+            </button>
+          </article>
+
+          <article class="interested-item">
+            <div class="institution-avatar">CS</div>
+
+            <div class="institution-info">
+              <strong> Casa Solidária </strong>
+
+              <span>
+                <span
+                  class="icon icon-sm"
+                  data-icon="star"
+                  aria-hidden="true"
+                ></span>
+                4.8 • 19 avaliações
+              </span>
+
+              <small> Blumenau, SC </small>
+            </div>
+
+            <button
+              type="button"
+              class="btn btn-primary btn-small select-institution"
+            >
+              Selecionar
+            </button>
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================
+         MODAL - FINALIZAR
+    ========================================= -->
+
+    <div
+      class="modal-overlay dashboard-modal-overlay"
+      id="finalizeModal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="finalizeModalTitle"
+      aria-hidden="true"
+    >
+      <div class="modal dashboard-modal">
+        <button
+          type="button"
+          class="modal-close dashboard-modal-close"
+          data-close-modal
+          aria-label="Fechar modal"
+        >
+          <span
+            class="icon icon-md"
+            data-icon="close"
+            aria-hidden="true"
+          ></span>
+        </button>
+
+        <div class="dashboard-modal-icon">
+          <span
+            class="icon icon-lg"
+            data-icon="check"
+            aria-hidden="true"
+          ></span>
+        </div>
+
+        <h2 id="finalizeModalTitle">Finalizar doação?</h2>
+
+        <p class="dashboard-modal-description">
+          Confirme que a doação foi entregue para
+          <strong>Instituto Esperança</strong>. Após finalizar, novos interesses
+          não poderão ser enviados.
+        </p>
+
+        <label class="dashboard-confirm-checkbox">
+          <input
+            type="checkbox"
+            id="finalizeConfirmation"
+            name="confirmacaoEntrega"
+          />
+
+          <span> Confirmo que a instituição recebeu a doação. </span>
+        </label>
+
+        <div
+          class="form-message dashboard-modal-message"
+          id="finalizeMessage"
+          aria-live="polite"
+        ></div>
+
+        <button
+          type="button"
+          class="btn btn-primary dashboard-modal-primary"
+          id="confirmFinalize"
+        >
+          Finalizar doação
+        </button>
+      </div>
+    </div>
+
+    <!-- ========================================
+         MODAL - AVALIAÇÃO
+    ========================================= -->
+
+    <div
+      class="modal-overlay dashboard-modal-overlay"
+      id="reviewModal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="reviewModalTitle"
+      aria-hidden="true"
+    >
+      <div class="modal dashboard-modal">
+        <button
+          type="button"
+          class="modal-close dashboard-modal-close"
+          data-close-modal
+          aria-label="Fechar modal"
+        >
+          <span
+            class="icon icon-md"
+            data-icon="close"
+            aria-hidden="true"
+          ></span>
+        </button>
+
+        <span class="section-subtitle"> Avaliação </span>
+
+        <h2 id="reviewModalTitle">Como foi sua experiência?</h2>
+
+        <p class="dashboard-modal-description">
+          Sua avaliação ajuda a tornar a comunidade mais segura e confiável.
+        </p>
+
+        <div class="review-stars" role="group" aria-label="Nota da avaliação">
+          <button
+            type="button"
+            data-rating="1"
+            aria-label="1 estrela"
+            aria-pressed="false"
+          >
+            <span
+              class="icon icon-lg"
+              data-icon="star"
+              aria-hidden="true"
+            ></span>
+          </button>
+
+          <button
+            type="button"
+            data-rating="2"
+            aria-label="2 estrelas"
+            aria-pressed="false"
+          >
+            <span
+              class="icon icon-lg"
+              data-icon="star"
+              aria-hidden="true"
+            ></span>
+          </button>
+
+          <button
+            type="button"
+            data-rating="3"
+            aria-label="3 estrelas"
+            aria-pressed="false"
+          >
+            <span
+              class="icon icon-lg"
+              data-icon="star"
+              aria-hidden="true"
+            ></span>
+          </button>
+
+          <button
+            type="button"
+            data-rating="4"
+            aria-label="4 estrelas"
+            aria-pressed="false"
+          >
+            <span
+              class="icon icon-lg"
+              data-icon="star"
+              aria-hidden="true"
+            ></span>
+          </button>
+
+          <button
+            type="button"
+            data-rating="5"
+            aria-label="5 estrelas"
+            aria-pressed="false"
+          >
+            <span
+              class="icon icon-lg"
+              data-icon="star"
+              aria-hidden="true"
+            ></span>
+          </button>
+        </div>
+
+        <textarea
+          id="reviewComment"
+          name="comentario"
+          aria-label="Comentário da avaliação"
+          placeholder="Conte como foi sua experiência..."
+          maxlength="400"
+        ></textarea>
+
+        <div
+          class="form-message dashboard-modal-message"
+          id="reviewMessage"
+          aria-live="polite"
+        ></div>
+
+        <button
+          type="button"
+          class="btn btn-primary dashboard-modal-primary"
+          id="submitReview"
+        >
+          Enviar avaliação
+        </button>
+      </div>
+    </div>
+
+    <script src="../js/script.js"></script>
+    <script src="../js/dashboard.js"></script>
+  </body>
+</html>

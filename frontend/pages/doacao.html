@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Cesta de alimentos | DoarBem</title>
+
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/donations.css" />
+    <link rel="icon" href="../assets/logo-icon.svg" type="image/svg+xml" />
+  </head>
+
+  <body>
+    <!-- =====================================
+         HEADER
+    ====================================== -->
+
+    <header class="header">
+      <div class="container header-container">
+        <a href="../index.html" class="logo">
+          <span class="logo-icon" aria-hidden="true"></span>
+
+          <span class="logo-text"> Doar<span>Bem</span> </span>
+        </a>
+
+        <div class="header-menu" id="nav" aria-hidden="false">
+          <nav class="nav" aria-label="Navegação principal">
+            <a href="../index.html" class="nav-link"> Início </a>
+
+            <a href="doacoes.html" class="nav-link active" aria-current="page">
+              Doações
+            </a>
+
+            <a href="../index.html#como-funciona" class="nav-link">
+              Como funciona
+            </a>
+
+            <a href="../index.html#sobre" class="nav-link"> Sobre </a>
+          </nav>
+
+          <div class="header-actions header-actions-guest">
+            <a href="login.html" class="btn-login"> Entrar </a>
+
+            <a href="registro.html" class="btn btn-primary btn-small">
+              Criar conta
+            </a>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          class="menu-button"
+          id="menuButton"
+          aria-label="Abrir menu"
+          aria-expanded="false"
+          aria-controls="nav"
+        >
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="donation-detail-page">
+        <div class="container">
+          <div class="donation-breadcrumb">
+            <a href="doacoes.html"> Doações </a>
+
+            <span> / </span>
+
+            <span> Alimentos </span>
+          </div>
+
+          <div class="detail-layout">
+            <!-- =====================================
+                         COLUNA PRINCIPAL
+                    ====================================== -->
+
+            <div class="detail-main">
+              <!-- GALERIA -->
+
+              <div class="donation-gallery">
+                <div class="gallery-main food-photo" id="galleryMain">
+                  <span id="galleryText"> CESTA DE ALIMENTOS </span>
+                </div>
+
+                <div class="gallery-thumbnails">
+                  <button
+                    type="button"
+                    class="gallery-thumbnail active food-photo"
+                    data-gallery-text="CESTA DE ALIMENTOS"
+                    aria-label="Exibir imagem 1 da doação"
+                  >
+                    <span>1</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    class="gallery-thumbnail food-photo-alt"
+                    data-gallery-text="ALIMENTOS"
+                    aria-label="Exibir imagem 2 da doação"
+                  >
+                    <span>2</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    class="gallery-thumbnail food-photo-light"
+                    data-gallery-text="ITENS DA CESTA"
+                    aria-label="Exibir imagem 3 da doação"
+                  >
+                    <span>3</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- INFORMAÇÕES -->
+
+              <div class="detail-content">
+                <div class="detail-top">
+                  <div>
+                    <div class="detail-badges">
+                      <span class="status status-available"> Disponível </span>
+
+                      <span class="detail-category"> Alimentos </span>
+                    </div>
+
+                    <h1>Cesta de alimentos não perecíveis</h1>
+                  </div>
+
+                  <button
+                    type="button"
+                    class="btn btn-icon detail-favorite favorite-button"
+                    aria-label="Adicionar aos favoritos"
+                  >
+                    <span
+                      class="icon icon-md"
+                      data-icon="heart"
+                      aria-hidden="true"
+                    ></span>
+                  </button>
+                </div>
+
+                <div class="detail-meta">
+                  <span> Publicado há 2 horas </span>
+
+                  <span class="meta-separator"> • </span>
+
+                  <span> Blumenau, Santa Catarina </span>
+                </div>
+
+                <div class="detail-info-grid">
+                  <div class="detail-info-item">
+                    <span> Categoria </span>
+
+                    <strong> Alimentos </strong>
+                  </div>
+
+                  <div class="detail-info-item">
+                    <span> Quantidade </span>
+
+                    <strong> 2 caixas </strong>
+                  </div>
+
+                  <div class="detail-info-item">
+                    <span> Localização </span>
+
+                    <strong> Itoupava Norte </strong>
+                  </div>
+                </div>
+
+                <div class="detail-description">
+                  <h2>Sobre esta doação</h2>
+
+                  <p>
+                    Estou disponibilizando duas caixas com alimentos não
+                    perecíveis que sobraram de uma arrecadação familiar.
+                  </p>
+
+                  <p>
+                    As caixas possuem arroz, feijão, macarrão, óleo, farinha,
+                    açúcar, leite e outros produtos. Todos estão fechados e
+                    dentro do prazo de validade.
+                  </p>
+
+                  <p>
+                    A retirada pode ser combinada durante a semana após as 18h
+                    ou aos finais de semana.
+                  </p>
+                </div>
+
+                <div class="pickup-location-card">
+                  <div class="pickup-location-icon">
+                    <span
+                      class="icon icon-lg"
+                      data-icon="location"
+                      aria-hidden="true"
+                    ></span>
+                  </div>
+
+                  <div>
+                    <span> Local aproximado para retirada </span>
+
+                    <strong> Itoupava Norte — Blumenau, SC </strong>
+
+                    <p>
+                      O endereço exato será disponibilizado apenas durante a
+                      negociação.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- =====================================
+                         SIDEBAR
+                    ====================================== -->
+
+            <aside class="detail-sidebar">
+              <div class="interest-card">
+                <span class="interest-card-label">
+                  Interessado nesta doação?
+                </span>
+
+                <h2>Demonstre interesse</h2>
+
+                <p>
+                  O doador receberá uma notificação e poderá selecionar sua
+                  instituição para iniciar uma negociação.
+                </p>
+
+                <button
+                  type="button"
+                  class="btn btn-primary interest-button"
+                  id="openInterestModal"
+                >
+                  Demonstrar interesse
+                </button>
+
+                <div class="interest-info">
+                  <span>
+                    <span
+                      class="icon icon-sm"
+                      data-icon="info"
+                      aria-hidden="true"
+                    ></span>
+                  </span>
+
+                  <p>
+                    Seus dados de contato não serão enviados automaticamente ao
+                    doador.
+                  </p>
+                </div>
+              </div>
+
+              <!-- DOADOR -->
+
+              <div class="donor-card">
+                <span class="donor-card-label"> Publicado por </span>
+
+                <div class="donor-profile">
+                  <div class="donor-large-avatar">AS</div>
+
+                  <div>
+                    <strong> André Souza </strong>
+
+                    <span> Doador </span>
+                  </div>
+                </div>
+
+                <div class="donor-rating">
+                  <strong> 4.9 </strong>
+
+                  <div>
+                    <span class="rating-stars" aria-label="5 de 5 estrelas">
+                      <span
+                        class="icon icon-stars"
+                        data-icon="star"
+                        aria-hidden="true"
+                      ></span>
+                    </span>
+
+                    <small> 18 avaliações </small>
+                  </div>
+                </div>
+
+                <div class="donor-stats">
+                  <div>
+                    <strong> 24 </strong>
+
+                    <span> Doações </span>
+                  </div>
+
+                  <div>
+                    <strong> 21 </strong>
+
+                    <span> Concluídas </span>
+                  </div>
+                </div>
+
+                <a href="#" class="view-profile-link">
+                  Ver perfil do doador
+                  <span
+                    class="icon icon-sm"
+                    data-icon="arrow-right"
+                    aria-hidden="true"
+                  ></span>
+                </a>
+              </div>
+
+              <!-- SEGURANÇA -->
+
+              <div class="safety-card">
+                <strong> Segurança e privacidade </strong>
+
+                <p>
+                  Dados de contato e localização exata são liberados apenas aos
+                  participantes da negociação.
+                </p>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================
+             OUTRAS DOAÇÕES
+        ====================================== -->
+
+      <section class="related-donations">
+        <div class="container">
+          <div class="related-header">
+            <div>
+              <span class="section-subtitle"> Continue explorando </span>
+
+              <h2>Outras doações próximas</h2>
+            </div>
+
+            <a href="doacoes.html">
+              Ver todas
+              <span
+                class="icon icon-sm"
+                data-icon="arrow-right"
+                aria-hidden="true"
+              ></span>
+            </a>
+          </div>
+
+          <div class="related-grid">
+            <article class="donation-list-card">
+              <div class="donation-photo clothes-photo">
+                <span class="donation-category"> Roupas </span>
+
+                <span class="photo-placeholder"> ROUPAS </span>
+              </div>
+
+              <div class="donation-list-content">
+                <div class="donation-meta">
+                  <span class="status status-available"> Disponível </span>
+
+                  <span> Ontem </span>
+                </div>
+
+                <h3>Roupas infantis variadas</h3>
+
+                <div class="donation-location">Gaspar, SC</div>
+
+                <a href="doacao.html" class="card-details-link">
+                  Ver detalhes
+                  <span
+                    class="icon icon-sm"
+                    data-icon="arrow-right"
+                    aria-hidden="true"
+                  ></span>
+                </a>
+              </div>
+            </article>
+
+            <article class="donation-list-card">
+              <div class="donation-photo hygiene-photo">
+                <span class="donation-category"> Higiene </span>
+
+                <span class="photo-placeholder"> HIGIENE </span>
+              </div>
+
+              <div class="donation-list-content">
+                <div class="donation-meta">
+                  <span class="status status-available"> Disponível </span>
+
+                  <span> Há 3 dias </span>
+                </div>
+
+                <h3>Kits de higiene pessoal</h3>
+
+                <div class="donation-location">Blumenau, SC</div>
+
+                <a href="doacao.html" class="card-details-link">
+                  Ver detalhes
+                  <span
+                    class="icon icon-sm"
+                    data-icon="arrow-right"
+                    aria-hidden="true"
+                  ></span>
+                </a>
+              </div>
+            </article>
+
+            <article class="donation-list-card">
+              <div class="donation-photo furniture-photo">
+                <span class="donation-category"> Móveis </span>
+
+                <span class="photo-placeholder"> MÓVEIS </span>
+              </div>
+
+              <div class="donation-list-content">
+                <div class="donation-meta">
+                  <span class="status status-available"> Disponível </span>
+
+                  <span> Há 2 dias </span>
+                </div>
+
+                <h3>Mesa com quatro cadeiras</h3>
+
+                <div class="donation-location">Indaial, SC</div>
+
+                <a href="doacao.html" class="card-details-link">
+                  Ver detalhes
+                  <span
+                    class="icon icon-sm"
+                    data-icon="arrow-right"
+                    aria-hidden="true"
+                  ></span>
+                </a>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- =====================================
+         MODAL DE INTERESSE
+    ====================================== -->
+
+    <div
+      class="modal-overlay"
+      id="interestModal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="interestModalTitle"
+      aria-hidden="true"
+    >
+      <div class="modal interest-modal">
+        <button
+          class="modal-close"
+          id="closeInterestModal"
+          type="button"
+          data-close-modal
+          aria-label="Fechar modal"
+        >
+          <span
+            class="icon icon-md"
+            data-icon="close"
+            aria-hidden="true"
+          ></span>
+        </button>
+
+        <div class="modal-icon">
+          <span
+            class="icon icon-lg"
+            data-icon="check"
+            aria-hidden="true"
+          ></span>
+        </div>
+
+        <h2 id="interestModalTitle">Demonstrar interesse</h2>
+
+        <p>
+          Ao confirmar, André será informado de que sua instituição possui
+          interesse nesta doação.
+        </p>
+
+        <div class="modal-donation">
+          <div class="modal-donation-image food-photo">AL</div>
+
+          <div>
+            <strong> Cesta de alimentos não perecíveis </strong>
+
+            <span> Blumenau, SC </span>
+          </div>
+        </div>
+
+        <label class="modal-checkbox">
+          <input
+            type="checkbox"
+            id="interestConfirmation"
+            name="confirmacaoInteresse"
+          />
+
+          <span>
+            Confirmo que represento uma instituição ou entidade interessada
+            nesta doação.
+          </span>
+        </label>
+
+        <div
+          class="form-message modal-message"
+          id="interestMessage"
+          aria-live="polite"
+        ></div>
+
+        <button
+          type="button"
+          class="btn btn-primary modal-confirm-button"
+          id="confirmInterest"
+        >
+          Confirmar interesse
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-text btn-block modal-cancel-button"
+          id="cancelInterest"
+          data-close-modal
+        >
+          Cancelar
+        </button>
+      </div>
+    </div>
+
+    <script src="../js/script.js"></script>
+    <script src="../js/donations.js"></script>
+  </body>
+</html>

@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Nova doação | DoarBem</title>
+
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/donations.css" />
+    <link rel="icon" href="../assets/logo-icon.svg" type="image/svg+xml" />
+  </head>
+
+  <body class="donation-form-body">
+    <!-- =====================================
+         HEADER
+    ====================================== -->
+
+    <header class="header">
+      <div class="container header-container">
+        <a href="../index.html" class="logo">
+          <span class="logo-icon" aria-hidden="true"></span>
+
+          <span class="logo-text"> Doar<span>Bem</span> </span>
+        </a>
+
+        <div class="header-menu" id="nav" aria-hidden="false">
+          <nav class="nav" aria-label="Navegação principal">
+            <a href="../index.html" class="nav-link"> Início </a>
+
+            <a href="doacoes.html" class="nav-link"> Doações </a>
+
+            <a
+              href="nova-doacao.html"
+              class="nav-link active"
+              aria-current="page"
+            >
+              Nova doação
+            </a>
+          </nav>
+
+          <div class="header-actions header-actions-user">
+            <a href="dashboard.html" class="user-menu">
+              <div class="user-menu-avatar">AS</div>
+
+              <div>
+                <strong>Andrew</strong>
+                <span>Minha conta</span>
+              </div>
+            </a>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          class="menu-button"
+          id="menuButton"
+          aria-label="Abrir menu"
+          aria-expanded="false"
+          aria-controls="nav"
+        >
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="create-donation-page">
+        <div class="container create-donation-container">
+          <a href="doacoes.html" class="page-back">
+            <span
+              class="icon icon-sm"
+              data-icon="arrow-left"
+              aria-hidden="true"
+            ></span>
+            Voltar para doações
+          </a>
+
+          <div class="page-header create-page-header">
+            <span class="section-subtitle"> Nova publicação </span>
+
+            <h1 class="page-title">O que você quer doar?</h1>
+
+            <p class="page-description">
+              Preencha as informações abaixo para que instituições interessadas
+              possam encontrar sua doação.
+            </p>
+          </div>
+
+          <form id="donationForm" class="create-donation-form">
+            <!-- =====================================
+                         INFORMAÇÕES DO ITEM
+                    ====================================== -->
+
+            <section class="form-card">
+              <div class="form-card-heading">
+                <div class="form-step-number">1</div>
+
+                <div>
+                  <h2>Informações da doação</h2>
+
+                  <p>Conte o que você está disponibilizando.</p>
+                </div>
+              </div>
+
+              <div class="donation-form-grid">
+                <div class="form-group form-full">
+                  <label for="donationTitle"> Título da doação </label>
+
+                  <input
+                    type="text"
+                    id="donationTitle"
+                    name="titulo"
+                    maxlength="80"
+                    placeholder="Ex: Cesta de alimentos não perecíveis"
+                    required
+                  />
+
+                  <small class="form-hint field-help">
+                    Utilize um título simples e objetivo.
+                  </small>
+                </div>
+
+                <div class="form-group">
+                  <label for="category"> Categoria </label>
+
+                  <select id="category" name="categoria" required>
+                    <option value="">Selecione</option>
+
+                    <option value="ALIMENTOS">Alimentos</option>
+
+                    <option value="ROUPAS">Roupas</option>
+
+                    <option value="MOVEIS">Móveis</option>
+
+                    <option value="HIGIENE">Higiene</option>
+
+                    <option value="BRINQUEDOS">Brinquedos</option>
+
+                    <option value="OUTROS">Outros</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="quantity"> Quantidade </label>
+
+                  <div class="quantity-field">
+                    <input
+                      type="number"
+                      id="quantity"
+                      name="quantidade"
+                      min="1"
+                      placeholder="1"
+                      required
+                    />
+
+                    <select id="unit" name="unidade">
+                      <option value="UNIDADES">unidades</option>
+
+                      <option value="CAIXAS">caixas</option>
+
+                      <option value="KITS">kits</option>
+
+                      <option value="KG">kg</option>
+
+                      <option value="SACOLAS">sacolas</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-group form-full">
+                  <div class="label-counter">
+                    <label for="description"> Descrição </label>
+
+                    <span>
+                      <strong id="descriptionCount"> 0 </strong>/600
+                    </span>
+                  </div>
+
+                  <textarea
+                    id="description"
+                    name="descricao"
+                    maxlength="600"
+                    rows="7"
+                    placeholder="Descreva os itens, estado de conservação, tamanhos ou qualquer informação importante..."
+                    required
+                  ></textarea>
+                </div>
+              </div>
+            </section>
+
+            <!-- =====================================
+                         FOTOS
+                    ====================================== -->
+
+            <section class="form-card">
+              <div class="form-card-heading">
+                <div class="form-step-number">2</div>
+
+                <div>
+                  <h2>Fotos</h2>
+
+                  <p>
+                    Imagens ajudam as instituições a entender melhor o que está
+                    sendo oferecido.
+                  </p>
+                </div>
+              </div>
+
+              <label class="upload-area">
+                <input
+                  type="file"
+                  id="donationImages"
+                  name="imagens"
+                  accept="image/png, image/jpeg, image/webp"
+                  multiple
+                  hidden
+                />
+
+                <div class="upload-icon">
+                  <span
+                    class="icon icon-lg"
+                    data-icon="upload"
+                    aria-hidden="true"
+                  ></span>
+                </div>
+
+                <strong> Adicione fotos da doação </strong>
+
+                <span> Clique para selecionar ou arraste imagens aqui </span>
+
+                <small> PNG, JPG ou WEBP • Máximo de 5 fotos </small>
+              </label>
+
+              <div class="image-preview-list" id="imagePreviewList"></div>
+            </section>
+
+            <!-- =====================================
+                         LOCALIZAÇÃO
+                    ====================================== -->
+
+            <section class="form-card">
+              <div class="form-card-heading">
+                <div class="form-step-number">3</div>
+
+                <div>
+                  <h2>Localização</h2>
+
+                  <p>
+                    Informe a região onde a doação está disponível para
+                    retirada.
+                  </p>
+                </div>
+              </div>
+
+              <div class="location-warning">
+                <span class="location-warning-icon">
+                  <span
+                    class="icon icon-sm"
+                    data-icon="info"
+                    aria-hidden="true"
+                  ></span>
+                </span>
+
+                <p>
+                  Seu endereço exato não será exibido publicamente. Inicialmente
+                  mostraremos apenas bairro, cidade e estado.
+                </p>
+              </div>
+
+              <div class="donation-form-grid">
+                <div class="form-group">
+                  <label for="state"> Estado </label>
+
+                  <select id="state" name="estado" required>
+                    <option value="">Selecione</option>
+
+                    <option value="SC">Santa Catarina</option>
+
+                    <option value="PR">Paraná</option>
+
+                    <option value="RS">Rio Grande do Sul</option>
+
+                    <option value="SP">São Paulo</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="city"> Cidade </label>
+
+                  <input
+                    type="text"
+                    id="city"
+                    name="cidade"
+                    placeholder="Ex: Blumenau"
+                    required
+                  />
+                </div>
+
+                <div class="form-group form-full">
+                  <label for="district"> Bairro </label>
+
+                  <input
+                    type="text"
+                    id="district"
+                    name="bairro"
+                    placeholder="Ex: Itoupava Norte"
+                    required
+                  />
+                </div>
+              </div>
+            </section>
+
+            <!-- =====================================
+                         CONFIRMAÇÃO
+                    ====================================== -->
+
+            <section class="publish-card">
+              <div>
+                <h3>Tudo pronto?</h3>
+
+                <p>
+                  Sua publicação ficará com status
+                  <strong>Disponível</strong> e poderá receber interesses de
+                  instituições.
+                </p>
+              </div>
+
+              <button type="submit" class="btn btn-primary publish-button">
+                Publicar doação
+              </button>
+            </section>
+
+            <div
+              class="form-message donation-form-message"
+              id="donationFormMessage"
+              aria-live="polite"
+            ></div>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <script src="../js/script.js"></script>
+    <script src="../js/donations.js"></script>
+  </body>
+</html>

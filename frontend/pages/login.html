@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Entrar | DoarBem</title>
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/auth.css" />
+    <link rel="icon" href="../assets/logo-icon.svg" type="image/svg+xml" />
+  </head>
+
+  <body class="auth-body">
+    <header class="auth-header">
+      <div class="container auth-header-container">
+        <a href="../index.html" class="logo">
+          <span class="logo-icon" aria-hidden="true"></span>
+          <span class="logo-text">Doar<span>Bem</span></span>
+        </a>
+
+        <a href="../index.html" class="back-home">
+          <span
+            class="icon icon-sm"
+            data-icon="arrow-left"
+            aria-hidden="true"
+          ></span>
+          <span class="back-home-text">Voltar para o início</span>
+        </a>
+      </div>
+    </header>
+
+    <main class="auth-main">
+      <div class="container auth-container">
+        <!-- LADO ESQUERDO -->
+        <section class="auth-info">
+          <div class="auth-info-content">
+            <span class="auth-badge">Bem-vindo novamente</span>
+            <h1>Continue transformando <span>solidariedade em ação.</span></h1>
+            <p>
+              Acesse sua conta para acompanhar suas doações, interesses e
+              negociações com instituições.
+            </p>
+
+            <div class="auth-benefits">
+              <div class="auth-benefit">
+                <div class="auth-benefit-icon">
+                  <span
+                    class="icon icon-md"
+                    data-icon="check"
+                    aria-hidden="true"
+                  ></span>
+                </div>
+                <div>
+                  <strong>Acompanhe suas doações</strong>
+                  <span>Visualize publicações, interessados e status.</span>
+                </div>
+              </div>
+
+              <div class="auth-benefit">
+                <div class="auth-benefit-icon">
+                  <span
+                    class="icon icon-md"
+                    data-icon="check"
+                    aria-hidden="true"
+                  ></span>
+                </div>
+                <div>
+                  <strong>Converse com instituições</strong>
+                  <span>Gerencie interesses e combine a retirada.</span>
+                </div>
+              </div>
+
+              <div class="auth-benefit">
+                <div class="auth-benefit-icon">
+                  <span
+                    class="icon icon-md"
+                    data-icon="check"
+                    aria-hidden="true"
+                  ></span>
+                </div>
+                <div>
+                  <strong>Construa sua reputação</strong>
+                  <span
+                    >Avaliações ajudam a criar uma comunidade confiável.</span
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- FORMULÁRIO -->
+        <section class="auth-form-section">
+          <div class="auth-card">
+            <div class="auth-card-header">
+              <span class="section-subtitle">Acessar conta</span>
+              <h2>Entrar</h2>
+              <p>Informe seus dados para acessar a plataforma.</p>
+            </div>
+
+            <form id="loginForm">
+              <div class="form-group">
+                <label for="email">E-mail</label>
+                <input
+                  type="email"
+                  id="email"
+                  name="email"
+                  placeholder="seuemail@exemplo.com"
+                  required
+                  autocomplete="email"
+                />
+              </div>
+
+              <div class="form-group">
+                <div class="label-row">
+                  <label for="senha">Senha</label>
+                  <a href="#" class="forgot-password">Esqueci minha senha</a>
+                </div>
+                <div class="password-field">
+                  <input
+                    type="password"
+                    id="senha"
+                    name="senha"
+                    placeholder="Digite sua senha"
+                    required
+                    autocomplete="current-password"
+                  />
+                  <button
+                    type="button"
+                    class="password-toggle"
+                    data-password-toggle="senha"
+                    aria-label="Mostrar senha"
+                  >
+                    Mostrar
+                  </button>
+                </div>
+              </div>
+
+              <label class="checkbox-field">
+                <input type="checkbox" name="lembrar" />
+                <span>Manter minha conta conectada</span>
+              </label>
+
+              <button type="submit" class="btn btn-primary auth-submit">
+                Entrar
+              </button>
+
+              <div
+                class="form-message"
+                id="loginMessage"
+                aria-live="polite"
+              ></div>
+            </form>
+
+            <div class="auth-divider">
+              <span>Ainda não possui uma conta?</span>
+            </div>
+
+            <a
+              href="registro.html"
+              class="btn btn-secondary auth-secondary-button"
+              >Criar uma conta</a
+            >
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <script src="../js/auth.js"></script>
+  </body>
+</html>
