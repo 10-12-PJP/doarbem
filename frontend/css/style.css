@@ -1342,13 +1342,6 @@ textarea:disabled {
   color: var(--primary);
 }
 
-.footer-bottom {
-  padding: 20px 0;
-  border-top: 1px solid var(--border);
-  color: var(--text-light);
-  font-size: 0.78rem;
-}
-
 /* =================================
    ACESSIBILIDADE
 ================================= */
