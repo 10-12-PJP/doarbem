@@ -1486,8 +1486,6 @@ textarea:disabled {
   .nav-link.active,
   .nav-link[aria-current="page"],
   .nav-link[aria-current="location"] {
-    border-left-color: var(--primary);
-    background: var(--primary-light);
     color: var(--primary-dark);
     font-weight: 700;
   }
