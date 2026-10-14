@@ -29,3 +29,8 @@ Andrew
 Alyson
 Kelvi
 Matheus
+
+
+[Environment]::SetEnvironmentVariable("DB_URL", "jdbc:mysql://localhost:3306/doarbem", "User")
+[Environment]::SetEnvironmentVariable("DB_USERNAME", "root", "User")
+[Environment]::SetEnvironmentVariable("DB_PASSWORD", "root", "User")
