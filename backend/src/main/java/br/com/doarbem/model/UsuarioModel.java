@@ -16,13 +16,13 @@ import jakarta.persistence.UniqueConstraint;
 
 @Entity
 @Table(
-    name = "usuarios",
+    name = "tb_usuarios",
     uniqueConstraints = {
         @UniqueConstraint(name = "uk_usuarios_documento", columnNames = "documento"),
         @UniqueConstraint(name = "uk_usuarios_email", columnNames = "email")
     }
 )
-public class Usuario {
+public class UsuarioModel {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -63,17 +63,17 @@ public class Usuario {
     @Column(name = "atualizado_em", nullable = false)
     private LocalDateTime atualizadoEm;
 
-    protected Usuario() {
+    public UsuarioModel() {
     }
 
-    @PrePersist
+    @PrePersist // Executa o método quando os dados forem salvos pela primeira vez no banco de dados
     private void aoCriar() {
         LocalDateTime agora = LocalDateTime.now();
         criadoEm = agora;
         atualizadoEm = agora;
     }
 
-    @PreUpdate
+    @PreUpdate // Executa o método quando os dados forem atualizados no banco de dados
     private void aoAtualizar() {
         atualizadoEm = LocalDateTime.now();
     }
