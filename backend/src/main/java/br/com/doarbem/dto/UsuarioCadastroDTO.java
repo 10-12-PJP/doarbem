@@ -3,12 +3,13 @@ package br.com.doarbem.dto;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 public class UsuarioCadastroDTO {
 
     @NotBlank(message = "O nome é obrigatório")
-    @Size(max = 120, message = "O nome deve ter no máximo 120 caracteres")
+    @Size(min = 3, max = 120, message = "O nome deve ter entre 3 e 120 caracteres")
     private String nome;
 
     @NotBlank(message = "O documento é obrigatório")
@@ -22,10 +23,18 @@ public class UsuarioCadastroDTO {
 
     @NotBlank(message = "O telefone é obrigatório")
     @Size(max = 20, message = "Telefone inválido")
+    @Pattern (
+        regexp = "^[0-9()+\\s.-]+$",
+        message = "O telefone contém caracteres inválidos"
+    )
     private String telefone;
 
     @NotBlank(message = "A senha é obrigatória")
-    @Size(min = 8, message = "A senha deve ter no mínimo 8 caracteres")
+    @Size(min = 8, max = 72, message = "A senha deve ter entre 8 e 72 caracteres")
+    @Pattern(
+        regexp = "^(?=.*\\p{L})(?=.*[0-9])(?=.*[^\\p{L}\\p{N}\\s]).+$",
+        message = "A senha deve conter pelo menos uma letra, um número e um caractere especial"
+    )
     private String senha;
 
     @NotBlank(message = "A versão dos termos é obrigatória")

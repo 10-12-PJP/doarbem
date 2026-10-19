@@ -1,5 +1,6 @@
 package br.com.doarbem.service;
 
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.util.Locale;
 
@@ -66,16 +67,36 @@ public class UsuarioService {
 
         // 6. Criar usuário
         UsuarioModel usuario = new UsuarioModel();
-
-        usuario.setNome(dto.getNome().trim());
+        // Verificar nome com menos de 3 letras depois de remover os espaços
+        String nome = dto.getNome().trim();
+        if (nome.length() < 3) {
+            throw new IllegalArgumentException(
+                "O nome deve ter pelo menos 3 caracteres."
+            );
+        }
+        usuario.setNome(nome);
         usuario.setEmail(email);
         usuario.setDocumento(documento);
-        usuario.setTelefone(dto.getTelefone()
-                .replaceAll("\\D", ""));
+        // Verificar telefone com 10 ou 11 digitos depois de remover os caracteres não numericos
+        String telefone = dto.getTelefone().replaceAll("\\D", "");
+        if (!telefone.matches("\\d{10,11}")) {
+            throw new IllegalArgumentException(
+                "O telefone deve conter 10 ou 11 dígitos."
+            );
+        }
+        usuario.setTelefone(telefone);
 
-        // 7. Gerar hash da senha
+        // 7. Validar limite maximo de bytes aceitos pelo bcrypt e gerar hash da senha
+        String senha = dto.getSenha();
+        int tamanhoEmBytes = senha.getBytes(StandardCharsets.UTF_8).length;
+
+        if (tamanhoEmBytes > 72) {
+            throw new IllegalArgumentException(
+                "A senha não pode ultrapassar 72 bytes em UTF-8."
+            );
+        }
         usuario.setSenhaHash(
-            passwordEncoder.encode(dto.getSenha())
+            passwordEncoder.encode(senha)
         );
 
         // 8. Definir perfil conforme o documento
