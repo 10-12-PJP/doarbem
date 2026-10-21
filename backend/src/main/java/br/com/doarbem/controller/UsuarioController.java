@@ -1,7 +1,7 @@
 package br.com.doarbem.controller;
 
-import br.com.doarbem.dto.UsuarioCadastroDTO;
-import br.com.doarbem.dto.UsuarioRespostaDTO;
+import br.com.doarbem.dto.CadastroRequestDTO;
+import br.com.doarbem.dto.CadastroResponseDTO;
 import br.com.doarbem.model.UsuarioModel;
 import br.com.doarbem.service.UsuarioService;
 
@@ -25,12 +25,12 @@ public class UsuarioController {
     }
 
     @PostMapping
-    public ResponseEntity<UsuarioRespostaDTO> cadastrar(
-            @Valid @RequestBody UsuarioCadastroDTO dto) {
+    public ResponseEntity<CadastroResponseDTO> cadastrar(
+            @Valid @RequestBody CadastroRequestDTO dto) {
 
         UsuarioModel usuario = usuarioService.cadastrar(dto);
 
-        UsuarioRespostaDTO resposta = new UsuarioRespostaDTO(
+        CadastroResponseDTO resposta = new CadastroResponseDTO(
             usuario.getId(),
             usuario.getNome(),
             usuario.getEmail(),

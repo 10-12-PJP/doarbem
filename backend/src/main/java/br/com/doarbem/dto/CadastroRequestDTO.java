@@ -6,7 +6,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
-public class UsuarioCadastroDTO {
+public class CadastroRequestDTO {
 
     @NotBlank(message = "O nome é obrigatório")
     @Size(min = 3, max = 120, message = "O nome deve ter entre 3 e 120 caracteres")
@@ -44,7 +44,7 @@ public class UsuarioCadastroDTO {
     @AssertTrue(message = "É obrigatório aceitar os termos")
     private boolean aceitouTermos;
     
-    public UsuarioCadastroDTO() {
+    public CadastroRequestDTO() {
     }
 
     public String getNome() {

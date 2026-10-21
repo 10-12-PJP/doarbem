@@ -8,7 +8,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import br.com.doarbem.dto.UsuarioCadastroDTO;
+import br.com.doarbem.dto.CadastroRequestDTO;
 import br.com.doarbem.model.TipoPerfil;
 import br.com.doarbem.model.UsuarioModel;
 import br.com.doarbem.repository.UsuarioRepository;
@@ -27,7 +27,7 @@ public class UsuarioService {
     }
 
     @Transactional
-    public UsuarioModel cadastrar(UsuarioCadastroDTO dto) {
+    public UsuarioModel cadastrar(CadastroRequestDTO dto) {
 
         // 1. Validar aceite dos termos
         if (!dto.isAceitouTermos()) {

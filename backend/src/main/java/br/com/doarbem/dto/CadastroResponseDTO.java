@@ -3,7 +3,7 @@ package br.com.doarbem.dto;
 import br.com.doarbem.model.SituacaoUsuario;
 import br.com.doarbem.model.TipoPerfil;
 
-public record UsuarioRespostaDTO(
+public record CadastroResponseDTO(
     Long id,
     String nome,
     String email,
