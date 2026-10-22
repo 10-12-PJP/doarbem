@@ -8,6 +8,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -50,6 +51,16 @@ public class GlobalExceptionHandler {
         return criarResposta(
             HttpStatus.CONFLICT,
             "Não foi possível cadastrar o usuário. Verifique se o e-mail ou documento já está cadastrado."
+        );
+    }
+
+    @ExceptionHandler(AuthenticationException.class)
+    public ResponseEntity<ApiErroDTO> tratarFalhaAutenticacao(
+        AuthenticationException ex) {
+
+        return criarResposta(
+            HttpStatus.UNAUTHORIZED,
+            "E-mail ou senha inválidos."
         );
     }
 
