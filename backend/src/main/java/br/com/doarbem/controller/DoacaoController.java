@@ -41,6 +41,7 @@ public class DoacaoController {
         DoacaoResponseDTO resposta = new DoacaoResponseDTO(
             doacao.getId(),
             doacao.getTitulo(),
+            doacao.getDoador().getNome(),
             doacao.getCategoria(),
             doacao.getDescricao(),
             doacao.getEstado(),
@@ -72,17 +73,18 @@ public class DoacaoController {
     }
 
     private DoacaoResponseDTO paraResposta(DoacaoModel doacao) {
-    return new DoacaoResponseDTO(
-        doacao.getId(),
-        doacao.getTitulo(),
-        doacao.getCategoria(),
-        doacao.getDescricao(),
-        doacao.getEstado(),
-        doacao.getCidade(),
-        doacao.getBairro(),
-        doacao.getStatus(),
-        doacao.getCriadoEm(),
-        doacao.getAtualizadoEm()
+        return new DoacaoResponseDTO(
+            doacao.getId(),
+            doacao.getTitulo(),
+            doacao.getDoador().getNome(),
+            doacao.getCategoria(),
+            doacao.getDescricao(),
+            doacao.getEstado(),
+            doacao.getCidade(),
+            doacao.getBairro(),
+            doacao.getStatus(),
+            doacao.getCriadoEm(),
+            doacao.getAtualizadoEm()
         );
     }
 }

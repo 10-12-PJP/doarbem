@@ -287,7 +287,8 @@ class DoarbemApiApplicationTests {
                         """))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").isNumber())
-                .andExpect(jsonPath("$.status").value("DISPONIVEL"));
+                        .andExpect(jsonPath("$.nomeDoador").value("Usuário de teste"))
+                        .andExpect(jsonPath("$.status").value("DISPONIVEL"));
     }
 
     // Confirma que os campos do DTO são validados antes de cadastrar.
@@ -337,6 +338,7 @@ class DoarbemApiApplicationTests {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalElements").value(disponiveisAntes + 1))
                 .andExpect(jsonPath("$.content[0].titulo").value("Doação de teste"))
+                .andExpect(jsonPath("$.content[0].nomeDoador").value("Usuário de teste"))
                 .andExpect(jsonPath("$.content[0].status").value("DISPONIVEL"));
     }
 
@@ -367,6 +369,7 @@ class DoarbemApiApplicationTests {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(doacao.getId()))
                 .andExpect(jsonPath("$.titulo").value("Doação de teste"))
+                .andExpect(jsonPath("$.nomeDoador").value("Usuário de teste"))
                 .andExpect(jsonPath("$.status").value("DISPONIVEL"))
                 .andExpect(jsonPath("$.documento").doesNotExist())
                 .andExpect(jsonPath("$.telefone").doesNotExist())

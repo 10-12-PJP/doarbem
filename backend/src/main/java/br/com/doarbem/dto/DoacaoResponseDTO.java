@@ -8,6 +8,7 @@ import br.com.doarbem.model.StatusDoacao;
 public record DoacaoResponseDTO(
     Long id,
     String titulo,
+    String nomeDoador,
     CategoriaDoacao categoria,
     String descricao,
     String estado,
