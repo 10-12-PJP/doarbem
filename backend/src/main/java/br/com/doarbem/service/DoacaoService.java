@@ -1,0 +1,56 @@
+package br.com.doarbem.service;
+
+import java.util.Locale;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+import br.com.doarbem.dto.CriarDoacaoRequestDTO;
+import br.com.doarbem.model.DoacaoModel;
+import br.com.doarbem.model.TipoPerfil;
+import br.com.doarbem.model.UsuarioModel;
+import br.com.doarbem.repository.DoacaoRepository;
+import br.com.doarbem.repository.UsuarioRepository;
+
+@Service
+public class DoacaoService {
+
+    private final DoacaoRepository doacaoRepository;
+    private final UsuarioRepository usuarioRepository;
+
+    public DoacaoService(
+            DoacaoRepository doacaoRepository,
+            UsuarioRepository usuarioRepository) {
+        this.doacaoRepository = doacaoRepository;
+        this.usuarioRepository = usuarioRepository;
+    }
+
+    @Transactional
+    public DoacaoModel criar(CriarDoacaoRequestDTO request, Long doadorId) {
+        UsuarioModel doador = usuarioRepository.findById(doadorId)
+            .orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND,
+                "Usuário não encontrado."
+            ));
+
+        if (doador.getTipoPerfil() != TipoPerfil.DOADOR) {
+            throw new ResponseStatusException(
+                HttpStatus.FORBIDDEN,
+                "Somente doadores podem cadastrar doações."
+            );
+        }
+
+        DoacaoModel doacao = new DoacaoModel();
+        doacao.setDoador(doador);
+        doacao.setTitulo(request.titulo().trim());
+        doacao.setCategoria(request.categoria());
+        doacao.setDescricao(request.descricao().trim());
+        doacao.setEstado(request.estado().trim().toUpperCase(Locale.ROOT));
+        doacao.setCidade(request.cidade().trim());
+        doacao.setBairro(request.bairro().trim());
+
+        return doacaoRepository.save(doacao);
+    }
+}

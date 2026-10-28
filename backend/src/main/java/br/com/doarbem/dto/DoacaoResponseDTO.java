@@ -1,0 +1,19 @@
+package br.com.doarbem.dto;
+
+import java.time.LocalDateTime;
+
+import br.com.doarbem.model.CategoriaDoacao;
+import br.com.doarbem.model.StatusDoacao;
+
+public record DoacaoResponseDTO(
+    Long id,
+    String titulo,
+    CategoriaDoacao categoria,
+    String descricao,
+    String estado,
+    String cidade,
+    String bairro,
+    StatusDoacao status,
+    LocalDateTime criadoEm,
+    LocalDateTime atualizadoEm
+) {}
