@@ -73,12 +73,22 @@ public class DoacaoService {
         PageRequest paginacao = PageRequest.of(
             pagina,
             tamanhoPagina,
-            Sort.by(Sort.Direction.DESC, "criadoEm")
+            Sort.by(Sort.Direction.DESC, DoacaoModel::getCriadoEm)
         );
 
         return doacaoRepository.findByStatus(
             StatusDoacao.DISPONIVEL,
             paginacao
         );
+    }
+
+    @Transactional(readOnly = true)
+    public DoacaoModel buscarDisponivelPorId(Long id) {
+        return doacaoRepository.findById(id)
+            .filter(doacao -> doacao.getStatus() == StatusDoacao.DISPONIVEL)
+            .orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND,
+                "Doação não encontrada."
+            ));
     }
 }

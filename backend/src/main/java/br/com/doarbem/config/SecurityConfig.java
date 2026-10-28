@@ -72,12 +72,13 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.POST, "/api/usuarios").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/doacoes").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/doacoes/**").permitAll()
                 .anyRequest().authenticated()
             )
             .authenticationProvider(authenticationProvider)
             .oauth2ResourceServer(oauth2 -> oauth2
-    .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter))
-);
+            .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter))
+        );
 
         return http.build();
     }

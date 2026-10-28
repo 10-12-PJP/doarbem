@@ -1,8 +1,11 @@
+
 package br.com.doarbem;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.time.Instant;
@@ -11,15 +14,12 @@ import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import org.springframework.http.MediaType;
-
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.MediaType;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwsHeader;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -30,9 +30,9 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtAut
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
-import br.com.doarbem.model.SituacaoUsuario;
 import br.com.doarbem.model.CategoriaDoacao;
 import br.com.doarbem.model.DoacaoModel;
+import br.com.doarbem.model.SituacaoUsuario;
 import br.com.doarbem.model.StatusDoacao;
 import br.com.doarbem.model.TipoPerfil;
 import br.com.doarbem.model.UsuarioModel;
@@ -60,7 +60,7 @@ class DoarbemApiApplicationTests {
     private DoacaoRepository doacaoRepository;
 
     ////////////////////////////////////////////////////////////////////////////////
-    /// Testes autenticacao e autorizacao
+    /// Testes de autenticação e autorização
     ////////////////////////////////////////////////////////////////////////////////
 
     // Confirma que tokens expirados são rejeitados com 401.
@@ -150,14 +150,17 @@ class DoarbemApiApplicationTests {
 
         assertNotNull(autenticacao);
         assertTrue(autenticacao.getAuthorities().stream()
-                .anyMatch(authority -> authority.getAuthority().equals("ROLE_DOADOR")));
+                .anyMatch(authority ->
+                        authority.getAuthority().equals("ROLE_DOADOR")));
     }
 
     private UsuarioModel criarUsuarioTeste(SituacaoUsuario situacao) {
         String identificador = UUID.randomUUID().toString().replace("-", "");
         String documento = String.format(
                 "%011d",
-                ThreadLocalRandom.current().nextLong(10_000_000_000L, 100_000_000_000L));
+                ThreadLocalRandom.current().nextLong(
+                        10_000_000_000L,
+                        100_000_000_000L));
 
         UsuarioModel usuario = new UsuarioModel();
         usuario.setNome("Usuário de teste");
@@ -309,7 +312,7 @@ class DoarbemApiApplicationTests {
     }
 
     /////////////////////////////////////////////////////////////////////////////////////
-    /// Testes consulta de doações
+    /// Testes de consulta de doações
     /////////////////////////////////////////////////////////////////////////////////////
 
     // Confirma que visitantes podem consultar o catálogo sem token.
@@ -326,6 +329,7 @@ class DoarbemApiApplicationTests {
     void deveListarSomenteDoacoesDisponiveis() throws Exception {
         long disponiveisAntes = contarDoacoesDisponiveis();
         UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+
         criarDoacaoTeste(doador, StatusDoacao.DISPONIVEL);
         criarDoacaoTeste(doador, StatusDoacao.EM_NEGOCIACAO);
 
@@ -351,6 +355,39 @@ class DoarbemApiApplicationTests {
                 .andExpect(jsonPath("$.size").value(12))
                 .andExpect(jsonPath("$.numberOfElements").value(12))
                 .andExpect(jsonPath("$.totalElements").value(disponiveisAntes + 13));
+    }
+
+    // Confirma que visitantes podem consultar os detalhes de uma doação disponível.
+    @Test
+    void deveConsultarDetalhesPublicosDeDoacaoDisponivel() throws Exception {
+        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+        DoacaoModel doacao = criarDoacaoTeste(doador, StatusDoacao.DISPONIVEL);
+
+        mockMvc.perform(get("/api/doacoes/{id}", doacao.getId()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(doacao.getId()))
+                .andExpect(jsonPath("$.titulo").value("Doação de teste"))
+                .andExpect(jsonPath("$.status").value("DISPONIVEL"))
+                .andExpect(jsonPath("$.documento").doesNotExist())
+                .andExpect(jsonPath("$.telefone").doesNotExist())
+                .andExpect(jsonPath("$.email").doesNotExist());
+    }
+
+    // Confirma que os detalhes de uma doação indisponível não são públicos.
+    @Test
+    void deveRetornar404ParaDoacaoIndisponivel() throws Exception {
+        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+        DoacaoModel doacao = criarDoacaoTeste(doador, StatusDoacao.EM_NEGOCIACAO);
+
+        mockMvc.perform(get("/api/doacoes/{id}", doacao.getId()))
+                .andExpect(status().isNotFound());
+    }
+
+    // Confirma que uma doação inexistente retorna 404.
+    @Test
+    void deveRetornar404ParaDoacaoInexistente() throws Exception {
+        mockMvc.perform(get("/api/doacoes/{id}", Long.MAX_VALUE))
+                .andExpect(status().isNotFound());
     }
 
     private long contarDoacoesDisponiveis() {
@@ -381,8 +418,14 @@ class DoarbemApiApplicationTests {
         ThreadLocalRandom random = ThreadLocalRandom.current();
 
         String documento = tipoPerfil == TipoPerfil.DOADOR
-                ? String.format("%011d", random.nextLong(10_000_000_000L, 100_000_000_000L))
-                : String.format("%014d", random.nextLong(10_000_000_000_000L, 100_000_000_000_000L));
+                ? String.format(
+                        "%011d",
+                        random.nextLong(10_000_000_000L, 100_000_000_000L))
+                : String.format(
+                        "%014d",
+                        random.nextLong(
+                                10_000_000_000_000L,
+                                100_000_000_000_000L));
 
         UsuarioModel usuario = new UsuarioModel();
         usuario.setNome("Usuário de teste");
