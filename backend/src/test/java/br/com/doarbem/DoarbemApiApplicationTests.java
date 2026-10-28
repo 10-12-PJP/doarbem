@@ -19,6 +19,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwsHeader;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -30,8 +31,12 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
 import br.com.doarbem.model.SituacaoUsuario;
+import br.com.doarbem.model.CategoriaDoacao;
+import br.com.doarbem.model.DoacaoModel;
+import br.com.doarbem.model.StatusDoacao;
 import br.com.doarbem.model.TipoPerfil;
 import br.com.doarbem.model.UsuarioModel;
+import br.com.doarbem.repository.DoacaoRepository;
 import br.com.doarbem.repository.UsuarioRepository;
 
 @SpringBootTest
@@ -50,6 +55,9 @@ class DoarbemApiApplicationTests {
 
     @Autowired
     private UsuarioRepository usuarioRepository;
+
+    @Autowired
+    private DoacaoRepository doacaoRepository;
 
     ////////////////////////////////////////////////////////////////////////////////
     /// Testes autenticacao e autorizacao
@@ -298,6 +306,74 @@ class DoarbemApiApplicationTests {
                         }
                         """))
                 .andExpect(status().isBadRequest());
+    }
+
+    /////////////////////////////////////////////////////////////////////////////////////
+    /// Testes consulta de doações
+    /////////////////////////////////////////////////////////////////////////////////////
+
+    // Confirma que visitantes podem consultar o catálogo sem token.
+    @Test
+    void devePermitirConsultaPublicaDeDoacoes() throws Exception {
+        mockMvc.perform(get("/api/doacoes"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content").isArray())
+                .andExpect(jsonPath("$.number").value(0));
+    }
+
+    // Confirma que o catálogo público retorna apenas doações disponíveis.
+    @Test
+    void deveListarSomenteDoacoesDisponiveis() throws Exception {
+        long disponiveisAntes = contarDoacoesDisponiveis();
+        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+        criarDoacaoTeste(doador, StatusDoacao.DISPONIVEL);
+        criarDoacaoTeste(doador, StatusDoacao.EM_NEGOCIACAO);
+
+        mockMvc.perform(get("/api/doacoes"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(disponiveisAntes + 1))
+                .andExpect(jsonPath("$.content[0].titulo").value("Doação de teste"))
+                .andExpect(jsonPath("$.content[0].status").value("DISPONIVEL"));
+    }
+
+    // Confirma que o tamanho solicitado não ultrapassa o máximo de 12 resultados.
+    @Test
+    void deveLimitarPaginaDeDoacoesA12Resultados() throws Exception {
+        long disponiveisAntes = contarDoacoesDisponiveis();
+        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+
+        for (int i = 0; i < 13; i++) {
+            criarDoacaoTeste(doador, StatusDoacao.DISPONIVEL);
+        }
+
+        mockMvc.perform(get("/api/doacoes").param("tamanho", "50"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.size").value(12))
+                .andExpect(jsonPath("$.numberOfElements").value(12))
+                .andExpect(jsonPath("$.totalElements").value(disponiveisAntes + 13));
+    }
+
+    private long contarDoacoesDisponiveis() {
+        return doacaoRepository
+                .findByStatus(StatusDoacao.DISPONIVEL, Pageable.unpaged())
+                .getTotalElements();
+    }
+
+    private DoacaoModel criarDoacaoTeste(
+            UsuarioModel doador,
+            StatusDoacao status) {
+
+        DoacaoModel doacao = new DoacaoModel();
+        doacao.setDoador(doador);
+        doacao.setTitulo("Doação de teste");
+        doacao.setCategoria(CategoriaDoacao.MOVEIS);
+        doacao.setDescricao("Item em bom estado disponível para doação.");
+        doacao.setEstado("SP");
+        doacao.setCidade("São Paulo");
+        doacao.setBairro("Centro");
+        doacao.setStatus(status);
+
+        return doacaoRepository.saveAndFlush(doacao);
     }
 
     private UsuarioModel criarUsuarioTeste(TipoPerfil tipoPerfil) {

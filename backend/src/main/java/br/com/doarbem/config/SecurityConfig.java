@@ -69,12 +69,9 @@ public class SecurityConfig {
                 .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
             )
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers(
-                    HttpMethod.POST, "/api/usuarios"
-                ).permitAll()
-                .requestMatchers(
-                    HttpMethod.POST, "/api/auth/login"
-                ).permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/usuarios").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/doacoes").permitAll()
                 .anyRequest().authenticated()
             )
             .authenticationProvider(authenticationProvider)

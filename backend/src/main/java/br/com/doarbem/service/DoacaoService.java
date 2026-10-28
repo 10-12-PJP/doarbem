@@ -7,6 +7,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+
+import br.com.doarbem.model.StatusDoacao;
+
 import br.com.doarbem.dto.CriarDoacaoRequestDTO;
 import br.com.doarbem.model.DoacaoModel;
 import br.com.doarbem.model.TipoPerfil;
@@ -52,5 +58,27 @@ public class DoacaoService {
         doacao.setBairro(request.bairro().trim());
 
         return doacaoRepository.save(doacao);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<DoacaoModel> listarDisponiveis(int pagina, int tamanho) {
+        if (pagina < 0 || tamanho < 1) {
+            throw new IllegalArgumentException(
+                "A página deve ser zero ou maior e o tamanho deve ser positivo."
+        );
+        }
+
+        int tamanhoPagina = Math.min(tamanho, 12);
+
+        PageRequest paginacao = PageRequest.of(
+            pagina,
+            tamanhoPagina,
+            Sort.by(Sort.Direction.DESC, "criadoEm")
+        );
+
+        return doacaoRepository.findByStatus(
+            StatusDoacao.DISPONIVEL,
+            paginacao
+        );
     }
 }
