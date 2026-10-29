@@ -1,0 +1,94 @@
+package br.com.doarbem.service;
+
+import java.util.Locale;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+
+import br.com.doarbem.model.StatusDoacao;
+
+import br.com.doarbem.dto.CriarDoacaoRequestDTO;
+import br.com.doarbem.model.DoacaoModel;
+import br.com.doarbem.model.TipoPerfil;
+import br.com.doarbem.model.UsuarioModel;
+import br.com.doarbem.repository.DoacaoRepository;
+import br.com.doarbem.repository.UsuarioRepository;
+
+@Service
+public class DoacaoService {
+
+    private final DoacaoRepository doacaoRepository;
+    private final UsuarioRepository usuarioRepository;
+
+    public DoacaoService(
+            DoacaoRepository doacaoRepository,
+            UsuarioRepository usuarioRepository) {
+        this.doacaoRepository = doacaoRepository;
+        this.usuarioRepository = usuarioRepository;
+    }
+
+    @Transactional
+    public DoacaoModel criar(CriarDoacaoRequestDTO request, Long doadorId) {
+        UsuarioModel doador = usuarioRepository.findById(doadorId)
+            .orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND,
+                "Usuário não encontrado."
+            ));
+
+        if (doador.getTipoPerfil() != TipoPerfil.DOADOR) {
+            throw new ResponseStatusException(
+                HttpStatus.FORBIDDEN,
+                "Somente doadores podem cadastrar doações."
+            );
+        }
+
+        DoacaoModel doacao = new DoacaoModel();
+        doacao.setDoador(doador);
+        doacao.setTitulo(request.titulo().trim());
+        doacao.setCategoria(request.categoria());
+        doacao.setDescricao(request.descricao().trim());
+        doacao.setEstado(request.estado().trim().toUpperCase(Locale.ROOT));
+        doacao.setCidade(request.cidade().trim());
+        doacao.setBairro(request.bairro().trim());
+
+        return doacaoRepository.save(doacao);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<DoacaoModel> listarDisponiveis(int pagina, int tamanho) {
+        if (pagina < 0 || tamanho < 1) {
+            throw new IllegalArgumentException(
+                "A página deve ser zero ou maior e o tamanho deve ser positivo."
+        );
+        }
+
+        int tamanhoPagina = Math.min(tamanho, 12);
+
+        PageRequest paginacao = PageRequest.of(
+            pagina,
+            tamanhoPagina,
+            Sort.by(Sort.Direction.DESC, DoacaoModel::getCriadoEm)
+        );
+
+        return doacaoRepository.findByStatus(
+            StatusDoacao.DISPONIVEL,
+            paginacao
+        );
+    }
+
+    @Transactional(readOnly = true)
+    public DoacaoModel buscarDisponivelPorId(Long id) {
+        return doacaoRepository.findById(id)
+            .filter(doacao -> doacao.getStatus() == StatusDoacao.DISPONIVEL)
+            .orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND,
+                "Doação não encontrada."
+            ));
+    }
+}

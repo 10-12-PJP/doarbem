@@ -1,8 +1,11 @@
+
 package br.com.doarbem;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.time.Instant;
@@ -15,6 +18,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.MediaType;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwsHeader;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -25,9 +30,13 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtAut
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
+import br.com.doarbem.model.CategoriaDoacao;
+import br.com.doarbem.model.DoacaoModel;
 import br.com.doarbem.model.SituacaoUsuario;
+import br.com.doarbem.model.StatusDoacao;
 import br.com.doarbem.model.TipoPerfil;
 import br.com.doarbem.model.UsuarioModel;
+import br.com.doarbem.repository.DoacaoRepository;
 import br.com.doarbem.repository.UsuarioRepository;
 
 @SpringBootTest
@@ -47,6 +56,13 @@ class DoarbemApiApplicationTests {
     @Autowired
     private UsuarioRepository usuarioRepository;
 
+    @Autowired
+    private DoacaoRepository doacaoRepository;
+
+    ////////////////////////////////////////////////////////////////////////////////
+    /// Testes de autenticação e autorização
+    ////////////////////////////////////////////////////////////////////////////////
+
     // Confirma que tokens expirados são rejeitados com 401.
     @Test
     void deveRetornar401QuandoTokenEstiverExpirado() throws Exception {
@@ -54,23 +70,22 @@ class DoarbemApiApplicationTests {
         Instant agora = Instant.now();
 
         JwtClaimsSet claims = JwtClaimsSet.builder()
-            .issuer("doarbem-api")
-            .subject(usuario.getId().toString())
-            .issuedAt(agora.minusSeconds(120))
-            .expiresAt(agora.minusSeconds(60))
-            .claim("roles", List.of("ROLE_DOADOR"))
-            .build();
+                .issuer("doarbem-api")
+                .subject(usuario.getId().toString())
+                .issuedAt(agora.minusSeconds(120))
+                .expiresAt(agora.minusSeconds(60))
+                .claim("roles", List.of("ROLE_DOADOR"))
+                .build();
 
         String tokenExpirado = jwtEncoder.encode(
-            JwtEncoderParameters.from(
-                JwsHeader.with(MacAlgorithm.HS256).build(),
-                claims
-            )
-        ).getTokenValue();
+                JwtEncoderParameters.from(
+                        JwsHeader.with(MacAlgorithm.HS256).build(),
+                        claims))
+                .getTokenValue();
 
         mockMvc.perform(get("/api/usuarios")
                 .header("Authorization", "Bearer " + tokenExpirado))
-            .andExpect(status().isUnauthorized());
+                .andExpect(status().isUnauthorized());
     }
 
     // Confirma que o JWT de uma conta ativa autentica a requisição.
@@ -80,23 +95,22 @@ class DoarbemApiApplicationTests {
         Instant agora = Instant.now();
 
         JwtClaimsSet claims = JwtClaimsSet.builder()
-            .issuer("doarbem-api")
-            .subject(usuario.getId().toString())
-            .issuedAt(agora.minusSeconds(60))
-            .expiresAt(agora.plusSeconds(300))
-            .claim("roles", List.of("ROLE_DOADOR"))
-            .build();
+                .issuer("doarbem-api")
+                .subject(usuario.getId().toString())
+                .issuedAt(agora.minusSeconds(60))
+                .expiresAt(agora.plusSeconds(300))
+                .claim("roles", List.of("ROLE_DOADOR"))
+                .build();
 
         String tokenValido = jwtEncoder.encode(
-            JwtEncoderParameters.from(
-                JwsHeader.with(MacAlgorithm.HS256).build(),
-                claims
-            )
-        ).getTokenValue();
+                JwtEncoderParameters.from(
+                        JwsHeader.with(MacAlgorithm.HS256).build(),
+                        claims))
+                .getTokenValue();
 
         mockMvc.perform(get("/api/usuarios")
                 .header("Authorization", "Bearer " + tokenValido))
-            .andExpect(status().isMethodNotAllowed());
+                .andExpect(status().isMethodNotAllowed());
     }
 
     // Confirma que uma conta inativa não pode usar nem um JWT ainda válido.
@@ -106,46 +120,47 @@ class DoarbemApiApplicationTests {
         Instant agora = Instant.now();
 
         JwtClaimsSet claims = JwtClaimsSet.builder()
-            .issuer("doarbem-api")
-            .subject(usuario.getId().toString())
-            .issuedAt(agora.minusSeconds(60))
-            .expiresAt(agora.plusSeconds(300))
-            .claim("roles", List.of("ROLE_DOADOR"))
-            .build();
+                .issuer("doarbem-api")
+                .subject(usuario.getId().toString())
+                .issuedAt(agora.minusSeconds(60))
+                .expiresAt(agora.plusSeconds(300))
+                .claim("roles", List.of("ROLE_DOADOR"))
+                .build();
 
         String tokenValido = jwtEncoder.encode(
-            JwtEncoderParameters.from(
-                JwsHeader.with(MacAlgorithm.HS256).build(),
-                claims
-            )
-        ).getTokenValue();
+                JwtEncoderParameters.from(
+                        JwsHeader.with(MacAlgorithm.HS256).build(),
+                        claims))
+                .getTokenValue();
 
         mockMvc.perform(get("/api/usuarios")
                 .header("Authorization", "Bearer " + tokenValido))
-            .andExpect(status().isUnauthorized());
+                .andExpect(status().isUnauthorized());
     }
 
     // Confirma que a claim "roles" é convertida em authority sem prefixo duplicado.
     @Test
     void deveConverterRoleDoTokenEmAuthority() {
         Jwt jwt = Jwt.withTokenValue("token-de-teste")
-            .header("alg", "HS256")
-            .claim("roles", List.of("ROLE_DOADOR"))
-            .build();
+                .header("alg", "HS256")
+                .claim("roles", List.of("ROLE_DOADOR"))
+                .build();
 
         var autenticacao = jwtAuthenticationConverter.convert(jwt);
 
         assertNotNull(autenticacao);
         assertTrue(autenticacao.getAuthorities().stream()
-            .anyMatch(authority -> authority.getAuthority().equals("ROLE_DOADOR")));
+                .anyMatch(authority ->
+                        authority.getAuthority().equals("ROLE_DOADOR")));
     }
 
     private UsuarioModel criarUsuarioTeste(SituacaoUsuario situacao) {
         String identificador = UUID.randomUUID().toString().replace("-", "");
         String documento = String.format(
-            "%011d",
-            ThreadLocalRandom.current().nextLong(10_000_000_000L, 100_000_000_000L)
-        );
+                "%011d",
+                ThreadLocalRandom.current().nextLong(
+                        10_000_000_000L,
+                        100_000_000_000L));
 
         UsuarioModel usuario = new UsuarioModel();
         usuario.setNome("Usuário de teste");
@@ -166,7 +181,7 @@ class DoarbemApiApplicationTests {
     void deveRejeitarAutenticacaoPorHttpBasic() throws Exception {
         mockMvc.perform(get("/api/usuarios")
                 .header("Authorization", "Basic dGVzdGU6dGVzdGU="))
-            .andExpect(status().isUnauthorized());
+                .andExpect(status().isUnauthorized());
     }
 
     // Confirma que tokens com emissor diferente do configurado são rejeitados.
@@ -176,30 +191,29 @@ class DoarbemApiApplicationTests {
         Instant agora = Instant.now();
 
         JwtClaimsSet claims = JwtClaimsSet.builder()
-            .issuer("issuer-incorreto")
-            .subject(usuario.getId().toString())
-            .issuedAt(agora.minusSeconds(60))
-            .expiresAt(agora.plusSeconds(300))
-            .claim("roles", List.of("ROLE_DOADOR"))
-            .build();
+                .issuer("issuer-incorreto")
+                .subject(usuario.getId().toString())
+                .issuedAt(agora.minusSeconds(60))
+                .expiresAt(agora.plusSeconds(300))
+                .claim("roles", List.of("ROLE_DOADOR"))
+                .build();
 
         String token = jwtEncoder.encode(
-            JwtEncoderParameters.from(
-                JwsHeader.with(MacAlgorithm.HS256).build(),
-                claims
-            )
-        ).getTokenValue();
+                JwtEncoderParameters.from(
+                        JwsHeader.with(MacAlgorithm.HS256).build(),
+                        claims))
+                .getTokenValue();
 
         mockMvc.perform(get("/api/usuarios")
                 .header("Authorization", "Bearer " + token))
-            .andExpect(status().isUnauthorized());
+                .andExpect(status().isUnauthorized());
     }
 
     // Confirma que uma rota protegida exige um token Bearer.
     @Test
     void deveRejeitarRequisicaoSemToken() throws Exception {
         mockMvc.perform(get("/api/usuarios"))
-            .andExpect(status().isUnauthorized());
+                .andExpect(status().isUnauthorized());
     }
 
     // Confirma que um token malformado é rejeitado com 401.
@@ -207,6 +221,244 @@ class DoarbemApiApplicationTests {
     void deveRejeitarTokenMalformado() throws Exception {
         mockMvc.perform(get("/api/usuarios")
                 .header("Authorization", "Bearer token-invalido"))
-            .andExpect(status().isUnauthorized());
+                .andExpect(status().isUnauthorized());
+    }
+
+    /////////////////////////////////////////////////////////////////////////////////////
+    /// Testes de cadastro de doações
+    /////////////////////////////////////////////////////////////////////////////////////
+
+    // Confirma que não é possível cadastrar uma doação sem autenticação.
+    @Test
+    void deveRejeitarCadastroDeDoacaoSemToken() throws Exception {
+        mockMvc.perform(post("/api/doacoes")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {
+                          "titulo": "Cadeira em bom estado",
+                          "categoria": "MOVEIS",
+                          "descricao": "Cadeira de madeira conservada e pronta para doação.",
+                          "estado": "SP",
+                          "cidade": "São Paulo",
+                          "bairro": "Pinheiros"
+                        }
+                        """))
+                .andExpect(status().isUnauthorized());
+    }
+
+    // Confirma que uma Instituição autenticada não pode cadastrar doações.
+    @Test
+    void deveRejeitarCadastroDeDoacaoPorInstituicao() throws Exception {
+        UsuarioModel instituicao = criarUsuarioTeste(TipoPerfil.INSTITUICAO);
+
+        mockMvc.perform(post("/api/doacoes")
+                .header("Authorization", "Bearer " + gerarToken(instituicao))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {
+                          "titulo": "Cadeira em bom estado",
+                          "categoria": "MOVEIS",
+                          "descricao": "Cadeira de madeira conservada e pronta para doação.",
+                          "estado": "SP",
+                          "cidade": "São Paulo",
+                          "bairro": "Pinheiros"
+                        }
+                        """))
+                .andExpect(status().isForbidden());
+    }
+
+    // Confirma que um Doador autenticado consegue cadastrar uma doação.
+    @Test
+    void deveCadastrarDoacaoQuandoDoadorEstiverAutenticado() throws Exception {
+        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+
+        mockMvc.perform(post("/api/doacoes")
+                .header("Authorization", "Bearer " + gerarToken(doador))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {
+                          "titulo": "Cadeira em bom estado",
+                          "categoria": "MOVEIS",
+                          "descricao": "Cadeira de madeira conservada e pronta para doação.",
+                          "estado": "SP",
+                          "cidade": "São Paulo",
+                          "bairro": "Pinheiros"
+                        }
+                        """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").isNumber())
+                        .andExpect(jsonPath("$.nomeDoador").value("Usuário de teste"))
+                        .andExpect(jsonPath("$.status").value("DISPONIVEL"));
+    }
+
+    // Confirma que os campos do DTO são validados antes de cadastrar.
+    @Test
+    void deveRejeitarCadastroDeDoacaoComDadosInvalidos() throws Exception {
+        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+
+        mockMvc.perform(post("/api/doacoes")
+                .header("Authorization", "Bearer " + gerarToken(doador))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {
+                          "titulo": "Abc",
+                          "categoria": "MOVEIS",
+                          "descricao": "Cadeira de madeira conservada e pronta para doação.",
+                          "estado": "SP",
+                          "cidade": "São Paulo",
+                          "bairro": "Pinheiros"
+                        }
+                        """))
+                .andExpect(status().isBadRequest());
+    }
+
+    /////////////////////////////////////////////////////////////////////////////////////
+    /// Testes de consulta de doações
+    /////////////////////////////////////////////////////////////////////////////////////
+
+    // Confirma que visitantes podem consultar o catálogo sem token.
+    @Test
+    void devePermitirConsultaPublicaDeDoacoes() throws Exception {
+        mockMvc.perform(get("/api/doacoes"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content").isArray())
+                .andExpect(jsonPath("$.number").value(0));
+    }
+
+    // Confirma que o catálogo público retorna apenas doações disponíveis.
+    @Test
+    void deveListarSomenteDoacoesDisponiveis() throws Exception {
+        long disponiveisAntes = contarDoacoesDisponiveis();
+        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+
+        criarDoacaoTeste(doador, StatusDoacao.DISPONIVEL);
+        criarDoacaoTeste(doador, StatusDoacao.EM_NEGOCIACAO);
+
+        mockMvc.perform(get("/api/doacoes"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(disponiveisAntes + 1))
+                .andExpect(jsonPath("$.content[0].titulo").value("Doação de teste"))
+                .andExpect(jsonPath("$.content[0].nomeDoador").value("Usuário de teste"))
+                .andExpect(jsonPath("$.content[0].status").value("DISPONIVEL"));
+    }
+
+    // Confirma que o tamanho solicitado não ultrapassa o máximo de 12 resultados.
+    @Test
+    void deveLimitarPaginaDeDoacoesA12Resultados() throws Exception {
+        long disponiveisAntes = contarDoacoesDisponiveis();
+        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+
+        for (int i = 0; i < 13; i++) {
+            criarDoacaoTeste(doador, StatusDoacao.DISPONIVEL);
+        }
+
+        mockMvc.perform(get("/api/doacoes").param("tamanho", "50"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.size").value(12))
+                .andExpect(jsonPath("$.numberOfElements").value(12))
+                .andExpect(jsonPath("$.totalElements").value(disponiveisAntes + 13));
+    }
+
+    // Confirma que visitantes podem consultar os detalhes de uma doação disponível.
+    @Test
+    void deveConsultarDetalhesPublicosDeDoacaoDisponivel() throws Exception {
+        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+        DoacaoModel doacao = criarDoacaoTeste(doador, StatusDoacao.DISPONIVEL);
+
+        mockMvc.perform(get("/api/doacoes/{id}", doacao.getId()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(doacao.getId()))
+                .andExpect(jsonPath("$.titulo").value("Doação de teste"))
+                .andExpect(jsonPath("$.nomeDoador").value("Usuário de teste"))
+                .andExpect(jsonPath("$.status").value("DISPONIVEL"))
+                .andExpect(jsonPath("$.documento").doesNotExist())
+                .andExpect(jsonPath("$.telefone").doesNotExist())
+                .andExpect(jsonPath("$.email").doesNotExist());
+    }
+
+    // Confirma que os detalhes de uma doação indisponível não são públicos.
+    @Test
+    void deveRetornar404ParaDoacaoIndisponivel() throws Exception {
+        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+        DoacaoModel doacao = criarDoacaoTeste(doador, StatusDoacao.EM_NEGOCIACAO);
+
+        mockMvc.perform(get("/api/doacoes/{id}", doacao.getId()))
+                .andExpect(status().isNotFound());
+    }
+
+    // Confirma que uma doação inexistente retorna 404.
+    @Test
+    void deveRetornar404ParaDoacaoInexistente() throws Exception {
+        mockMvc.perform(get("/api/doacoes/{id}", Long.MAX_VALUE))
+                .andExpect(status().isNotFound());
+    }
+
+    private long contarDoacoesDisponiveis() {
+        return doacaoRepository
+                .findByStatus(StatusDoacao.DISPONIVEL, Pageable.unpaged())
+                .getTotalElements();
+    }
+
+    private DoacaoModel criarDoacaoTeste(
+            UsuarioModel doador,
+            StatusDoacao status) {
+
+        DoacaoModel doacao = new DoacaoModel();
+        doacao.setDoador(doador);
+        doacao.setTitulo("Doação de teste");
+        doacao.setCategoria(CategoriaDoacao.MOVEIS);
+        doacao.setDescricao("Item em bom estado disponível para doação.");
+        doacao.setEstado("SP");
+        doacao.setCidade("São Paulo");
+        doacao.setBairro("Centro");
+        doacao.setStatus(status);
+
+        return doacaoRepository.saveAndFlush(doacao);
+    }
+
+    private UsuarioModel criarUsuarioTeste(TipoPerfil tipoPerfil) {
+        String identificador = UUID.randomUUID().toString().replace("-", "");
+        ThreadLocalRandom random = ThreadLocalRandom.current();
+
+        String documento = tipoPerfil == TipoPerfil.DOADOR
+                ? String.format(
+                        "%011d",
+                        random.nextLong(10_000_000_000L, 100_000_000_000L))
+                : String.format(
+                        "%014d",
+                        random.nextLong(
+                                10_000_000_000_000L,
+                                100_000_000_000_000L));
+
+        UsuarioModel usuario = new UsuarioModel();
+        usuario.setNome("Usuário de teste");
+        usuario.setDocumento(documento);
+        usuario.setEmail("doacao-" + identificador + "@example.com");
+        usuario.setTelefone("11999999999");
+        usuario.setSenhaHash("hash-de-teste");
+        usuario.setTipoPerfil(tipoPerfil);
+        usuario.setSituacao(SituacaoUsuario.ATIVA);
+        usuario.setTermosAceitosEm(LocalDateTime.now());
+        usuario.setVersaoTermos("1.0");
+
+        return usuarioRepository.saveAndFlush(usuario);
+    }
+
+    private String gerarToken(UsuarioModel usuario) {
+        Instant agora = Instant.now();
+
+        JwtClaimsSet claims = JwtClaimsSet.builder()
+                .issuer("doarbem-api")
+                .subject(usuario.getId().toString())
+                .issuedAt(agora.minusSeconds(60))
+                .expiresAt(agora.plusSeconds(300))
+                .claim("roles", List.of("ROLE_" + usuario.getTipoPerfil().name()))
+                .build();
+
+        return jwtEncoder.encode(
+                JwtEncoderParameters.from(
+                        JwsHeader.with(MacAlgorithm.HS256).build(),
+                        claims))
+                .getTokenValue();
     }
 }
