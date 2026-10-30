@@ -536,6 +536,36 @@ class DoarbemApiApplicationTests {
                 .getTotalElements();
     }
 
+    @Test
+    void deveOrdenarDoacoesPorDataDeCriacao() throws Exception {
+        String termo = "ordenacao-" + UUID.randomUUID();
+        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+    
+        DoacaoModel maisAntiga = criarDoacaoTeste(
+                doador, StatusDoacao.DISPONIVEL);
+        maisAntiga.setTitulo("Doação antiga " + termo);
+        doacaoRepository.saveAndFlush(maisAntiga);
+    
+        Thread.sleep(1100);
+    
+        DoacaoModel maisRecente = criarDoacaoTeste(
+                doador, StatusDoacao.DISPONIVEL);
+        maisRecente.setTitulo("Doação recente " + termo);
+        doacaoRepository.saveAndFlush(maisRecente);
+    
+        mockMvc.perform(get("/api/doacoes")
+                        .param("termo", termo)
+                        .param("ordenacao", "ASC"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].id").value(maisAntiga.getId()));
+    
+        mockMvc.perform(get("/api/doacoes")
+                        .param("termo", termo)
+                        .param("ordenacao", "DESC"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].id").value(maisRecente.getId()));
+    }
+
     private DoacaoModel criarDoacaoTeste(
             UsuarioModel doador,
             StatusDoacao status) {

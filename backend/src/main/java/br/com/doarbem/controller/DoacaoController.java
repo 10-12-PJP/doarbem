@@ -8,6 +8,7 @@ import br.com.doarbem.service.DoacaoService;
 import jakarta.validation.Valid;
 
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Sort;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -64,10 +65,11 @@ public class DoacaoController {
             @RequestParam(required = false) String estado,
             @RequestParam(required = false) String cidade,
             @RequestParam(required = false) String bairro,
-            @RequestParam(required = false) String termo) {
-            
+            @RequestParam(required = false) String termo,
+            @RequestParam(defaultValue = "DESC") Sort.Direction ordenacao) {
+
         return doacaoService.listarDisponiveis(
-                pagina, tamanho, categoria, estado, cidade, bairro, termo)
+                pagina, tamanho, categoria, estado, cidade, bairro, termo, ordenacao)
             .map(this::paraResposta);
     }
 

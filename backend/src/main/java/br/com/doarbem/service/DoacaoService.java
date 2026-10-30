@@ -65,7 +65,7 @@ public class DoacaoService {
     @Transactional(readOnly = true)
     public Page<DoacaoModel> listarDisponiveis(int pagina, int tamanho) {
         return listarDisponiveis(
-                pagina, tamanho, null, null, null, null, null);
+                pagina, tamanho, null, null, null, null, null, Sort.Direction.DESC);
     }
     
     @Transactional(readOnly = true)
@@ -76,7 +76,8 @@ public class DoacaoService {
             String estado,
             String cidade,
             String bairro,
-            String termo) {
+            String termo,
+            Sort.Direction ordenacao) {
             
         if (pagina < 0 || tamanho < 1) {
             throw new IllegalArgumentException(
@@ -88,7 +89,7 @@ public class DoacaoService {
         PageRequest paginacao = PageRequest.of(
             pagina,
             tamanhoPagina,
-            Sort.by(Sort.Direction.DESC, DoacaoModel::getCriadoEm)
+            Sort.by(ordenacao, DoacaoModel::getCriadoEm)
         );
     
         String estadoNormalizado = estado == null || estado.isBlank()
