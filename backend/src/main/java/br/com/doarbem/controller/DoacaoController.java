@@ -2,6 +2,7 @@ package br.com.doarbem.controller;
 
 import br.com.doarbem.dto.CriarDoacaoRequestDTO;
 import br.com.doarbem.dto.DoacaoResponseDTO;
+import br.com.doarbem.model.CategoriaDoacao;
 import br.com.doarbem.model.DoacaoModel;
 import br.com.doarbem.service.DoacaoService;
 import jakarta.validation.Valid;
@@ -58,9 +59,15 @@ public class DoacaoController {
     @GetMapping
     public Page<DoacaoResponseDTO> listarDisponiveis(
             @RequestParam(defaultValue = "0") int pagina,
-            @RequestParam(defaultValue = "12") int tamanho) {
-
-        return doacaoService.listarDisponiveis(pagina, tamanho)
+            @RequestParam(defaultValue = "12") int tamanho,
+            @RequestParam(required = false) CategoriaDoacao categoria,
+            @RequestParam(required = false) String estado,
+            @RequestParam(required = false) String cidade,
+            @RequestParam(required = false) String bairro,
+            @RequestParam(required = false) String termo) {
+            
+        return doacaoService.listarDisponiveis(
+                pagina, tamanho, categoria, estado, cidade, bairro, termo)
             .map(this::paraResposta);
     }
 
