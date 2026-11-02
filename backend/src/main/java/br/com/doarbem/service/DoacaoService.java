@@ -10,15 +10,17 @@ import org.springframework.web.server.ResponseStatusException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
-
-import br.com.doarbem.model.StatusDoacao;
+import org.springframework.data.jpa.domain.Specification;
 
 import br.com.doarbem.dto.CriarDoacaoRequestDTO;
+import br.com.doarbem.model.StatusDoacao;
 import br.com.doarbem.model.DoacaoModel;
 import br.com.doarbem.model.TipoPerfil;
 import br.com.doarbem.model.UsuarioModel;
+import br.com.doarbem.model.CategoriaDoacao;
 import br.com.doarbem.repository.DoacaoRepository;
 import br.com.doarbem.repository.UsuarioRepository;
+import br.com.doarbem.repository.DoacaoSpecifications;
 
 @Service
 public class DoacaoService {
@@ -62,24 +64,56 @@ public class DoacaoService {
 
     @Transactional(readOnly = true)
     public Page<DoacaoModel> listarDisponiveis(int pagina, int tamanho) {
+        return listarDisponiveis(
+                pagina, tamanho, null, null, null, null, null, Sort.Direction.DESC);
+    }
+    
+    @Transactional(readOnly = true)
+    public Page<DoacaoModel> listarDisponiveis(
+            int pagina,
+            int tamanho,
+            CategoriaDoacao categoria,
+            String estado,
+            String cidade,
+            String bairro,
+            String termo,
+            Sort.Direction ordenacao) {
+            
         if (pagina < 0 || tamanho < 1) {
             throw new IllegalArgumentException(
                 "A página deve ser zero ou maior e o tamanho deve ser positivo."
-        );
+            );
         }
-
+    
         int tamanhoPagina = Math.min(tamanho, 12);
-
         PageRequest paginacao = PageRequest.of(
             pagina,
             tamanhoPagina,
-            Sort.by(Sort.Direction.DESC, DoacaoModel::getCriadoEm)
+            Sort.by(ordenacao, DoacaoModel::getCriadoEm)
         );
-
-        return doacaoRepository.findByStatus(
-            StatusDoacao.DISPONIVEL,
-            paginacao
-        );
+    
+        String estadoNormalizado = estado == null || estado.isBlank()
+            ? null
+            : estado.trim().toUpperCase(Locale.ROOT);
+        String cidadeNormalizada = cidade == null || cidade.isBlank()
+            ? null
+            : cidade.trim();
+        String bairroNormalizado = bairro == null || bairro.isBlank()
+            ? null
+            : bairro.trim();
+        String termoNormalizado = termo == null || termo.isBlank()
+            ? null
+            : termo.trim();
+    
+        Specification<DoacaoModel> filtros =
+            DoacaoSpecifications.comStatus(StatusDoacao.DISPONIVEL)
+                .and(DoacaoSpecifications.comCategoria(categoria))
+                .and(DoacaoSpecifications.comEstado(estadoNormalizado))
+                .and(DoacaoSpecifications.comCidade(cidadeNormalizada))
+                .and(DoacaoSpecifications.comBairro(bairroNormalizado))
+                .and(DoacaoSpecifications.comTermo(termoNormalizado));
+    
+        return doacaoRepository.findAll(filtros, paginacao);
     }
 
     @Transactional(readOnly = true)

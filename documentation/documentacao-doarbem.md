@@ -125,9 +125,9 @@ CPF, CNPJ, telefone e e-mail não serão públicos. Doações em negociação, f
 
 ## RF06 — Pesquisa, filtros, ordenação e paginação
 
-O sistema permitirá pesquisa por título, descrição, cidade e bairro sem diferenciar maiúsculas de minúsculas.
+O sistema permitirá pesquisa textual por título e descrição sem diferenciar maiúsculas de minúsculas. Cidade e bairro serão filtros próprios, informados por texto; estado será selecionado em uma lista.
 
-Os filtros serão categoria, estado, cidade, bairro e período e poderão ser combinados ou limpos. A ordenação oferecerá mais recentes, como padrão, e mais antigas. Cada página terá até 12 resultados. Sem resultados, será exibida uma mensagem adequada.
+Os filtros serão categoria, estado, cidade e bairro e poderão ser combinados ou limpos. A ordenação oferecerá mais recentes, como padrão, e mais antigas. Cada página terá até 12 resultados. Sem resultados, será exibida uma mensagem adequada.
 
 ## RF07 — Interesse em doação
 
@@ -448,7 +448,7 @@ Todos os casos seguem o padrão de ator, objetivo, pré-condições, fluxo princ
 
 **Pré-condições:** Acesso ao catálogo.
 
-**Fluxo principal:** O ator informa a busca, escolhe filtros e ordenação, e recebe uma página com até 12 resultados.
+**Fluxo principal:** O ator informa um termo para pesquisar no título ou na descrição, escolhe filtros de categoria e localização e a ordenação, e recebe uma página com até 12 resultados.
 
 **Exceções:** Nenhum critério, nenhum resultado ou limpeza dos filtros.
 

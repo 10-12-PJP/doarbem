@@ -11,6 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -342,6 +343,142 @@ class DoarbemApiApplicationTests {
                 .andExpect(jsonPath("$.content[0].status").value("DISPONIVEL"));
     }
 
+    @Test
+    void devePesquisarTermoNoTituloOuDescricaoSemDiferenciarMaiusculas()
+            throws Exception {
+        String termo = "mesa-" + UUID.randomUUID();
+        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+
+        DoacaoModel noTitulo = criarDoacaoTeste(
+                doador, StatusDoacao.DISPONIVEL);
+        noTitulo.setTitulo("Doação de " + termo);
+        doacaoRepository.saveAndFlush(noTitulo);
+
+        DoacaoModel naDescricao = criarDoacaoTeste(
+                doador, StatusDoacao.DISPONIVEL);
+        naDescricao.setDescricao(
+                "Mesa em bom estado. Referência: " + termo);
+        doacaoRepository.saveAndFlush(naDescricao);
+
+        criarDoacaoTeste(doador, StatusDoacao.DISPONIVEL);
+
+        mockMvc.perform(get("/api/doacoes")
+                        .param("termo", termo.toUpperCase(Locale.ROOT)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(2));
+    }
+
+    @Test
+    void deveCombinarTermoComFiltrosDeCategoriaELocalizacao() throws Exception {
+        String termo = "armario-" + UUID.randomUUID();
+        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+
+        DoacaoModel correspondente = criarDoacaoTeste(
+                doador, StatusDoacao.DISPONIVEL);
+        correspondente.setTitulo("Doação: " + termo);
+        correspondente.setCategoria(CategoriaDoacao.MOVEIS);
+        correspondente.setEstado("SC");
+        correspondente.setCidade("Blumenau");
+        correspondente.setBairro("Vila Nova");
+        doacaoRepository.saveAndFlush(correspondente);
+
+        DoacaoModel categoriaDiferente = criarDoacaoTeste(
+                doador, StatusDoacao.DISPONIVEL);
+        categoriaDiferente.setTitulo("Doação: " + termo);
+        categoriaDiferente.setCategoria(CategoriaDoacao.ALIMENTOS);
+        categoriaDiferente.setEstado("SC");
+        categoriaDiferente.setCidade("Blumenau");
+        categoriaDiferente.setBairro("Vila Nova");
+        doacaoRepository.saveAndFlush(categoriaDiferente);
+
+        DoacaoModel estadoDiferente = criarDoacaoTeste(
+                doador, StatusDoacao.DISPONIVEL);
+        estadoDiferente.setTitulo("Doação: " + termo);
+        estadoDiferente.setCategoria(CategoriaDoacao.MOVEIS);
+        estadoDiferente.setEstado("RS");
+        estadoDiferente.setCidade("Blumenau");
+        estadoDiferente.setBairro("Vila Nova");
+        doacaoRepository.saveAndFlush(estadoDiferente);
+
+        DoacaoModel cidadeDiferente = criarDoacaoTeste(
+                doador, StatusDoacao.DISPONIVEL);
+        cidadeDiferente.setTitulo("Doação: " + termo);
+        cidadeDiferente.setCategoria(CategoriaDoacao.MOVEIS);
+        cidadeDiferente.setEstado("SC");
+        cidadeDiferente.setCidade("Joinville");
+        cidadeDiferente.setBairro("Vila Nova");
+        doacaoRepository.saveAndFlush(cidadeDiferente);
+
+        DoacaoModel bairroDiferente = criarDoacaoTeste(
+                doador, StatusDoacao.DISPONIVEL);
+        bairroDiferente.setTitulo("Doação: " + termo);
+        bairroDiferente.setCategoria(CategoriaDoacao.MOVEIS);
+        bairroDiferente.setEstado("SC");
+        bairroDiferente.setCidade("Blumenau");
+        bairroDiferente.setBairro("Centro");
+        doacaoRepository.saveAndFlush(bairroDiferente);
+
+        DoacaoModel indisponivel = criarDoacaoTeste(
+                doador, StatusDoacao.EM_NEGOCIACAO);
+        indisponivel.setTitulo("Doação: " + termo);
+        indisponivel.setCategoria(CategoriaDoacao.MOVEIS);
+        indisponivel.setEstado("SC");
+        indisponivel.setCidade("Blumenau");
+        indisponivel.setBairro("Vila Nova");
+        doacaoRepository.saveAndFlush(indisponivel);
+
+        mockMvc.perform(get("/api/doacoes")
+                        .param("termo", termo.toUpperCase(Locale.ROOT))
+                        .param("categoria", "MOVEIS")
+                        .param("estado", "sc")
+                        .param("cidade", "blumenau")
+                        .param("bairro", "vila nova"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(1))
+                .andExpect(jsonPath("$.content[0].id").value(correspondente.getId()))
+                .andExpect(jsonPath("$.content[0].categoria").value("MOVEIS"))
+                .andExpect(jsonPath("$.content[0].estado").value("SC"))
+                .andExpect(jsonPath("$.content[0].cidade").value("Blumenau"))
+                .andExpect(jsonPath("$.content[0].bairro").value("Vila Nova"));
+    }
+
+    @Test
+    void deveCombinarTermoComCategoriaSemExigirFiltrosDeLocalizacao()
+            throws Exception {
+        String termo = "mesa-" + UUID.randomUUID();
+        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+
+        DoacaoModel movelBlumenau = criarDoacaoTeste(
+                doador, StatusDoacao.DISPONIVEL);
+        movelBlumenau.setTitulo("Mesa de madeira " + termo);
+        movelBlumenau.setCategoria(CategoriaDoacao.MOVEIS);
+        movelBlumenau.setEstado("SC");
+        movelBlumenau.setCidade("Blumenau");
+        doacaoRepository.saveAndFlush(movelBlumenau);
+
+        DoacaoModel movelPortoAlegre = criarDoacaoTeste(
+                doador, StatusDoacao.DISPONIVEL);
+        movelPortoAlegre.setDescricao("Mesa usada " + termo);
+        movelPortoAlegre.setCategoria(CategoriaDoacao.MOVEIS);
+        movelPortoAlegre.setEstado("RS");
+        movelPortoAlegre.setCidade("Porto Alegre");
+        doacaoRepository.saveAndFlush(movelPortoAlegre);
+
+        DoacaoModel outraCategoria = criarDoacaoTeste(
+                doador, StatusDoacao.DISPONIVEL);
+        outraCategoria.setTitulo("Mesa para doação " + termo);
+        outraCategoria.setCategoria(CategoriaDoacao.OUTROS);
+        outraCategoria.setEstado("SC");
+        outraCategoria.setCidade("Joinville");
+        doacaoRepository.saveAndFlush(outraCategoria);
+
+        mockMvc.perform(get("/api/doacoes")
+                        .param("termo", termo)
+                        .param("categoria", "MOVEIS"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(2));
+    }
+
     // Confirma que o tamanho solicitado não ultrapassa o máximo de 12 resultados.
     @Test
     void deveLimitarPaginaDeDoacoesA12Resultados() throws Exception {
@@ -397,6 +534,36 @@ class DoarbemApiApplicationTests {
         return doacaoRepository
                 .findByStatus(StatusDoacao.DISPONIVEL, Pageable.unpaged())
                 .getTotalElements();
+    }
+
+    @Test
+    void deveOrdenarDoacoesPorDataDeCriacao() throws Exception {
+        String termo = "ordenacao-" + UUID.randomUUID();
+        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+    
+        DoacaoModel maisAntiga = criarDoacaoTeste(
+                doador, StatusDoacao.DISPONIVEL);
+        maisAntiga.setTitulo("Doação antiga " + termo);
+        doacaoRepository.saveAndFlush(maisAntiga);
+    
+        Thread.sleep(1100);
+    
+        DoacaoModel maisRecente = criarDoacaoTeste(
+                doador, StatusDoacao.DISPONIVEL);
+        maisRecente.setTitulo("Doação recente " + termo);
+        doacaoRepository.saveAndFlush(maisRecente);
+    
+        mockMvc.perform(get("/api/doacoes")
+                        .param("termo", termo)
+                        .param("ordenacao", "ASC"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].id").value(maisAntiga.getId()));
+    
+        mockMvc.perform(get("/api/doacoes")
+                        .param("termo", termo)
+                        .param("ordenacao", "DESC"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].id").value(maisRecente.getId()));
     }
 
     private DoacaoModel criarDoacaoTeste(

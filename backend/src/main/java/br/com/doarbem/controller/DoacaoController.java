@@ -2,11 +2,13 @@ package br.com.doarbem.controller;
 
 import br.com.doarbem.dto.CriarDoacaoRequestDTO;
 import br.com.doarbem.dto.DoacaoResponseDTO;
+import br.com.doarbem.model.CategoriaDoacao;
 import br.com.doarbem.model.DoacaoModel;
 import br.com.doarbem.service.DoacaoService;
 import jakarta.validation.Valid;
 
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Sort;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -58,9 +60,16 @@ public class DoacaoController {
     @GetMapping
     public Page<DoacaoResponseDTO> listarDisponiveis(
             @RequestParam(defaultValue = "0") int pagina,
-            @RequestParam(defaultValue = "12") int tamanho) {
+            @RequestParam(defaultValue = "12") int tamanho,
+            @RequestParam(required = false) CategoriaDoacao categoria,
+            @RequestParam(required = false) String estado,
+            @RequestParam(required = false) String cidade,
+            @RequestParam(required = false) String bairro,
+            @RequestParam(required = false) String termo,
+            @RequestParam(defaultValue = "DESC") Sort.Direction ordenacao) {
 
-        return doacaoService.listarDisponiveis(pagina, tamanho)
+        return doacaoService.listarDisponiveis(
+                pagina, tamanho, categoria, estado, cidade, bairro, termo, ordenacao)
             .map(this::paraResposta);
     }
 
