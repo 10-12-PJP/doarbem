@@ -149,6 +149,17 @@ public class DoacaoController {
         return interesseService.consultarContato(id, usuarioId);
     }
 
+    @PatchMapping("/{id}/encerramento-negociacao")
+    public ResponseEntity<DoacaoResponseDTO> encerrarNegociacao(
+            @PathVariable Long id,
+            @AuthenticationPrincipal Jwt jwt) {
+            
+        Long doadorId = Long.valueOf(jwt.getSubject());
+        DoacaoModel doacao = interesseService.encerrarNegociacao(id, doadorId);
+            
+        return ResponseEntity.ok(paraResposta(doacao));
+    }
+
     private DoacaoResponseDTO paraResposta(DoacaoModel doacao) {
         return new DoacaoResponseDTO(
             doacao.getId(),
