@@ -90,4 +90,32 @@ public class InteresseService {
 
         return interesseRepository.save(interesse);
     }
+
+    @Transactional
+    public InteresseModel cancelar(Long interesseId, Long instituicaoId) {
+        UsuarioModel instituicao = buscarInstituicaoValida(instituicaoId);
+    
+        InteresseModel interesse = interesseRepository.findById(interesseId)
+            .orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND,
+                "Interesse não encontrado."
+            ));
+        
+        if (!interesse.getInstituicao().getId().equals(instituicao.getId())) {
+            throw new ResponseStatusException(
+                HttpStatus.FORBIDDEN,
+                "A instituição não pode cancelar o interesse de outro usuário."
+            );
+        }
+    
+        if (interesse.getStatus() != StatusInteresse.PENDENTE) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "Somente interesses pendentes podem ser cancelados."
+            );
+        }
+    
+        interesse.setStatus(StatusInteresse.CANCELADO);
+        return interesseRepository.save(interesse);
+    }
 }

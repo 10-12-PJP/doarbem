@@ -718,6 +718,78 @@ class DoarbemApiApplicationTests {
         assertEquals(HttpStatus.NOT_FOUND.value(), exception.getStatusCode().value());
     }
 
+    @Test
+    void deveCancelarProprioInteressePendente() {
+        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+        UsuarioModel instituicao = criarUsuarioTeste(TipoPerfil.INSTITUICAO);
+        DoacaoModel doacao = criarDoacaoInteresseTeste(
+                doador, StatusDoacao.DISPONIVEL);
+        InteresseModel interesse = criarInteresseTeste(
+                doacao, instituicao, StatusInteresse.PENDENTE);
+
+        InteresseModel cancelado = interesseService.cancelar(
+                interesse.getId(), instituicao.getId());
+
+        assertEquals(StatusInteresse.CANCELADO, cancelado.getStatus());
+        assertEquals(
+                StatusInteresse.CANCELADO,
+                interesseRepository.findById(interesse.getId())
+                        .orElseThrow()
+                        .getStatus());
+    }
+
+    @Test
+    void deveImpedirInstituicaoDeCancelarInteresseDeOutra() {
+        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+        UsuarioModel proprietaria = criarUsuarioTeste(TipoPerfil.INSTITUICAO);
+        UsuarioModel solicitante = criarUsuarioTeste(TipoPerfil.INSTITUICAO);
+        DoacaoModel doacao = criarDoacaoInteresseTeste(
+                doador, StatusDoacao.DISPONIVEL);
+        InteresseModel interesse = criarInteresseTeste(
+                doacao, proprietaria, StatusInteresse.PENDENTE);
+
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> interesseService.cancelar(
+                        interesse.getId(), solicitante.getId()));
+
+        assertEquals(HttpStatus.FORBIDDEN.value(), exception.getStatusCode().value());
+    }
+
+    @Test
+    void deveImpedirCancelamentoDeInteresseSelecionado() {
+        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+        UsuarioModel instituicao = criarUsuarioTeste(TipoPerfil.INSTITUICAO);
+        DoacaoModel doacao = criarDoacaoInteresseTeste(
+                doador, StatusDoacao.EM_NEGOCIACAO);
+        InteresseModel interesse = criarInteresseTeste(
+                doacao, instituicao, StatusInteresse.SELECIONADO);
+
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> interesseService.cancelar(
+                        interesse.getId(), instituicao.getId()));
+
+        assertEquals(HttpStatus.CONFLICT.value(), exception.getStatusCode().value());
+    }
+
+    @Test
+    void deveImpedirCancelamentoDeInteresseJaCancelado() {
+        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+        UsuarioModel instituicao = criarUsuarioTeste(TipoPerfil.INSTITUICAO);
+        DoacaoModel doacao = criarDoacaoInteresseTeste(
+                doador, StatusDoacao.DISPONIVEL);
+        InteresseModel interesse = criarInteresseTeste(
+                doacao, instituicao, StatusInteresse.CANCELADO);
+        
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> interesseService.cancelar(
+                        interesse.getId(), instituicao.getId()));
+                
+        assertEquals(HttpStatus.CONFLICT.value(), exception.getStatusCode().value());
+    }
+
     private long contarDoacoesDisponiveis() {
         return doacaoRepository
                 .findByStatus(StatusDoacao.DISPONIVEL, Pageable.unpaged())
