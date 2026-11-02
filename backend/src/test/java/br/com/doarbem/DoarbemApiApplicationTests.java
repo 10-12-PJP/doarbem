@@ -1435,6 +1435,80 @@ class DoarbemApiApplicationTests {
                 .andExpect(status().isUnauthorized());
     }
 
+    @Test
+    void deveFinalizarDoacaoEEncerrarInteressesPendentesPelaApi() throws Exception {
+        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+        UsuarioModel instituicaoSelecionada =
+                criarUsuarioTeste(TipoPerfil.INSTITUICAO);
+        UsuarioModel instituicaoPendente =
+                criarUsuarioTeste(TipoPerfil.INSTITUICAO);
+        DoacaoModel doacao = criarDoacaoInteresseTeste(
+                doador, StatusDoacao.EM_NEGOCIACAO);
+        InteresseModel selecionado = criarInteresseTeste(
+                doacao, instituicaoSelecionada, StatusInteresse.SELECIONADO);
+        InteresseModel pendente = criarInteresseTeste(
+                doacao, instituicaoPendente, StatusInteresse.PENDENTE);
+
+        mockMvc.perform(patch(
+                        "/api/doacoes/{id}/finalizacao", doacao.getId())
+                        .header("Authorization", "Bearer " + gerarToken(doador)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(doacao.getId()))
+                .andExpect(jsonPath("$.status").value("FINALIZADA"));
+
+        assertEquals(
+                StatusInteresse.SELECIONADO,
+                interesseRepository.findById(selecionado.getId()).orElseThrow().getStatus());
+        assertEquals(
+                StatusInteresse.NAO_SELECIONADO,
+                interesseRepository.findById(pendente.getId()).orElseThrow().getStatus());
+        assertEquals(
+                StatusDoacao.FINALIZADA,
+                doacaoRepository.findById(doacao.getId()).orElseThrow().getStatus());
+    }
+
+    @Test
+    void deveImpedirOutroDoadorDeFinalizarDoacaoPelaApi() throws Exception {
+        UsuarioModel doadorProprietario = criarUsuarioTeste(TipoPerfil.DOADOR);
+        UsuarioModel outroDoador = criarUsuarioTeste(TipoPerfil.DOADOR);
+        UsuarioModel instituicao = criarUsuarioTeste(TipoPerfil.INSTITUICAO);
+        DoacaoModel doacao = criarDoacaoInteresseTeste(
+                doadorProprietario, StatusDoacao.EM_NEGOCIACAO);
+        criarInteresseTeste(doacao, instituicao, StatusInteresse.SELECIONADO);
+
+        mockMvc.perform(patch(
+                        "/api/doacoes/{id}/finalizacao", doacao.getId())
+                        .header("Authorization", "Bearer " + gerarToken(outroDoador)))
+                .andExpect(status().isForbidden());
+
+        assertEquals(
+                StatusDoacao.EM_NEGOCIACAO,
+                doacaoRepository.findById(doacao.getId()).orElseThrow().getStatus());
+    }
+
+    @Test
+    void deveRejeitarFinalizacaoQuandoDoacaoNaoEstiverEmNegociacao() throws Exception {
+        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+        DoacaoModel doacao = criarDoacaoInteresseTeste(
+                doador, StatusDoacao.DISPONIVEL);
+
+        mockMvc.perform(patch(
+                        "/api/doacoes/{id}/finalizacao", doacao.getId())
+                        .header("Authorization", "Bearer " + gerarToken(doador)))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
+    void deveExigirAutenticacaoParaFinalizarDoacao() throws Exception {
+        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+        DoacaoModel doacao = criarDoacaoInteresseTeste(
+                doador, StatusDoacao.EM_NEGOCIACAO);
+
+        mockMvc.perform(patch(
+                        "/api/doacoes/{id}/finalizacao", doacao.getId()))
+                .andExpect(status().isUnauthorized());
+    }
+
     private long contarDoacoesDisponiveis() {
         return doacaoRepository
                 .findByStatus(StatusDoacao.DISPONIVEL, Pageable.unpaged())

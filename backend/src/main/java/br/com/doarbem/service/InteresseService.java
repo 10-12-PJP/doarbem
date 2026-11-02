@@ -262,18 +262,61 @@ public class InteresseService {
                 HttpStatus.NOT_FOUND,
                 "Doação não encontrada."
             ));
-        
+
         if (!doacao.getDoador().getId().equals(doadorId)) {
             throw new ResponseStatusException(
                 HttpStatus.FORBIDDEN,
                 "Somente o doador proprietário pode encerrar a negociação."
             );
         }
-    
+
         if (doacao.getStatus() != StatusDoacao.EM_NEGOCIACAO) {
             throw new ResponseStatusException(
                 HttpStatus.CONFLICT,
                 "Somente doações em negociação podem ser encerradas."
+            );
+        }
+
+        List<InteresseModel> selecionados =
+            interesseRepository.findByDoacao_IdAndStatusInOrderByCriadoEmAsc(
+                doacaoId,
+                List.of(StatusInteresse.SELECIONADO)
+            );
+
+        if (selecionados.size() != 1) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "A doação não possui exatamente uma instituição selecionada."
+            );
+        }
+
+        InteresseModel interesseSelecionado = selecionados.get(0);
+        interesseSelecionado.setStatus(StatusInteresse.CANCELADO);
+        doacao.setStatus(StatusDoacao.DISPONIVEL);
+
+        interesseRepository.save(interesseSelecionado);
+        return doacaoRepository.save(doacao);
+    }
+
+    @Transactional
+    public DoacaoModel finalizarDoacao(Long doacaoId, Long doadorId) {
+        DoacaoModel doacao = doacaoRepository.findById(doacaoId)
+            .orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND,
+                "Doação não encontrada."
+            ));
+        
+        if (!doacao.getDoador().getId().equals(doadorId)) {
+            throw new ResponseStatusException(
+                HttpStatus.FORBIDDEN,
+                "Somente o doador proprietário pode finalizar a doação."
+            );
+        }
+    
+        if (doacao.getStatus() != StatusDoacao.EM_NEGOCIACAO) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "Somente doações em negociação podem ser finalizadas."
             );
         }
     
@@ -290,11 +333,19 @@ public class InteresseService {
             );
         }
     
-        InteresseModel interesseSelecionado = selecionados.get(0);
-        interesseSelecionado.setStatus(StatusInteresse.CANCELADO);
-        doacao.setStatus(StatusDoacao.DISPONIVEL);
+        List<InteresseModel> pendentes =
+            interesseRepository.findByDoacao_IdAndStatusInOrderByCriadoEmAsc(
+                doacaoId,
+                List.of(StatusInteresse.PENDENTE)
+            );
+        
+        pendentes.forEach(interesse ->
+            interesse.setStatus(StatusInteresse.NAO_SELECIONADO)
+        );
     
-        interesseRepository.save(interesseSelecionado);
+        interesseRepository.saveAll(pendentes);
+    
+        doacao.setStatus(StatusDoacao.FINALIZADA);
         return doacaoRepository.save(doacao);
     }
 }

@@ -153,9 +153,20 @@ public class DoacaoController {
     public ResponseEntity<DoacaoResponseDTO> encerrarNegociacao(
             @PathVariable Long id,
             @AuthenticationPrincipal Jwt jwt) {
-            
+
         Long doadorId = Long.valueOf(jwt.getSubject());
         DoacaoModel doacao = interesseService.encerrarNegociacao(id, doadorId);
+
+        return ResponseEntity.ok(paraResposta(doacao));
+    }
+
+    @PatchMapping("/{id}/finalizacao")
+    public ResponseEntity<DoacaoResponseDTO> finalizarDoacao(
+            @PathVariable Long id,
+            @AuthenticationPrincipal Jwt jwt) {
+            
+        Long doadorId = Long.valueOf(jwt.getSubject());
+        DoacaoModel doacao = interesseService.finalizarDoacao(id, doadorId);
             
         return ResponseEntity.ok(paraResposta(doacao));
     }
