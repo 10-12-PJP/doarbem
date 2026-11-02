@@ -1293,6 +1293,74 @@ class DoarbemApiApplicationTests {
         assertEquals(HttpStatus.NOT_FOUND.value(), exception.getStatusCode().value());
     }
 
+    @Test
+    void deveRetornarContatoDaInstituicaoSelecionadaParaODoador() throws Exception {
+        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+        UsuarioModel instituicao = criarUsuarioTeste(TipoPerfil.INSTITUICAO);
+        instituicao.setNome("Instituição selecionada");
+        instituicao.setEmail("instituicao-selecionada@example.com");
+        instituicao.setTelefone("48987654321");
+        usuarioRepository.saveAndFlush(instituicao);
+        DoacaoModel doacao = criarDoacaoInteresseTeste(
+                doador, StatusDoacao.EM_NEGOCIACAO);
+        criarInteresseTeste(doacao, instituicao, StatusInteresse.SELECIONADO);
+
+        mockMvc.perform(get("/api/doacoes/{id}/contato", doacao.getId())
+                        .header("Authorization", "Bearer " + gerarToken(doador)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.nome").value("Instituição selecionada"))
+                .andExpect(jsonPath("$.email").value("instituicao-selecionada@example.com"))
+                .andExpect(jsonPath("$.telefone").value("48987654321"))
+                .andExpect(jsonPath("$.documento").doesNotExist());
+    }
+
+    @Test
+    void deveRetornarContatoDoDoadorParaInstituicaoSelecionada() throws Exception {
+        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+        doador.setNome("Doador proprietário");
+        doador.setEmail("doador-proprietario@example.com");
+        doador.setTelefone("47912345678");
+        usuarioRepository.saveAndFlush(doador);
+        UsuarioModel instituicao = criarUsuarioTeste(TipoPerfil.INSTITUICAO);
+        DoacaoModel doacao = criarDoacaoInteresseTeste(
+                doador, StatusDoacao.EM_NEGOCIACAO);
+        criarInteresseTeste(doacao, instituicao, StatusInteresse.SELECIONADO);
+
+        mockMvc.perform(get("/api/doacoes/{id}/contato", doacao.getId())
+                        .header("Authorization", "Bearer " + gerarToken(instituicao)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.nome").value("Doador proprietário"))
+                .andExpect(jsonPath("$.email").value("doador-proprietario@example.com"))
+                .andExpect(jsonPath("$.telefone").value("47912345678"))
+                .andExpect(jsonPath("$.documento").doesNotExist());
+    }
+
+    @Test
+    void deveImpedirTerceiroDeConsultarContatoDaNegociacao() throws Exception {
+        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+        UsuarioModel instituicaoSelecionada =
+                criarUsuarioTeste(TipoPerfil.INSTITUICAO);
+        UsuarioModel terceiro = criarUsuarioTeste(TipoPerfil.INSTITUICAO);
+        DoacaoModel doacao = criarDoacaoInteresseTeste(
+                doador, StatusDoacao.EM_NEGOCIACAO);
+        criarInteresseTeste(
+                doacao, instituicaoSelecionada, StatusInteresse.SELECIONADO);
+
+        mockMvc.perform(get("/api/doacoes/{id}/contato", doacao.getId())
+                        .header("Authorization", "Bearer " + gerarToken(terceiro)))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void deveExigirAutenticacaoParaConsultarContato() throws Exception {
+        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+        DoacaoModel doacao = criarDoacaoInteresseTeste(
+                doador, StatusDoacao.EM_NEGOCIACAO);
+
+        mockMvc.perform(get("/api/doacoes/{id}/contato", doacao.getId()))
+                .andExpect(status().isUnauthorized());
+    }
+
     private long contarDoacoesDisponiveis() {
         return doacaoRepository
                 .findByStatus(StatusDoacao.DISPONIVEL, Pageable.unpaged())

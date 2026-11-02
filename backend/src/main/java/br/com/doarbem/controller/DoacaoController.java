@@ -1,5 +1,6 @@
 package br.com.doarbem.controller;
 
+import br.com.doarbem.dto.ContatoResponseDTO;
 import br.com.doarbem.dto.CriarDoacaoRequestDTO;
 import br.com.doarbem.dto.DoacaoResponseDTO;
 import br.com.doarbem.dto.InteresseResponseDTO;
@@ -137,6 +138,15 @@ public class DoacaoController {
         );
     
         return ResponseEntity.ok(resposta);
+    }
+
+    @GetMapping("/{id}/contato")
+    public ContatoResponseDTO consultarContato(
+            @PathVariable Long id,
+            @AuthenticationPrincipal Jwt jwt) {
+            
+        Long usuarioId = Long.valueOf(jwt.getSubject());
+        return interesseService.consultarContato(id, usuarioId);
     }
 
     private DoacaoResponseDTO paraResposta(DoacaoModel doacao) {

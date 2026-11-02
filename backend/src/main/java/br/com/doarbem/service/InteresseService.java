@@ -6,6 +6,7 @@ import org.springframework.web.server.ResponseStatusException;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
+import br.com.doarbem.dto.ContatoResponseDTO;
 import br.com.doarbem.dto.InteresseResponseDTO;
 import br.com.doarbem.model.DoacaoModel;
 import br.com.doarbem.model.InteresseModel;
@@ -158,42 +159,99 @@ public class InteresseService {
             Long doacaoId,
             Long interesseId,
             Long doadorId) {
-            
+
         DoacaoModel doacao = buscarDoacaoDisponivel(doacaoId);
-            
+
         if (!doacao.getDoador().getId().equals(doadorId)) {
             throw new ResponseStatusException(
                 HttpStatus.FORBIDDEN,
                 "Somente o doador proprietário pode selecionar uma instituição."
             );
         }
-    
+
         InteresseModel interesse = interesseRepository.findById(interesseId)
             .orElseThrow(() -> new ResponseStatusException(
                 HttpStatus.NOT_FOUND,
                 "Interesse não encontrado."
             ));
-        
+
         if (!interesse.getDoacao().getId().equals(doacaoId)) {
             throw new ResponseStatusException(
                 HttpStatus.NOT_FOUND,
                 "Interesse não encontrado para esta doação."
             );
         }
-    
+
         if (interesse.getStatus() != StatusInteresse.PENDENTE) {
             throw new ResponseStatusException(
                 HttpStatus.CONFLICT,
                 "Somente interesses pendentes podem ser selecionados."
             );
         }
-    
+
         interesse.setStatus(StatusInteresse.SELECIONADO);
         doacao.setStatus(StatusDoacao.EM_NEGOCIACAO);
-    
+
         interesseRepository.save(interesse);
         doacaoRepository.save(doacao);
-    
+
         return interesse;
+    }
+
+    @Transactional(readOnly = true)
+    public ContatoResponseDTO consultarContato(Long doacaoId, Long usuarioId) {
+        DoacaoModel doacao = doacaoRepository.findById(doacaoId)
+            .orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND,
+                "Doação não encontrada."
+            ));
+        
+        List<InteresseModel> selecionados =
+            interesseRepository.findByDoacao_IdAndStatusInOrderByCriadoEmAsc(
+                doacaoId,
+                List.of(StatusInteresse.SELECIONADO)
+            );
+        
+        if (selecionados.size() != 1) {
+            if (!doacao.getDoador().getId().equals(usuarioId)) {
+                throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Somente os participantes da negociação podem consultar os contatos."
+                );
+            }
+        
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "A doação não possui uma instituição selecionada."
+            );
+        }
+    
+        InteresseModel selecionado = selecionados.get(0);
+        Long instituicaoId = selecionado.getInstituicao().getId();
+        Long doadorId = doacao.getDoador().getId();
+    
+        if (!doadorId.equals(usuarioId) && !instituicaoId.equals(usuarioId)) {
+            throw new ResponseStatusException(
+                HttpStatus.FORBIDDEN,
+                "Somente os participantes da negociação podem consultar os contatos."
+            );
+        }
+    
+        if (doacao.getStatus() != StatusDoacao.EM_NEGOCIACAO) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "Os contatos só estão disponíveis durante uma negociação."
+            );
+        }
+    
+        UsuarioModel contato = doadorId.equals(usuarioId)
+            ? selecionado.getInstituicao()
+            : doacao.getDoador();
+    
+        return new ContatoResponseDTO(
+            contato.getNome(),
+            contato.getEmail(),
+            contato.getTelefone()
+        );
     }
 }
