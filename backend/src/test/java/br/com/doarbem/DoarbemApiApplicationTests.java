@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -781,13 +782,287 @@ class DoarbemApiApplicationTests {
                 doador, StatusDoacao.DISPONIVEL);
         InteresseModel interesse = criarInteresseTeste(
                 doacao, instituicao, StatusInteresse.CANCELADO);
-        
+
         ResponseStatusException exception = assertThrows(
                 ResponseStatusException.class,
                 () -> interesseService.cancelar(
                         interesse.getId(), instituicao.getId()));
-                
+
         assertEquals(HttpStatus.CONFLICT.value(), exception.getStatusCode().value());
+    }
+
+    @Test
+    void deveOrdenarDoacoesPorDataDeCriacao() throws Exception {
+        String termo = "ordenacao-" + UUID.randomUUID();
+        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+        DoacaoModel maisAntiga = criarDoacaoTeste(
+                doador, StatusDoacao.DISPONIVEL);
+        maisAntiga.setTitulo("Doação antiga " + termo);
+        doacaoRepository.saveAndFlush(maisAntiga);
+
+        Thread.sleep(1100);
+
+        DoacaoModel maisRecente = criarDoacaoTeste(
+                doador, StatusDoacao.DISPONIVEL);
+        maisRecente.setTitulo("Doação recente " + termo);
+        doacaoRepository.saveAndFlush(maisRecente);
+
+        mockMvc.perform(get("/api/doacoes")
+                        .param("termo", termo)
+                        .param("ordenacao", "ASC"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].id").value(maisAntiga.getId()));
+        mockMvc.perform(get("/api/doacoes")
+                        .param("termo", termo)
+                        .param("ordenacao", "DESC"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].id").value(maisRecente.getId()));
+    }
+
+    @Test
+    void deveListarSomenteInteressesAtivosParaDoadorProprietario() {
+        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+        UsuarioModel instituicaoPendente =
+                criarUsuarioTeste(TipoPerfil.INSTITUICAO);
+        UsuarioModel instituicaoSelecionada =
+                criarUsuarioTeste(TipoPerfil.INSTITUICAO);
+        UsuarioModel instituicaoCancelada =
+                criarUsuarioTeste(TipoPerfil.INSTITUICAO);
+
+        DoacaoModel doacao = criarDoacaoInteresseTeste(
+                doador, StatusDoacao.DISPONIVEL);
+
+        criarInteresseTeste(
+                doacao, instituicaoPendente, StatusInteresse.PENDENTE);
+        criarInteresseTeste(
+                doacao, instituicaoSelecionada, StatusInteresse.SELECIONADO);
+        criarInteresseTeste(
+                doacao, instituicaoCancelada, StatusInteresse.CANCELADO);
+        var interessados = interesseService.listarInteressados(
+                doacao.getId(), doador.getId());
+        assertEquals(2, interessados.size());
+        assertTrue(interessados.stream().anyMatch(
+                item -> item.razaoSocial().equals(instituicaoPendente.getNome())
+                        && item.status() == StatusInteresse.PENDENTE));
+        assertTrue(interessados.stream().anyMatch(
+                item -> item.razaoSocial().equals(instituicaoSelecionada.getNome())
+                        && item.status() == StatusInteresse.SELECIONADO));
+    }
+
+    @Test
+    void deveManifestarInteressePelaApi() throws Exception {
+        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+        UsuarioModel instituicao = criarUsuarioTeste(TipoPerfil.INSTITUICAO);
+        DoacaoModel doacao = criarDoacaoInteresseTeste(
+                doador, StatusDoacao.DISPONIVEL);
+
+        mockMvc.perform(post("/api/doacoes/{id}/interesses", doacao.getId())
+                        .header("Authorization", "Bearer " + gerarToken(instituicao)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.interesseId").exists())
+                .andExpect(jsonPath("$.razaoSocial").value(instituicao.getNome()))
+                .andExpect(jsonPath("$.status").value("PENDENTE"))
+                .andExpect(jsonPath("$.criadoEm").exists())
+                .andExpect(jsonPath("$.documento").doesNotExist())
+                .andExpect(jsonPath("$.telefone").doesNotExist())
+                .andExpect(jsonPath("$.email").doesNotExist());
+    }
+
+    @Test
+    void deveExigirAutenticacaoParaManifestarInteressePelaApi() throws Exception {
+        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+        DoacaoModel doacao = criarDoacaoInteresseTeste(
+                doador, StatusDoacao.DISPONIVEL);
+
+        mockMvc.perform(post("/api/doacoes/{id}/interesses", doacao.getId()))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void deveRejeitarDoadorAoManifestarInteressePelaApi() throws Exception {
+        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+        UsuarioModel usuarioDoador = criarUsuarioTeste(TipoPerfil.DOADOR);
+        DoacaoModel doacao = criarDoacaoInteresseTeste(
+                doador, StatusDoacao.DISPONIVEL);
+
+        mockMvc.perform(post("/api/doacoes/{id}/interesses", doacao.getId())
+                        .header("Authorization", "Bearer " + gerarToken(usuarioDoador)))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void deveRejeitarInstituicaoInativaAoManifestarInteressePelaApi() throws Exception {
+        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+        UsuarioModel instituicao = criarUsuarioTeste(TipoPerfil.INSTITUICAO);
+        instituicao.setSituacao(SituacaoUsuario.INATIVA);
+        usuarioRepository.saveAndFlush(instituicao);
+        DoacaoModel doacao = criarDoacaoInteresseTeste(
+                doador, StatusDoacao.DISPONIVEL);
+
+        mockMvc.perform(post("/api/doacoes/{id}/interesses", doacao.getId())
+                        .header("Authorization", "Bearer " + gerarToken(instituicao)))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void deveRejeitarInteressePelaApiQuandoDoacaoEstiverIndisponivel() throws Exception {
+        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+        UsuarioModel instituicao = criarUsuarioTeste(TipoPerfil.INSTITUICAO);
+        DoacaoModel doacao = criarDoacaoInteresseTeste(
+                doador, StatusDoacao.EM_NEGOCIACAO);
+
+        mockMvc.perform(post("/api/doacoes/{id}/interesses", doacao.getId())
+                        .header("Authorization", "Bearer " + gerarToken(instituicao)))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void deveRejeitarInteresseDuplicadoPelaApi() throws Exception {
+        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+        UsuarioModel instituicao = criarUsuarioTeste(TipoPerfil.INSTITUICAO);
+        DoacaoModel doacao = criarDoacaoInteresseTeste(
+                doador, StatusDoacao.DISPONIVEL);
+        criarInteresseTeste(doacao, instituicao, StatusInteresse.PENDENTE);
+
+        mockMvc.perform(post("/api/doacoes/{id}/interesses", doacao.getId())
+                        .header("Authorization", "Bearer " + gerarToken(instituicao)))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
+    void deveCancelarInteressePendentePelaApi() throws Exception {
+        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+        UsuarioModel instituicao = criarUsuarioTeste(TipoPerfil.INSTITUICAO);
+        DoacaoModel doacao = criarDoacaoInteresseTeste(
+                doador, StatusDoacao.DISPONIVEL);
+        InteresseModel interesse = criarInteresseTeste(
+                doacao, instituicao, StatusInteresse.PENDENTE);
+
+        mockMvc.perform(patch(
+                        "/api/interesses/{interesseId}/cancelamento",
+                        interesse.getId())
+                        .header("Authorization", "Bearer " + gerarToken(instituicao)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.interesseId").value(interesse.getId()))
+                .andExpect(jsonPath("$.status").value("CANCELADO"))
+                .andExpect(jsonPath("$.documento").doesNotExist())
+                .andExpect(jsonPath("$.telefone").doesNotExist())
+                .andExpect(jsonPath("$.email").doesNotExist());
+    }
+
+    @Test
+    void deveExigirAutenticacaoParaCancelarInteressePelaApi() throws Exception {
+        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+        UsuarioModel instituicao = criarUsuarioTeste(TipoPerfil.INSTITUICAO);
+        DoacaoModel doacao = criarDoacaoInteresseTeste(
+                doador, StatusDoacao.DISPONIVEL);
+        InteresseModel interesse = criarInteresseTeste(
+                doacao, instituicao, StatusInteresse.PENDENTE);
+
+        mockMvc.perform(patch(
+                        "/api/interesses/{interesseId}/cancelamento",
+                        interesse.getId()))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void deveImpedirInstituicaoDeCancelarInteresseDeOutraPelaApi() throws Exception {
+        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+        UsuarioModel proprietaria = criarUsuarioTeste(TipoPerfil.INSTITUICAO);
+        UsuarioModel solicitante = criarUsuarioTeste(TipoPerfil.INSTITUICAO);
+        DoacaoModel doacao = criarDoacaoInteresseTeste(
+                doador, StatusDoacao.DISPONIVEL);
+        InteresseModel interesse = criarInteresseTeste(
+                doacao, proprietaria, StatusInteresse.PENDENTE);
+
+        mockMvc.perform(patch(
+                        "/api/interesses/{interesseId}/cancelamento",
+                        interesse.getId())
+                        .header("Authorization", "Bearer " + gerarToken(solicitante)))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void deveImpedirCancelamentoDeInteresseNaoPendentePelaApi() throws Exception {
+        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+        UsuarioModel instituicao = criarUsuarioTeste(TipoPerfil.INSTITUICAO);
+        DoacaoModel doacao = criarDoacaoInteresseTeste(
+                doador, StatusDoacao.EM_NEGOCIACAO);
+        InteresseModel interesse = criarInteresseTeste(
+                doacao, instituicao, StatusInteresse.SELECIONADO);
+
+        mockMvc.perform(patch(
+                        "/api/interesses/{interesseId}/cancelamento",
+                        interesse.getId())
+                        .header("Authorization", "Bearer " + gerarToken(instituicao)))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
+    void deveRetornarInteressadosSemExporDadosPrivadosPelaApi() throws Exception {
+        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+        UsuarioModel instituicao = criarUsuarioTeste(TipoPerfil.INSTITUICAO);
+        DoacaoModel doacao = criarDoacaoInteresseTeste(
+                doador, StatusDoacao.DISPONIVEL);
+        InteresseModel interesse = criarInteresseTeste(
+                doacao, instituicao, StatusInteresse.PENDENTE);
+
+        mockMvc.perform(get("/api/doacoes/{id}/interesses", doacao.getId())
+                        .header("Authorization", "Bearer " + gerarToken(doador)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].interesseId").value(interesse.getId()))
+                .andExpect(jsonPath("$[0].razaoSocial").value(instituicao.getNome()))
+                .andExpect(jsonPath("$[0].status").value("PENDENTE"))
+                .andExpect(jsonPath("$[0].criadoEm").exists())
+                .andExpect(jsonPath("$[0].documento").doesNotExist())
+                .andExpect(jsonPath("$[0].telefone").doesNotExist())
+                .andExpect(jsonPath("$[0].email").doesNotExist());
+    }
+
+    @Test
+    void deveExigirAutenticacaoParaListarInteressadosPelaApi() throws Exception {
+        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+        DoacaoModel doacao = criarDoacaoInteresseTeste(
+                doador, StatusDoacao.DISPONIVEL);
+
+        mockMvc.perform(get("/api/doacoes/{id}/interesses", doacao.getId()))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void deveImpedirOutroDoadorDeListarInteressadosPelaApi() throws Exception {
+        UsuarioModel doadorProprietario = criarUsuarioTeste(TipoPerfil.DOADOR);
+        UsuarioModel outroDoador = criarUsuarioTeste(TipoPerfil.DOADOR);
+        DoacaoModel doacao = criarDoacaoInteresseTeste(
+                doadorProprietario, StatusDoacao.DISPONIVEL);
+
+        mockMvc.perform(get("/api/doacoes/{id}/interesses", doacao.getId())
+                        .header("Authorization", "Bearer " + gerarToken(outroDoador)))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void deveImpedirOutroDoadorDeConsultarInteressados() {
+        UsuarioModel doadorProprietario = criarUsuarioTeste(TipoPerfil.DOADOR);
+        UsuarioModel outroDoador = criarUsuarioTeste(TipoPerfil.DOADOR);
+        DoacaoModel doacao = criarDoacaoInteresseTeste(
+                doadorProprietario, StatusDoacao.DISPONIVEL);
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> interesseService.listarInteressados(
+                        doacao.getId(), outroDoador.getId()));
+        assertEquals(HttpStatus.FORBIDDEN.value(), exception.getStatusCode().value());
+    }
+
+    @Test
+    void deveRetornar404AoListarInteressadosDeDoacaoInexistente() {
+        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> interesseService.listarInteressados(
+                        Long.MAX_VALUE, doador.getId()));
+        assertEquals(HttpStatus.NOT_FOUND.value(), exception.getStatusCode().value());
     }
 
     private long contarDoacoesDisponiveis() {
@@ -824,36 +1099,6 @@ class DoarbemApiApplicationTests {
         interesse.setStatus(status);
 
         return interesseRepository.saveAndFlush(interesse);
-    }
-
-    @Test
-    void deveOrdenarDoacoesPorDataDeCriacao() throws Exception {
-        String termo = "ordenacao-" + UUID.randomUUID();
-        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
-    
-        DoacaoModel maisAntiga = criarDoacaoTeste(
-                doador, StatusDoacao.DISPONIVEL);
-        maisAntiga.setTitulo("Doação antiga " + termo);
-        doacaoRepository.saveAndFlush(maisAntiga);
-    
-        Thread.sleep(1100);
-    
-        DoacaoModel maisRecente = criarDoacaoTeste(
-                doador, StatusDoacao.DISPONIVEL);
-        maisRecente.setTitulo("Doação recente " + termo);
-        doacaoRepository.saveAndFlush(maisRecente);
-    
-        mockMvc.perform(get("/api/doacoes")
-                        .param("termo", termo)
-                        .param("ordenacao", "ASC"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.content[0].id").value(maisAntiga.getId()));
-    
-        mockMvc.perform(get("/api/doacoes")
-                        .param("termo", termo)
-                        .param("ordenacao", "DESC"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.content[0].id").value(maisRecente.getId()));
     }
 
     private DoacaoModel criarDoacaoTeste(

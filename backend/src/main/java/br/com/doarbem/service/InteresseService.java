@@ -6,6 +6,7 @@ import org.springframework.web.server.ResponseStatusException;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
+import br.com.doarbem.dto.InteresseResponseDTO;
 import br.com.doarbem.model.DoacaoModel;
 import br.com.doarbem.model.InteresseModel;
 import br.com.doarbem.model.SituacaoUsuario;
@@ -94,28 +95,61 @@ public class InteresseService {
     @Transactional
     public InteresseModel cancelar(Long interesseId, Long instituicaoId) {
         UsuarioModel instituicao = buscarInstituicaoValida(instituicaoId);
-    
+
         InteresseModel interesse = interesseRepository.findById(interesseId)
             .orElseThrow(() -> new ResponseStatusException(
                 HttpStatus.NOT_FOUND,
                 "Interesse não encontrado."
             ));
-        
+
         if (!interesse.getInstituicao().getId().equals(instituicao.getId())) {
             throw new ResponseStatusException(
                 HttpStatus.FORBIDDEN,
                 "A instituição não pode cancelar o interesse de outro usuário."
             );
         }
-    
+
         if (interesse.getStatus() != StatusInteresse.PENDENTE) {
             throw new ResponseStatusException(
                 HttpStatus.CONFLICT,
                 "Somente interesses pendentes podem ser cancelados."
             );
         }
-    
+
         interesse.setStatus(StatusInteresse.CANCELADO);
         return interesseRepository.save(interesse);
+    }
+
+    @Transactional(readOnly = true)
+    public List<InteresseResponseDTO> listarInteressados(
+            Long doacaoId,
+            Long doadorId) {
+
+        DoacaoModel doacao = doacaoRepository.findById(doacaoId)
+            .orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND,
+                "Doação não encontrada."
+            ));
+
+        if (!doacao.getDoador().getId().equals(doadorId)) {
+            throw new ResponseStatusException(
+                HttpStatus.FORBIDDEN,
+                "Somente o doador proprietário pode consultar os interessados."
+            );
+        }
+
+        return interesseRepository
+            .findByDoacao_IdAndStatusInOrderByCriadoEmAsc(
+                doacaoId,
+                List.of(StatusInteresse.PENDENTE, StatusInteresse.SELECIONADO)
+            )
+            .stream()
+            .map(interesse -> new InteresseResponseDTO(
+                interesse.getId(),
+                interesse.getInstituicao().getNome(),
+                interesse.getStatus(),
+                interesse.getCriadoEm()
+            ))
+            .toList();
     }
 }
