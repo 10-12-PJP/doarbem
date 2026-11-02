@@ -152,4 +152,48 @@ public class InteresseService {
             ))
             .toList();
     }
+
+    @Transactional
+    public InteresseModel selecionar(
+            Long doacaoId,
+            Long interesseId,
+            Long doadorId) {
+            
+        DoacaoModel doacao = buscarDoacaoDisponivel(doacaoId);
+            
+        if (!doacao.getDoador().getId().equals(doadorId)) {
+            throw new ResponseStatusException(
+                HttpStatus.FORBIDDEN,
+                "Somente o doador proprietário pode selecionar uma instituição."
+            );
+        }
+    
+        InteresseModel interesse = interesseRepository.findById(interesseId)
+            .orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND,
+                "Interesse não encontrado."
+            ));
+        
+        if (!interesse.getDoacao().getId().equals(doacaoId)) {
+            throw new ResponseStatusException(
+                HttpStatus.NOT_FOUND,
+                "Interesse não encontrado para esta doação."
+            );
+        }
+    
+        if (interesse.getStatus() != StatusInteresse.PENDENTE) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "Somente interesses pendentes podem ser selecionados."
+            );
+        }
+    
+        interesse.setStatus(StatusInteresse.SELECIONADO);
+        doacao.setStatus(StatusDoacao.EM_NEGOCIACAO);
+    
+        interesseRepository.save(interesse);
+        doacaoRepository.save(doacao);
+    
+        return interesse;
+    }
 }

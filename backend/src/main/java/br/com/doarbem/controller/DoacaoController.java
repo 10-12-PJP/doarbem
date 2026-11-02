@@ -17,6 +17,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PatchMapping;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -115,6 +116,27 @@ public class DoacaoController {
         );
 
         return ResponseEntity.status(HttpStatus.CREATED).body(resposta);
+    }
+
+    @PatchMapping("/{doacaoId}/interesses/{interesseId}/selecao")
+    public ResponseEntity<InteresseResponseDTO> selecionarInstituicao(
+            @PathVariable Long doacaoId,
+            @PathVariable Long interesseId,
+            @AuthenticationPrincipal Jwt jwt) {
+            
+        Long doadorId = Long.valueOf(jwt.getSubject());
+        InteresseModel interesse = interesseService.selecionar(
+            doacaoId, interesseId, doadorId
+        );
+    
+        InteresseResponseDTO resposta = new InteresseResponseDTO(
+            interesse.getId(),
+            interesse.getInstituicao().getNome(),
+            interesse.getStatus(),
+            interesse.getCriadoEm()
+        );
+    
+        return ResponseEntity.ok(resposta);
     }
 
     private DoacaoResponseDTO paraResposta(DoacaoModel doacao) {
