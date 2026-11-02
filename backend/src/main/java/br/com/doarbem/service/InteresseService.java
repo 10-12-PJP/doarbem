@@ -1,0 +1,93 @@
+package br.com.doarbem.service;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.transaction.annotation.Transactional;
+import java.util.List;
+
+import br.com.doarbem.model.DoacaoModel;
+import br.com.doarbem.model.InteresseModel;
+import br.com.doarbem.model.SituacaoUsuario;
+import br.com.doarbem.model.StatusDoacao;
+import br.com.doarbem.model.StatusInteresse;
+import br.com.doarbem.model.TipoPerfil;
+import br.com.doarbem.model.UsuarioModel;
+import br.com.doarbem.repository.DoacaoRepository;
+import br.com.doarbem.repository.InteresseRepository;
+import br.com.doarbem.repository.UsuarioRepository;
+
+@Service
+public class InteresseService {
+
+    private final InteresseRepository interesseRepository;
+    private final DoacaoRepository doacaoRepository;
+    private final UsuarioRepository usuarioRepository;
+
+    public InteresseService(
+            InteresseRepository interesseRepository,
+            DoacaoRepository doacaoRepository,
+            UsuarioRepository usuarioRepository) {
+        this.interesseRepository = interesseRepository;
+        this.doacaoRepository = doacaoRepository;
+        this.usuarioRepository = usuarioRepository;
+    }
+
+    private UsuarioModel buscarInstituicaoValida(Long instituicaoId) {
+        UsuarioModel instituicao = usuarioRepository.findById(instituicaoId)
+            .orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND,
+                "Instituição não encontrada."
+            ));
+
+        if (instituicao.getTipoPerfil() != TipoPerfil.INSTITUICAO) {
+            throw new ResponseStatusException(
+                HttpStatus.FORBIDDEN,
+                "Somente instituições podem demonstrar interesse."
+            );
+        }
+
+        if (instituicao.getSituacao() != SituacaoUsuario.ATIVA) {
+            throw new ResponseStatusException(
+                HttpStatus.FORBIDDEN,
+                "A conta da instituição está inativa."
+            );
+        }
+        return instituicao;
+    }
+
+    private DoacaoModel buscarDoacaoDisponivel(Long doacaoId) {
+        return doacaoRepository.findById(doacaoId)
+            .filter(doacao -> doacao.getStatus() == StatusDoacao.DISPONIVEL)
+            .orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND,
+                "Doação não encontrada."
+            ));
+    }
+
+    @Transactional
+    public InteresseModel manifestar(Long doacaoId, Long instituicaoId) {
+        UsuarioModel instituicao = buscarInstituicaoValida(instituicaoId);
+        DoacaoModel doacao = buscarDoacaoDisponivel(doacaoId);
+
+        boolean jaExisteInteresseAtivo =
+            interesseRepository.existsByDoacao_IdAndInstituicao_IdAndStatusIn(
+                doacaoId,
+                instituicaoId,
+                List.of(StatusInteresse.PENDENTE, StatusInteresse.SELECIONADO)
+            );
+
+        if (jaExisteInteresseAtivo) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "A instituição já demonstrou interesse nesta doação."
+            );
+        }
+
+        InteresseModel interesse = new InteresseModel();
+        interesse.setDoacao(doacao);
+        interesse.setInstituicao(instituicao);
+
+        return interesseRepository.save(interesse);
+    }
+}
