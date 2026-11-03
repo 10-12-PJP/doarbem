@@ -5,6 +5,7 @@ import java.time.LocalDateTime;
 import br.com.doarbem.dto.ApiErroDTO;
 
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -50,7 +51,7 @@ public class GlobalExceptionHandler {
 
         return criarResposta(
             HttpStatus.CONFLICT,
-            "Não foi possível cadastrar o usuário. Verifique se o e-mail ou documento já está cadastrado."
+            "Não foi possível concluir a operação. O e-mail ou documento já está cadastrado."
         );
     }
 
@@ -75,5 +76,35 @@ public class GlobalExceptionHandler {
         );
 
         return ResponseEntity.status(status).body(erro);
+    }
+
+    @ExceptionHandler (RecursoNaoEncontradoException.class)
+    public ResponseEntity<ApiErroDTO> tratarRecursoNaoEncontrado(
+            RecursoNaoEncontradoException ex) {
+
+        return criarResposta(
+            HttpStatus.NOT_FOUND,
+            ex.getMessage()
+        );
+    }
+
+    @ExceptionHandler (ConflitoException.class)
+    public ResponseEntity<ApiErroDTO> tratarConflito(
+            ConflitoException ex) {
+
+        return criarResposta(
+            HttpStatus.CONFLICT,
+            ex.getMessage()
+        );
+    }
+
+    @ExceptionHandler (HttpMessageNotReadableException.class)
+    public ResponseEntity<ApiErroDTO> tratarCorpoInvalido(
+            HttpMessageNotReadableException ex) {
+
+        return criarResposta(
+            HttpStatus.BAD_REQUEST,
+            "A requisição possui campo não permitido."
+        );
     }
 }
