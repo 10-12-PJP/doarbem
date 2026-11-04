@@ -1,17 +1,24 @@
 package br.com.doarbem.controller;
 
+import br.com.doarbem.dto.ContatoResponseDTO;
 import br.com.doarbem.dto.CriarDoacaoRequestDTO;
 import br.com.doarbem.dto.DoacaoResponseDTO;
+import br.com.doarbem.dto.InteresseResponseDTO;
 import br.com.doarbem.model.CategoriaDoacao;
 import br.com.doarbem.model.DoacaoModel;
+import br.com.doarbem.model.InteresseModel;
 import br.com.doarbem.service.DoacaoService;
+import br.com.doarbem.service.InteresseService;
 import jakarta.validation.Valid;
+
+import java.util.List;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Sort;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PatchMapping;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -27,9 +34,13 @@ import org.springframework.web.bind.annotation.RestController;
 public class DoacaoController {
 
     private final DoacaoService doacaoService;
+    private final InteresseService interesseService;
 
-    public DoacaoController(DoacaoService doacaoService) {
+    public DoacaoController(
+            DoacaoService doacaoService,
+            InteresseService interesseService) {
         this.doacaoService = doacaoService;
+        this.interesseService = interesseService;
     }
 
     @PostMapping
@@ -78,6 +89,85 @@ public class DoacaoController {
             @PathVariable Long id) {
 
         DoacaoModel doacao = doacaoService.buscarDisponivelPorId(id);
+        return ResponseEntity.ok(paraResposta(doacao));
+    }
+
+    @GetMapping("/{id}/interesses")
+    public List<InteresseResponseDTO> listarInteressados(
+            @PathVariable Long id,
+            @AuthenticationPrincipal Jwt jwt) {
+
+        Long doadorId = Long.valueOf(jwt.getSubject());
+        return interesseService.listarInteressados(id, doadorId);
+    }
+
+    @PostMapping("/{id}/interesses")
+    public ResponseEntity<InteresseResponseDTO> manifestarInteresse(
+            @PathVariable Long id,
+            @AuthenticationPrincipal Jwt jwt) {
+
+        Long instituicaoId = Long.valueOf(jwt.getSubject());
+        InteresseModel interesse = interesseService.manifestar(id, instituicaoId);
+
+        InteresseResponseDTO resposta = new InteresseResponseDTO(
+            interesse.getId(),
+            interesse.getInstituicao().getNome(),
+            interesse.getStatus(),
+            interesse.getCriadoEm()
+        );
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(resposta);
+    }
+
+    @PatchMapping("/{doacaoId}/interesses/{interesseId}/selecao")
+    public ResponseEntity<InteresseResponseDTO> selecionarInstituicao(
+            @PathVariable Long doacaoId,
+            @PathVariable Long interesseId,
+            @AuthenticationPrincipal Jwt jwt) {
+            
+        Long doadorId = Long.valueOf(jwt.getSubject());
+        InteresseModel interesse = interesseService.selecionar(
+            doacaoId, interesseId, doadorId
+        );
+    
+        InteresseResponseDTO resposta = new InteresseResponseDTO(
+            interesse.getId(),
+            interesse.getInstituicao().getNome(),
+            interesse.getStatus(),
+            interesse.getCriadoEm()
+        );
+    
+        return ResponseEntity.ok(resposta);
+    }
+
+    @GetMapping("/{id}/contato")
+    public ContatoResponseDTO consultarContato(
+            @PathVariable Long id,
+            @AuthenticationPrincipal Jwt jwt) {
+            
+        Long usuarioId = Long.valueOf(jwt.getSubject());
+        return interesseService.consultarContato(id, usuarioId);
+    }
+
+    @PatchMapping("/{id}/encerramento-negociacao")
+    public ResponseEntity<DoacaoResponseDTO> encerrarNegociacao(
+            @PathVariable Long id,
+            @AuthenticationPrincipal Jwt jwt) {
+
+        Long doadorId = Long.valueOf(jwt.getSubject());
+        DoacaoModel doacao = interesseService.encerrarNegociacao(id, doadorId);
+
+        return ResponseEntity.ok(paraResposta(doacao));
+    }
+
+    @PatchMapping("/{id}/finalizacao")
+    public ResponseEntity<DoacaoResponseDTO> finalizarDoacao(
+            @PathVariable Long id,
+            @AuthenticationPrincipal Jwt jwt) {
+            
+        Long doadorId = Long.valueOf(jwt.getSubject());
+        DoacaoModel doacao = interesseService.finalizarDoacao(id, doadorId);
+            
         return ResponseEntity.ok(paraResposta(doacao));
     }
 

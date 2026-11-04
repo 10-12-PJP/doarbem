@@ -1,0 +1,351 @@
+package br.com.doarbem.service;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.transaction.annotation.Transactional;
+import java.util.List;
+
+import br.com.doarbem.dto.ContatoResponseDTO;
+import br.com.doarbem.dto.InteresseResponseDTO;
+import br.com.doarbem.model.DoacaoModel;
+import br.com.doarbem.model.InteresseModel;
+import br.com.doarbem.model.SituacaoUsuario;
+import br.com.doarbem.model.StatusDoacao;
+import br.com.doarbem.model.StatusInteresse;
+import br.com.doarbem.model.TipoPerfil;
+import br.com.doarbem.model.UsuarioModel;
+import br.com.doarbem.repository.DoacaoRepository;
+import br.com.doarbem.repository.InteresseRepository;
+import br.com.doarbem.repository.UsuarioRepository;
+
+@Service
+public class InteresseService {
+
+    private final InteresseRepository interesseRepository;
+    private final DoacaoRepository doacaoRepository;
+    private final UsuarioRepository usuarioRepository;
+
+    public InteresseService(
+            InteresseRepository interesseRepository,
+            DoacaoRepository doacaoRepository,
+            UsuarioRepository usuarioRepository) {
+        this.interesseRepository = interesseRepository;
+        this.doacaoRepository = doacaoRepository;
+        this.usuarioRepository = usuarioRepository;
+    }
+
+    private UsuarioModel buscarInstituicaoValida(Long instituicaoId) {
+        UsuarioModel instituicao = usuarioRepository.findById(instituicaoId)
+            .orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND,
+                "Instituição não encontrada."
+            ));
+
+        if (instituicao.getTipoPerfil() != TipoPerfil.INSTITUICAO) {
+            throw new ResponseStatusException(
+                HttpStatus.FORBIDDEN,
+                "Somente instituições podem demonstrar interesse."
+            );
+        }
+
+        if (instituicao.getSituacao() != SituacaoUsuario.ATIVA) {
+            throw new ResponseStatusException(
+                HttpStatus.FORBIDDEN,
+                "A conta da instituição está inativa."
+            );
+        }
+        return instituicao;
+    }
+
+    private DoacaoModel buscarDoacaoDisponivel(Long doacaoId) {
+        return doacaoRepository.findById(doacaoId)
+            .filter(doacao -> doacao.getStatus() == StatusDoacao.DISPONIVEL)
+            .orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND,
+                "Doação não encontrada."
+            ));
+    }
+
+    @Transactional
+    public InteresseModel manifestar(Long doacaoId, Long instituicaoId) {
+        UsuarioModel instituicao = buscarInstituicaoValida(instituicaoId);
+        DoacaoModel doacao = buscarDoacaoDisponivel(doacaoId);
+
+        boolean jaExisteInteresseAtivo =
+            interesseRepository.existsByDoacao_IdAndInstituicao_IdAndStatusIn(
+                doacaoId,
+                instituicaoId,
+                List.of(StatusInteresse.PENDENTE, StatusInteresse.SELECIONADO)
+            );
+
+        if (jaExisteInteresseAtivo) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "A instituição já demonstrou interesse nesta doação."
+            );
+        }
+
+        InteresseModel interesse = new InteresseModel();
+        interesse.setDoacao(doacao);
+        interesse.setInstituicao(instituicao);
+
+        return interesseRepository.save(interesse);
+    }
+
+    @Transactional
+    public InteresseModel cancelar(Long interesseId, Long instituicaoId) {
+        UsuarioModel instituicao = buscarInstituicaoValida(instituicaoId);
+
+        InteresseModel interesse = interesseRepository.findById(interesseId)
+            .orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND,
+                "Interesse não encontrado."
+            ));
+
+        if (!interesse.getInstituicao().getId().equals(instituicao.getId())) {
+            throw new ResponseStatusException(
+                HttpStatus.FORBIDDEN,
+                "A instituição não pode cancelar o interesse de outro usuário."
+            );
+        }
+
+        if (interesse.getStatus() != StatusInteresse.PENDENTE) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "Somente interesses pendentes podem ser cancelados."
+            );
+        }
+
+        interesse.setStatus(StatusInteresse.CANCELADO);
+        return interesseRepository.save(interesse);
+    }
+
+    @Transactional(readOnly = true)
+    public List<InteresseResponseDTO> listarInteressados(
+            Long doacaoId,
+            Long doadorId) {
+
+        DoacaoModel doacao = doacaoRepository.findById(doacaoId)
+            .orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND,
+                "Doação não encontrada."
+            ));
+
+        if (!doacao.getDoador().getId().equals(doadorId)) {
+            throw new ResponseStatusException(
+                HttpStatus.FORBIDDEN,
+                "Somente o doador proprietário pode consultar os interessados."
+            );
+        }
+
+        return interesseRepository
+            .findByDoacao_IdAndStatusInOrderByCriadoEmAsc(
+                doacaoId,
+                List.of(StatusInteresse.PENDENTE, StatusInteresse.SELECIONADO)
+            )
+            .stream()
+            .map(interesse -> new InteresseResponseDTO(
+                interesse.getId(),
+                interesse.getInstituicao().getNome(),
+                interesse.getStatus(),
+                interesse.getCriadoEm()
+            ))
+            .toList();
+    }
+
+    @Transactional
+    public InteresseModel selecionar(
+            Long doacaoId,
+            Long interesseId,
+            Long doadorId) {
+
+        DoacaoModel doacao = buscarDoacaoDisponivel(doacaoId);
+
+        if (!doacao.getDoador().getId().equals(doadorId)) {
+            throw new ResponseStatusException(
+                HttpStatus.FORBIDDEN,
+                "Somente o doador proprietário pode selecionar uma instituição."
+            );
+        }
+
+        InteresseModel interesse = interesseRepository.findById(interesseId)
+            .orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND,
+                "Interesse não encontrado."
+            ));
+
+        if (!interesse.getDoacao().getId().equals(doacaoId)) {
+            throw new ResponseStatusException(
+                HttpStatus.NOT_FOUND,
+                "Interesse não encontrado para esta doação."
+            );
+        }
+
+        if (interesse.getStatus() != StatusInteresse.PENDENTE) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "Somente interesses pendentes podem ser selecionados."
+            );
+        }
+
+        interesse.setStatus(StatusInteresse.SELECIONADO);
+        doacao.setStatus(StatusDoacao.EM_NEGOCIACAO);
+
+        interesseRepository.save(interesse);
+        doacaoRepository.save(doacao);
+
+        return interesse;
+    }
+
+    @Transactional(readOnly = true)
+    public ContatoResponseDTO consultarContato(Long doacaoId, Long usuarioId) {
+        DoacaoModel doacao = doacaoRepository.findById(doacaoId)
+            .orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND,
+                "Doação não encontrada."
+            ));
+        
+        List<InteresseModel> selecionados =
+            interesseRepository.findByDoacao_IdAndStatusInOrderByCriadoEmAsc(
+                doacaoId,
+                List.of(StatusInteresse.SELECIONADO)
+            );
+        
+        if (selecionados.size() != 1) {
+            if (!doacao.getDoador().getId().equals(usuarioId)) {
+                throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Somente os participantes da negociação podem consultar os contatos."
+                );
+            }
+        
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "A doação não possui uma instituição selecionada."
+            );
+        }
+    
+        InteresseModel selecionado = selecionados.get(0);
+        Long instituicaoId = selecionado.getInstituicao().getId();
+        Long doadorId = doacao.getDoador().getId();
+    
+        if (!doadorId.equals(usuarioId) && !instituicaoId.equals(usuarioId)) {
+            throw new ResponseStatusException(
+                HttpStatus.FORBIDDEN,
+                "Somente os participantes da negociação podem consultar os contatos."
+            );
+        }
+    
+        if (doacao.getStatus() != StatusDoacao.EM_NEGOCIACAO) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "Os contatos só estão disponíveis durante uma negociação."
+            );
+        }
+    
+        UsuarioModel contato = doadorId.equals(usuarioId)
+            ? selecionado.getInstituicao()
+            : doacao.getDoador();
+    
+        return new ContatoResponseDTO(
+            contato.getNome(),
+            contato.getEmail(),
+            contato.getTelefone()
+        );
+    }
+
+    @Transactional
+    public DoacaoModel encerrarNegociacao(Long doacaoId, Long doadorId) {
+        DoacaoModel doacao = doacaoRepository.findById(doacaoId)
+            .orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND,
+                "Doação não encontrada."
+            ));
+
+        if (!doacao.getDoador().getId().equals(doadorId)) {
+            throw new ResponseStatusException(
+                HttpStatus.FORBIDDEN,
+                "Somente o doador proprietário pode encerrar a negociação."
+            );
+        }
+
+        if (doacao.getStatus() != StatusDoacao.EM_NEGOCIACAO) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "Somente doações em negociação podem ser encerradas."
+            );
+        }
+
+        List<InteresseModel> selecionados =
+            interesseRepository.findByDoacao_IdAndStatusInOrderByCriadoEmAsc(
+                doacaoId,
+                List.of(StatusInteresse.SELECIONADO)
+            );
+
+        if (selecionados.size() != 1) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "A doação não possui exatamente uma instituição selecionada."
+            );
+        }
+
+        InteresseModel interesseSelecionado = selecionados.get(0);
+        interesseSelecionado.setStatus(StatusInteresse.CANCELADO);
+        doacao.setStatus(StatusDoacao.DISPONIVEL);
+
+        interesseRepository.save(interesseSelecionado);
+        return doacaoRepository.save(doacao);
+    }
+
+    @Transactional
+    public DoacaoModel finalizarDoacao(Long doacaoId, Long doadorId) {
+        DoacaoModel doacao = doacaoRepository.findById(doacaoId)
+            .orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND,
+                "Doação não encontrada."
+            ));
+        
+        if (!doacao.getDoador().getId().equals(doadorId)) {
+            throw new ResponseStatusException(
+                HttpStatus.FORBIDDEN,
+                "Somente o doador proprietário pode finalizar a doação."
+            );
+        }
+    
+        if (doacao.getStatus() != StatusDoacao.EM_NEGOCIACAO) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "Somente doações em negociação podem ser finalizadas."
+            );
+        }
+    
+        List<InteresseModel> selecionados =
+            interesseRepository.findByDoacao_IdAndStatusInOrderByCriadoEmAsc(
+                doacaoId,
+                List.of(StatusInteresse.SELECIONADO)
+            );
+        
+        if (selecionados.size() != 1) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "A doação não possui exatamente uma instituição selecionada."
+            );
+        }
+    
+        List<InteresseModel> pendentes =
+            interesseRepository.findByDoacao_IdAndStatusInOrderByCriadoEmAsc(
+                doacaoId,
+                List.of(StatusInteresse.PENDENTE)
+            );
+        
+        pendentes.forEach(interesse ->
+            interesse.setStatus(StatusInteresse.NAO_SELECIONADO)
+        );
+    
+        interesseRepository.saveAll(pendentes);
+    
+        doacao.setStatus(StatusDoacao.FINALIZADA);
+        return doacaoRepository.save(doacao);
+    }
+}
