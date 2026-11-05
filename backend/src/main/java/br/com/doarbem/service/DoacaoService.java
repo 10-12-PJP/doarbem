@@ -12,6 +12,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 
+import br.com.doarbem.dto.AtualizarDoacaoRequestDTO;
 import br.com.doarbem.dto.CriarDoacaoRequestDTO;
 import br.com.doarbem.model.StatusDoacao;
 import br.com.doarbem.model.DoacaoModel;
@@ -124,5 +125,98 @@ public class DoacaoService {
                 HttpStatus.NOT_FOUND,
                 "Doação não encontrada."
             ));
+    }
+
+    @Transactional
+    public DoacaoModel atualizar(
+            Long doacaoId,
+            Long doadorId,
+            AtualizarDoacaoRequestDTO request) {
+
+        if (request.titulo() == null
+                && request.categoria() == null
+                && request.descricao() == null
+                && request.estado() == null
+                && request.cidade() == null
+                && request.bairro() == null) {
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "Informe ao menos um campo para atualizar."
+            );
+        }
+
+        DoacaoModel doacao = doacaoRepository.findById(doacaoId)
+            .orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND,
+                "Doação não encontrada."
+            ));
+
+        if (!doacao.getDoador().getId().equals(doadorId)) {
+            throw new ResponseStatusException(
+                HttpStatus.FORBIDDEN,
+                "Somente o doador proprietário pode editar a doação."
+            );
+        }
+
+        if (doacao.getStatus() != StatusDoacao.DISPONIVEL) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "Somente doações disponíveis podem ser editadas."
+            );
+        }
+
+        if (request.titulo() != null) {
+            String titulo = request.titulo().trim();
+            if (titulo.length() < 5 || titulo.length() > 80) {
+                throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "O título deve ter entre 5 e 80 caracteres."
+                );
+            }
+            doacao.setTitulo(titulo);
+        }
+
+        if (request.categoria() != null) {
+            doacao.setCategoria(request.categoria());
+        }
+
+        if (request.descricao() != null) {
+            String descricao = request.descricao().trim();
+            if (descricao.length() < 20 || descricao.length() > 600) {
+                throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "A descrição deve ter entre 20 e 600 caracteres."
+                );
+            }
+            doacao.setDescricao(descricao);
+        }
+
+        if (request.estado() != null) {
+            doacao.setEstado(request.estado().trim().toUpperCase(Locale.ROOT));
+        }
+
+        if (request.cidade() != null) {
+            String cidade = request.cidade().trim();
+            if (cidade.isEmpty()) {
+                throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "A cidade não pode ficar vazia."
+                );
+            }
+            doacao.setCidade(cidade);
+        }
+
+        if (request.bairro() != null) {
+            String bairro = request.bairro().trim();
+            if (bairro.isEmpty()) {
+                throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "O bairro não pode ficar vazio."
+                );
+            }
+            doacao.setBairro(bairro);
+        }
+
+        return doacaoRepository.save(doacao);
     }
 }

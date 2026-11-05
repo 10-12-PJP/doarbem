@@ -1509,6 +1509,128 @@ class DoarbemApiApplicationTests {
                 .andExpect(status().isUnauthorized());
     }
 
+    @Test
+    void deveAtualizarParcialmenteDoacaoDisponivelPelaApi() throws Exception {
+        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+        DoacaoModel doacao = criarDoacaoInteresseTeste(
+                doador, StatusDoacao.DISPONIVEL);
+        String tituloOriginal = doacao.getTitulo();
+        String descricaoOriginal = doacao.getDescricao();
+
+        mockMvc.perform(patch("/api/doacoes/{id}", doacao.getId())
+                        .header("Authorization", "Bearer " + gerarToken(doador))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "cidade": "Joinville",
+                                  "estado": "sc"
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.cidade").value("Joinville"))
+                .andExpect(jsonPath("$.estado").value("SC"))
+                .andExpect(jsonPath("$.titulo").value(tituloOriginal))
+                .andExpect(jsonPath("$.descricao").value(descricaoOriginal))
+                .andExpect(jsonPath("$.status").value("DISPONIVEL"));
+
+        DoacaoModel atualizada = doacaoRepository.findById(doacao.getId()).orElseThrow();
+        assertEquals("Joinville", atualizada.getCidade());
+        assertEquals("SC", atualizada.getEstado());
+        assertEquals(tituloOriginal, atualizada.getTitulo());
+        assertEquals(descricaoOriginal, atualizada.getDescricao());
+    }
+
+    @Test
+    void deveImpedirOutroDoadorDeEditarDoacaoPelaApi() throws Exception {
+        UsuarioModel proprietario = criarUsuarioTeste(TipoPerfil.DOADOR);
+        UsuarioModel outroDoador = criarUsuarioTeste(TipoPerfil.DOADOR);
+        DoacaoModel doacao = criarDoacaoInteresseTeste(
+                proprietario, StatusDoacao.DISPONIVEL);
+        String tituloOriginal = doacao.getTitulo();
+
+        mockMvc.perform(patch("/api/doacoes/{id}", doacao.getId())
+                        .header("Authorization", "Bearer " + gerarToken(outroDoador))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "titulo": "Novo título válido para doação"
+                                }
+                                """))
+                .andExpect(status().isForbidden());
+
+        assertEquals(
+                tituloOriginal,
+                doacaoRepository.findById(doacao.getId()).orElseThrow().getTitulo());
+    }
+
+    @Test
+    void deveRejeitarEdicaoQuandoDoacaoNaoEstiverDisponivel() throws Exception {
+        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+        DoacaoModel doacao = criarDoacaoInteresseTeste(
+                doador, StatusDoacao.EM_NEGOCIACAO);
+
+        mockMvc.perform(patch("/api/doacoes/{id}", doacao.getId())
+                        .header("Authorization", "Bearer " + gerarToken(doador))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "cidade": "Joinville"
+                                }
+                                """))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
+    void deveRejeitarEdicaoSemCampos() throws Exception {
+        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+        DoacaoModel doacao = criarDoacaoInteresseTeste(
+                doador, StatusDoacao.DISPONIVEL);
+
+        mockMvc.perform(patch("/api/doacoes/{id}", doacao.getId())
+                        .header("Authorization", "Bearer " + gerarToken(doador))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void deveRejeitarEdicaoComValorInvalidoAposNormalizacao() throws Exception {
+        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+        DoacaoModel doacao = criarDoacaoInteresseTeste(
+                doador, StatusDoacao.DISPONIVEL);
+        String tituloOriginal = doacao.getTitulo();
+
+        mockMvc.perform(patch("/api/doacoes/{id}", doacao.getId())
+                        .header("Authorization", "Bearer " + gerarToken(doador))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "titulo": "     "
+                                }
+                                """))
+                .andExpect(status().isBadRequest());
+
+        assertEquals(
+                tituloOriginal,
+                doacaoRepository.findById(doacao.getId()).orElseThrow().getTitulo());
+    }
+
+    @Test
+    void deveExigirAutenticacaoParaEditarDoacao() throws Exception {
+        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+        DoacaoModel doacao = criarDoacaoInteresseTeste(
+                doador, StatusDoacao.DISPONIVEL);
+
+        mockMvc.perform(patch("/api/doacoes/{id}", doacao.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "cidade": "Joinville"
+                                }
+                                """))
+                .andExpect(status().isUnauthorized());
+    }
+
     private long contarDoacoesDisponiveis() {
         return doacaoRepository
                 .findByStatus(StatusDoacao.DISPONIVEL, Pageable.unpaged())
