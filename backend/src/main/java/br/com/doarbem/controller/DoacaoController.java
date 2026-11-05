@@ -184,6 +184,17 @@ public class DoacaoController {
         return ResponseEntity.ok(paraResposta(doacao));
     }
 
+    @PatchMapping("/{id}/cancelamento")
+    public ResponseEntity<DoacaoResponseDTO> cancelar(
+            @PathVariable Long id,
+            @AuthenticationPrincipal Jwt jwt) {
+            
+        Long doadorId = Long.valueOf(jwt.getSubject());
+        DoacaoModel doacao = doacaoService.cancelar(id, doadorId);
+            
+        return ResponseEntity.ok(paraResposta(doacao));
+    }
+
     private DoacaoResponseDTO paraResposta(DoacaoModel doacao) {
         return new DoacaoResponseDTO(
             doacao.getId(),
