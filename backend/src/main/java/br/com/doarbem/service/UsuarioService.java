@@ -9,10 +9,16 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import br.com.doarbem.dto.CadastroRequestDTO;
+import br.com.doarbem.dto.UsuarioPerfilResponseDTO;
 import br.com.doarbem.model.TipoPerfil;
 import br.com.doarbem.model.UsuarioModel;
 import br.com.doarbem.repository.UsuarioRepository;
 import br.com.doarbem.validation.DocumentoValidator;
+import br.com.doarbem.dto.AlterarSenhaRequestDTO;
+import br.com.doarbem.dto.AtualizarPerfilRequestDTO;
+import br.com.doarbem.exception.ConflitoException;
+import br.com.doarbem.exception.RecursoNaoEncontradoException;
+import br.com.doarbem.model.SituacaoUsuario;
 
 @Service 
 public class UsuarioService {
@@ -113,4 +119,149 @@ public class UsuarioService {
         // 10. Salvar usuário
         return usuarioRepository.save(usuario);
     }
+
+    @Transactional(readOnly = true)
+    public UsuarioPerfilResponseDTO buscarMeuPerfil(long usuarioId) {
+        UsuarioModel usuario = buscarUsuarioAtivoPorId(usuarioId);
+        return paraPerfilResponseDTO(usuario);
+    }
+
+  @Transactional
+public UsuarioPerfilResponseDTO atualizarMeuPerfil(
+        long usuarioId,
+        AtualizarPerfilRequestDTO dto) {
+
+    if (dto.nome() == null
+            && dto.email() == null
+            && dto.telefone() == null) {
+        throw new IllegalArgumentException(
+            "Pelo menos um campo deve ser informado para atualização."
+        );
+    }
+
+    UsuarioModel usuario = buscarUsuarioAtivoPorId(usuarioId);
+
+    if (dto.nome() != null) {
+        String nome = dto.nome().trim();
+
+        if (nome.length() < 3) {
+            throw new IllegalArgumentException(
+                "O nome deve ter pelo menos 3 caracteres."
+            );
+        }
+
+        usuario.setNome(nome);
+    }
+
+    if (dto.email() != null) {
+        String email = dto.email()
+            .trim()
+            .toLowerCase(Locale.ROOT);
+
+        if (email.isBlank()) {
+            throw new IllegalArgumentException(
+                "O e-mail não pode ser vazio."
+            );
+        }
+
+        if (!email.equals(usuario.getEmail())
+                && usuarioRepository.existsByEmail(email)) {
+            throw new ConflitoException(
+                "E-mail já cadastrado."
+            );
+        }
+
+        usuario.setEmail(email);
+    }
+
+    if (dto.telefone() != null) {
+        String telefone = dto.telefone().replaceAll("\\D", "");
+
+        if (!telefone.matches("\\d{10,11}")) {
+            throw new IllegalArgumentException(
+                "O telefone deve conter 10 ou 11 dígitos."
+            );
+        }
+
+        usuario.setTelefone(telefone);
+    }
+
+    UsuarioModel usuarioAtualizado = usuarioRepository.saveAndFlush(usuario); //O "saveAndFlush" força a constraint UNIQUE do banco de dados a ser verificada imediatamente, evitando que a exceção seja lançada apenas no final da transação.
+     return paraPerfilResponseDTO(usuarioAtualizado);
+    }
+
+    @Transactional 
+    public void alterarMinhaSenha(
+        long usuarioId, AlterarSenhaRequestDTO dto) {
+
+        if (!dto.novaSenha().equals(dto.confirmacaoNovaSenha())) {
+            throw new IllegalArgumentException(
+                "A nova senha e a confirmação da nova senha não coincidem."
+            );
+        }
+        int tamanhoEmBytes = dto.novaSenha().getBytes(StandardCharsets.UTF_8).length;
+        if (tamanhoEmBytes > 72) {
+            throw new IllegalArgumentException(
+                "A nova senha não pode ultrapassar 72 bytes em UTF-8."
+            );
+        }
+        
+        UsuarioModel usuario = buscarUsuarioAtivoPorId(usuarioId);
+        if (!passwordEncoder.matches(dto.senhaAtual(), usuario.getSenhaHash())) {
+            throw new IllegalArgumentException(
+                "A senha atual está incorreta."
+            );
+        }
+
+        usuario.setSenhaHash(passwordEncoder.encode(dto.novaSenha()));
+        usuarioRepository.save(usuario);
+    }
+
+    
+    private UsuarioModel buscarUsuarioAtivoPorId(long usuarioId) {
+    UsuarioModel usuario = usuarioRepository.findById(usuarioId)
+        .orElseThrow(() -> new RecursoNaoEncontradoException(
+            "Usuário não encontrado."
+        ));
+
+    if (usuario.getSituacao() != SituacaoUsuario.ATIVA) {
+        throw new IllegalArgumentException(
+            "Usuário está inativo."
+        );
+    }
+
+    return usuario;
 }
+
+    private UsuarioPerfilResponseDTO paraPerfilResponseDTO(UsuarioModel usuario) {
+        
+        return new UsuarioPerfilResponseDTO(
+            usuario.getId(),
+            usuario.getNome(),
+            mascararDocumento(usuario.getDocumento()),
+            usuario.getEmail(),
+            usuario.getTelefone(),
+            usuario.getTipoPerfil(),
+            usuario.getSituacao(),
+            usuario.getCriadoEm()
+        );
+    }
+
+    private String mascararDocumento(String documento) {
+        if (documento == null) {
+            return null;
+        }
+
+        if (documento.length() == 11) {
+            return "***.***.***-" + documento.substring(9);
+        }
+
+        if (documento.length() == 14) {
+            return "**.***.***/****-" + documento.substring(12);
+        }
+
+         return "********";
+    }
+
+}
+

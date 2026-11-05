@@ -1,7 +1,10 @@
 package br.com.doarbem.controller;
 
+import br.com.doarbem.dto.AlterarSenhaRequestDTO;
+import br.com.doarbem.dto.AtualizarPerfilRequestDTO;
 import br.com.doarbem.dto.CadastroRequestDTO;
 import br.com.doarbem.dto.CadastroResponseDTO;
+import br.com.doarbem.dto.UsuarioPerfilResponseDTO;
 import br.com.doarbem.model.UsuarioModel;
 import br.com.doarbem.service.UsuarioService;
 
@@ -9,6 +12,10 @@ import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -42,4 +49,35 @@ public class UsuarioController {
                 .status(HttpStatus.CREATED)
                 .body(resposta);
     }
+
+    @GetMapping("/meu-perfil")
+    public ResponseEntity<UsuarioPerfilResponseDTO> obterMeuPerfil(@AuthenticationPrincipal Jwt jwt) {
+        Long usuarioId = Long.valueOf(jwt.getSubject());
+
+        return ResponseEntity.ok(usuarioService.buscarMeuPerfil(usuarioId));
+    }
+
+    @PatchMapping("/meu-perfil")
+    public ResponseEntity<UsuarioPerfilResponseDTO> atualizarMeuPerfil(
+        @AuthenticationPrincipal Jwt jwt,
+        @Valid @RequestBody AtualizarPerfilRequestDTO dto) {
+
+            Long usuarioId = Long.valueOf(jwt.getSubject());
+
+            return ResponseEntity.ok(usuarioService.atualizarMeuPerfil(usuarioId, dto));
+        }
+
+    @PatchMapping ("/meu-perfil/alterar-senha")
+    public ResponseEntity<Void> alterarSenha(
+        @AuthenticationPrincipal Jwt jwt,
+        @Valid @RequestBody AlterarSenhaRequestDTO dto) {
+
+            Long usuarioId = Long.valueOf(jwt.getSubject());
+
+            usuarioService.alterarMinhaSenha(usuarioId, dto);
+
+            return ResponseEntity.noContent().build();
+            
+        }
+    
 }
