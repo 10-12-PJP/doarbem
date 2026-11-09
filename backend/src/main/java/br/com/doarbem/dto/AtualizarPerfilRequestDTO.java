@@ -15,9 +15,11 @@ public record AtualizarPerfilRequestDTO(
     @Size(max = 150, message = "O e-mail deve ter no máximo 150 caracteres.")
     String email,
 
-    @Size (max = 11, message = "O telefone deve ter no máximo 11 caracteres.")
-    @Pattern (regexp = "^[0-9()+\\\\s.-]+$", 
-    message = "O telefone deve conter apenas números.")
+    @Size(max = 20, message = "Telefone inválido")
+    @Pattern(
+        regexp = "^[0-9()+\\s.-]+$",
+        message = "O telefone contém caracteres inválidos."
+    )
     String telefone
 ) {
 

@@ -25,6 +25,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwsHeader;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -62,6 +63,9 @@ class DoarbemApiApplicationTests {
 
     @Autowired
     private JwtAuthenticationConverter jwtAuthenticationConverter;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
 
     @Autowired
     private UsuarioRepository usuarioRepository;
@@ -1732,6 +1736,277 @@ class DoarbemApiApplicationTests {
 
         mockMvc.perform(patch(
                         "/api/doacoes/{id}/cancelamento", doacao.getId()))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void deveAtualizarTelefoneFormatadoENormalizarParaDigitos() throws Exception {
+        UsuarioModel usuario = criarUsuarioTeste(TipoPerfil.DOADOR);
+
+        mockMvc.perform(patch("/api/usuarios/meu-perfil")
+                        .header("Authorization", "Bearer " + gerarToken(usuario))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "telefone": "(48) 99999-9999"
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.telefone").value("48999999999"));
+
+        assertEquals(
+                "48999999999",
+                usuarioRepository.findById(usuario.getId()).orElseThrow().getTelefone());
+    }
+
+    @Test
+    void deveRejeitarTelefoneComQuantidadeDeDigitosInvalida() throws Exception {
+        UsuarioModel usuario = criarUsuarioTeste(TipoPerfil.DOADOR);
+
+        mockMvc.perform(patch("/api/usuarios/meu-perfil")
+                        .header("Authorization", "Bearer " + gerarToken(usuario))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "telefone": "12345"
+                                }
+                                """))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void deveRejeitarTelefoneComCaracteresNaoPermitidos() throws Exception {
+        UsuarioModel usuario = criarUsuarioTeste(TipoPerfil.DOADOR);
+
+        mockMvc.perform(patch("/api/usuarios/meu-perfil")
+                        .header("Authorization", "Bearer " + gerarToken(usuario))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "telefone": "48abc99999999"
+                                }
+                                """))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void deveAtualizarPerfilParcialmenteEPreservarCamposOmitidos() throws Exception {
+        UsuarioModel usuario = criarUsuarioTeste(TipoPerfil.DOADOR);
+        String emailOriginal = usuario.getEmail();
+        String telefoneOriginal = usuario.getTelefone();
+
+        mockMvc.perform(patch("/api/usuarios/meu-perfil")
+                        .header("Authorization", "Bearer " + gerarToken(usuario))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "nome": "Nome atualizado"
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.nome").value("Nome atualizado"))
+                .andExpect(jsonPath("$.email").value(emailOriginal))
+                .andExpect(jsonPath("$.telefone").value(telefoneOriginal))
+                .andExpect(jsonPath("$.documento").value(
+                        "***.***.***-" + usuario.getDocumento().substring(9)))
+                .andExpect(jsonPath("$.senhaHash").doesNotExist());
+
+        UsuarioModel atualizado = usuarioRepository.findById(usuario.getId()).orElseThrow();
+        assertEquals("Nome atualizado", atualizado.getNome());
+        assertEquals(emailOriginal, atualizado.getEmail());
+        assertEquals(telefoneOriginal, atualizado.getTelefone());
+    }
+
+    @Test
+    void deveNormalizarEmailAoAtualizarPerfil() throws Exception {
+        UsuarioModel usuario = criarUsuarioTeste(TipoPerfil.DOADOR);
+
+        mockMvc.perform(patch("/api/usuarios/meu-perfil")
+                        .header("Authorization", "Bearer " + gerarToken(usuario))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "email": "NOVO-EMAIL@example.com"
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.email").value("novo-email@example.com"));
+    }
+
+    @Test
+    void deveRejeitarEmailJaUtilizadoAoAtualizarPerfil() throws Exception {
+        UsuarioModel usuario = criarUsuarioTeste(TipoPerfil.DOADOR);
+        UsuarioModel outroUsuario = criarUsuarioTeste(TipoPerfil.INSTITUICAO);
+
+        mockMvc.perform(patch("/api/usuarios/meu-perfil")
+                        .header("Authorization", "Bearer " + gerarToken(usuario))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "email": "%s"
+                                }
+                                """.formatted(outroUsuario.getEmail())))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
+    void deveRejeitarAtualizacaoDePerfilSemCampos() throws Exception {
+        UsuarioModel usuario = criarUsuarioTeste(TipoPerfil.DOADOR);
+
+        mockMvc.perform(patch("/api/usuarios/meu-perfil")
+                        .header("Authorization", "Bearer " + gerarToken(usuario))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void deveExigirAutenticacaoParaAtualizarPerfil() throws Exception {
+        mockMvc.perform(patch("/api/usuarios/meu-perfil")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "nome": "Nome atualizado"
+                                }
+                                """))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void deveRetornarMeuPerfilComDocumentoMascaradoESemSenha() throws Exception {
+        UsuarioModel usuario = criarUsuarioTeste(TipoPerfil.DOADOR);
+        String documentoMascarado =
+                "***.***.***-" + usuario.getDocumento().substring(9);
+
+        mockMvc.perform(get("/api/usuarios/meu-perfil")
+                        .header("Authorization", "Bearer " + gerarToken(usuario)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(usuario.getId()))
+                .andExpect(jsonPath("$.nome").value(usuario.getNome()))
+                .andExpect(jsonPath("$.documento").value(documentoMascarado))
+                .andExpect(jsonPath("$.email").value(usuario.getEmail()))
+                .andExpect(jsonPath("$.telefone").value(usuario.getTelefone()))
+                .andExpect(jsonPath("$.tipoPerfil").value("DOADOR"))
+                .andExpect(jsonPath("$.situacao").value("ATIVA"))
+                .andExpect(jsonPath("$.senha").doesNotExist())
+                .andExpect(jsonPath("$.senhaHash").doesNotExist());
+    }
+
+    @Test
+    void deveExigirAutenticacaoParaConsultarMeuPerfil() throws Exception {
+        mockMvc.perform(get("/api/usuarios/meu-perfil"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void deveAlterarSenhaEPermitirLoginApenasComANovaSenha() throws Exception {
+        UsuarioModel usuario = criarUsuarioTeste(TipoPerfil.DOADOR);
+        String senhaAtual = "SenhaAntiga1!";
+        usuario.setSenhaHash(passwordEncoder.encode(senhaAtual));
+        usuarioRepository.saveAndFlush(usuario);
+
+        mockMvc.perform(patch("/api/usuarios/meu-perfil/alterar-senha")
+                        .header("Authorization", "Bearer " + gerarToken(usuario))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "senhaAtual": "SenhaAntiga1!",
+                                  "novaSenha": "SenhaNova2!",
+                                  "confirmacaoNovaSenha": "SenhaNova2!"
+                                }
+                                """))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "email": "%s",
+                                  "senha": "SenhaNova2!"
+                                }
+                                """.formatted(usuario.getEmail())))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.token").isNotEmpty());
+
+        mockMvc.perform(post("/api/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "email": "%s",
+                                  "senha": "SenhaAntiga1!"
+                                }
+                                """.formatted(usuario.getEmail())))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void deveRejeitarAlteracaoComSenhaAtualIncorreta() throws Exception {
+        UsuarioModel usuario = criarUsuarioTeste(TipoPerfil.DOADOR);
+        usuario.setSenhaHash(passwordEncoder.encode("SenhaCorreta1!"));
+        usuarioRepository.saveAndFlush(usuario);
+
+        mockMvc.perform(patch("/api/usuarios/meu-perfil/alterar-senha")
+                        .header("Authorization", "Bearer " + gerarToken(usuario))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "senhaAtual": "SenhaErrada1!",
+                                  "novaSenha": "SenhaNova2!",
+                                  "confirmacaoNovaSenha": "SenhaNova2!"
+                                }
+                                """))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void deveRejeitarAlteracaoQuandoConfirmacaoDaSenhaDivergir() throws Exception {
+        UsuarioModel usuario = criarUsuarioTeste(TipoPerfil.DOADOR);
+        usuario.setSenhaHash(passwordEncoder.encode("SenhaAtual1!"));
+        usuarioRepository.saveAndFlush(usuario);
+
+        mockMvc.perform(patch("/api/usuarios/meu-perfil/alterar-senha")
+                        .header("Authorization", "Bearer " + gerarToken(usuario))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "senhaAtual": "SenhaAtual1!",
+                                  "novaSenha": "SenhaNova2!",
+                                  "confirmacaoNovaSenha": "SenhaDiferente3!"
+                                }
+                                """))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void deveRejeitarNovaSenhaForaDaPolitica() throws Exception {
+        UsuarioModel usuario = criarUsuarioTeste(TipoPerfil.DOADOR);
+        usuario.setSenhaHash(passwordEncoder.encode("SenhaAtual1!"));
+        usuarioRepository.saveAndFlush(usuario);
+
+        mockMvc.perform(patch("/api/usuarios/meu-perfil/alterar-senha")
+                        .header("Authorization", "Bearer " + gerarToken(usuario))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "senhaAtual": "SenhaAtual1!",
+                                  "novaSenha": "senhasemregras",
+                                  "confirmacaoNovaSenha": "senhasemregras"
+                                }
+                                """))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void deveExigirAutenticacaoParaAlterarSenha() throws Exception {
+        mockMvc.perform(patch("/api/usuarios/meu-perfil/alterar-senha")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "senhaAtual": "SenhaAtual1!",
+                                  "novaSenha": "SenhaNova2!",
+                                  "confirmacaoNovaSenha": "SenhaNova2!"
+                                }
+                                """))
                 .andExpect(status().isUnauthorized());
     }
 
