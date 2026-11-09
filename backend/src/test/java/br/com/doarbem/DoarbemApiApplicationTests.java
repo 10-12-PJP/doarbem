@@ -1902,7 +1902,6 @@ class DoarbemApiApplicationTests {
     void deveAlterarSenhaEPermitirLoginApenasComANovaSenha() throws Exception {
         UsuarioModel usuario = criarUsuarioTeste(TipoPerfil.DOADOR);
         String senhaAtual = "SenhaAntiga1!";
-        String novaSenha = "SenhaNova2!";
         usuario.setSenhaHash(passwordEncoder.encode(senhaAtual));
         usuarioRepository.saveAndFlush(usuario);
 
