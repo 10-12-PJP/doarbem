@@ -16,5 +16,6 @@ public record DoacaoResponseDTO(
     String bairro,
     StatusDoacao status,
     LocalDateTime criadoEm,
-    LocalDateTime atualizadoEm
+    LocalDateTime atualizadoEm,
+    ReputacaoResponseDTO reputacao
 ) {}

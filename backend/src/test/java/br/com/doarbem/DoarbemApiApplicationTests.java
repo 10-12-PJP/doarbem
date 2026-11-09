@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -23,6 +24,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -369,6 +371,57 @@ class DoarbemApiApplicationTests {
     }
 
     @Test
+    void deveRetornarReputacaoSemAvaliacoesNoDetalheDaDoacao()
+            throws Exception {
+        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+        DoacaoModel doacao = criarDoacaoTeste(
+                doador, StatusDoacao.DISPONIVEL);
+
+        mockMvc.perform(get("/api/doacoes/{id}", doacao.getId()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.reputacao.media").value(nullValue()))
+                .andExpect(jsonPath("$.reputacao.quantidadeAvaliacoes").value(0));
+    }
+
+    @Test
+    void deveRetornarNoDetalheSomenteReputacaoDeAvaliacoesVisiveis()
+            throws Exception {
+        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+        UsuarioModel avaliador = criarUsuarioTeste(TipoPerfil.INSTITUICAO);
+        DoacaoModel doacao = criarDoacaoTeste(
+                doador, StatusDoacao.DISPONIVEL);
+
+        salvarAvaliacaoTeste(avaliador, doador, 5, true);
+        salvarAvaliacaoTeste(avaliador, doador, 3, true);
+        salvarAvaliacaoTeste(avaliador, doador, 1, false);
+
+        mockMvc.perform(get("/api/doacoes/{id}", doacao.getId()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.reputacao.media").value(4.0))
+                .andExpect(jsonPath("$.reputacao.quantidadeAvaliacoes").value(2));
+    }
+
+    @Test
+    void deveIncluirReputacaoNaListaPublicaDeDoacoes() throws Exception {
+        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+        UsuarioModel avaliador = criarUsuarioTeste(TipoPerfil.INSTITUICAO);
+        DoacaoModel doacao = criarDoacaoTeste(
+                doador, StatusDoacao.DISPONIVEL);
+        String termo = "reputacao-" + UUID.randomUUID();
+        doacao.setTitulo("Doação " + termo);
+        doacaoRepository.saveAndFlush(doacao);
+        salvarAvaliacaoTeste(avaliador, doador, 4, true);
+
+        mockMvc.perform(get("/api/doacoes")
+                        .param("termo", termo))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].id").value(doacao.getId()))
+                .andExpect(jsonPath("$.content[0].reputacao.media").value(4.0))
+                .andExpect(jsonPath("$.content[0].reputacao.quantidadeAvaliacoes")
+                        .value(1));
+    }
+
+    @Test
     void devePesquisarTermoNoTituloOuDescricaoSemDiferenciarMaiusculas()
             throws Exception {
         String termo = "mesa-" + UUID.randomUUID();
@@ -567,7 +620,7 @@ class DoarbemApiApplicationTests {
 
         assertNotNull(interesse.getId());
         assertEquals(StatusInteresse.PENDENTE, interesse.getStatus());
-        assertNotNull(interesse.getCriadoEm());
+        assertNotNull(interesse.getManifestadoEm());
         assertEquals(doacao.getId(), interesse.getDoacao().getId());
         assertEquals(instituicao.getId(), interesse.getInstituicao().getId());
     }
@@ -589,17 +642,49 @@ class DoarbemApiApplicationTests {
     }
 
     @Test
-    void devePermitirNovoInteresseQuandoAnteriorFoiCancelado() {
+    void deveReativarMesmoInteresseQuandoAnteriorFoiCancelado() {
         UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
         UsuarioModel instituicao = criarUsuarioTeste(TipoPerfil.INSTITUICAO);
         DoacaoModel doacao = criarDoacaoInteresseTeste(
                 doador, StatusDoacao.DISPONIVEL);
-        criarInteresseTeste(doacao, instituicao, StatusInteresse.CANCELADO);
+        InteresseModel anterior = criarInteresseTeste(
+                doacao, instituicao, StatusInteresse.CANCELADO);
+        LocalDateTime dataAnterior = LocalDateTime.of(2020, 1, 1, 0, 0);
+        anterior.setManifestadoEm(dataAnterior);
+        interesseRepository.saveAndFlush(anterior);
 
-        InteresseModel novoInteresse = interesseService.manifestar(
+        InteresseModel reativado = interesseService.manifestar(
                 doacao.getId(), instituicao.getId());
+        interesseRepository.flush();
 
-        assertEquals(StatusInteresse.PENDENTE, novoInteresse.getStatus());
+        InteresseModel persistido = interesseRepository
+                .findByDoacao_IdAndInstituicao_Id(
+                        doacao.getId(), instituicao.getId())
+                .orElseThrow();
+
+        assertEquals(anterior.getId(), reativado.getId());
+        assertEquals(anterior.getId(), persistido.getId());
+        assertEquals(StatusInteresse.PENDENTE, persistido.getStatus());
+        assertTrue(persistido.getManifestadoEm().isAfter(dataAnterior));
+    }
+
+    @Test
+    void deveImpedirDuplicidadeDoParNoBancoMesmoComStatusDiferente() {
+        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+        UsuarioModel instituicao = criarUsuarioTeste(TipoPerfil.INSTITUICAO);
+        DoacaoModel doacao = criarDoacaoInteresseTeste(
+                doador, StatusDoacao.DISPONIVEL);
+
+        criarInteresseTeste(doacao, instituicao, StatusInteresse.PENDENTE);
+
+        InteresseModel duplicado = new InteresseModel();
+        duplicado.setDoacao(doacao);
+        duplicado.setInstituicao(instituicao);
+        duplicado.setStatus(StatusInteresse.CANCELADO);
+
+        assertThrows(
+                DataIntegrityViolationException.class,
+                () -> interesseRepository.saveAndFlush(duplicado));
     }
 
     @Test
@@ -1100,7 +1185,7 @@ class DoarbemApiApplicationTests {
                 .andExpect(jsonPath("$.interesseId").exists())
                 .andExpect(jsonPath("$.razaoSocial").value(instituicao.getNome()))
                 .andExpect(jsonPath("$.status").value("PENDENTE"))
-                .andExpect(jsonPath("$.criadoEm").exists())
+                .andExpect(jsonPath("$.manifestadoEm").exists())
                 .andExpect(jsonPath("$.documento").doesNotExist())
                 .andExpect(jsonPath("$.telefone").doesNotExist())
                 .andExpect(jsonPath("$.email").doesNotExist());
@@ -1252,10 +1337,32 @@ class DoarbemApiApplicationTests {
                 .andExpect(jsonPath("$[0].interesseId").value(interesse.getId()))
                 .andExpect(jsonPath("$[0].razaoSocial").value(instituicao.getNome()))
                 .andExpect(jsonPath("$[0].status").value("PENDENTE"))
-                .andExpect(jsonPath("$[0].criadoEm").exists())
+                .andExpect(jsonPath("$[0].manifestadoEm").exists())
+                .andExpect(jsonPath("$[0].reputacao.media").value(nullValue()))
+                .andExpect(jsonPath("$[0].reputacao.quantidadeAvaliacoes").value(0))
                 .andExpect(jsonPath("$[0].documento").doesNotExist())
                 .andExpect(jsonPath("$[0].telefone").doesNotExist())
                 .andExpect(jsonPath("$[0].email").doesNotExist());
+    }
+
+    @Test
+    void deveRetornarReputacaoPublicaDaInstituicaoInteressada() throws Exception {
+        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+        UsuarioModel avaliador = criarUsuarioTeste(TipoPerfil.DOADOR);
+        UsuarioModel instituicao = criarUsuarioTeste(TipoPerfil.INSTITUICAO);
+        DoacaoModel doacao = criarDoacaoInteresseTeste(
+                doador, StatusDoacao.DISPONIVEL);
+        criarInteresseTeste(doacao, instituicao, StatusInteresse.PENDENTE);
+
+        salvarAvaliacaoTeste(avaliador, instituicao, 5, true);
+        salvarAvaliacaoTeste(avaliador, instituicao, 3, true);
+        salvarAvaliacaoTeste(avaliador, instituicao, 1, false);
+
+        mockMvc.perform(get("/api/doacoes/{id}/interesses", doacao.getId())
+                        .header("Authorization", "Bearer " + gerarToken(doador)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].reputacao.media").value(4.0))
+                .andExpect(jsonPath("$[0].reputacao.quantidadeAvaliacoes").value(2));
     }
 
     @Test
@@ -1894,8 +2001,26 @@ class DoarbemApiApplicationTests {
                 .andExpect(jsonPath("$.telefone").value(usuario.getTelefone()))
                 .andExpect(jsonPath("$.tipoPerfil").value("DOADOR"))
                 .andExpect(jsonPath("$.situacao").value("ATIVA"))
+                .andExpect(jsonPath("$.reputacao.media").value(nullValue()))
+                .andExpect(jsonPath("$.reputacao.quantidadeAvaliacoes").value(0))
                 .andExpect(jsonPath("$.senha").doesNotExist())
                 .andExpect(jsonPath("$.senhaHash").doesNotExist());
+    }
+
+    @Test
+    void deveRetornarReputacaoAgregadaNoMeuPerfil() throws Exception {
+        UsuarioModel usuario = criarUsuarioTeste(TipoPerfil.INSTITUICAO);
+        UsuarioModel avaliador = criarUsuarioTeste(TipoPerfil.DOADOR);
+
+        salvarAvaliacaoTeste(avaliador, usuario, 5, true);
+        salvarAvaliacaoTeste(avaliador, usuario, 3, true);
+        salvarAvaliacaoTeste(avaliador, usuario, 1, false);
+
+        mockMvc.perform(get("/api/usuarios/meu-perfil")
+                        .header("Authorization", "Bearer " + gerarToken(usuario)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.reputacao.media").value(4.0))
+                .andExpect(jsonPath("$.reputacao.quantidadeAvaliacoes").value(2));
     }
 
     @Test

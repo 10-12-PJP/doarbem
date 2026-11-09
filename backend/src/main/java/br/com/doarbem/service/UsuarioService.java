@@ -26,10 +26,15 @@ public class UsuarioService {
 
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
+    private final AvaliacaoService avaliacaoService;
 
-    public UsuarioService(UsuarioRepository usuarioRepository, PasswordEncoder passwordEncoder) {
+    public UsuarioService(
+            UsuarioRepository usuarioRepository,
+            PasswordEncoder passwordEncoder,
+            AvaliacaoService avaliacaoService) {
         this.usuarioRepository = usuarioRepository;
         this.passwordEncoder = passwordEncoder;
+        this.avaliacaoService = avaliacaoService;
     }
 
     @Transactional
@@ -243,7 +248,8 @@ public UsuarioPerfilResponseDTO atualizarMeuPerfil(
             usuario.getTelefone(),
             usuario.getTipoPerfil(),
             usuario.getSituacao(),
-            usuario.getCriadoEm()
+            usuario.getCriadoEm(),
+            avaliacaoService.buscarReputacao(usuario.getId())
         );
     }
 

@@ -8,5 +8,6 @@ public record InteresseResponseDTO(
     Long interesseId,
     String razaoSocial,
     StatusInteresse status,
-    LocalDateTime criadoEm
+    LocalDateTime manifestadoEm,
+    ReputacaoResponseDTO reputacao
 ) {}

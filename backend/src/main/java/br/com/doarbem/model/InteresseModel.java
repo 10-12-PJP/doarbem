@@ -13,10 +13,17 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 
 @Entity
-@Table(name = "tb_interesses")
+@Table(
+    name = "tb_interesses",
+    uniqueConstraints = @UniqueConstraint(
+        name = "uk_interesses_doacao_instituicao",
+        columnNames = {"doacao_id", "instituicao_id"}
+    ))
 public class InteresseModel {
 
     @Id
@@ -35,15 +42,25 @@ public class InteresseModel {
     @Column(nullable = false, length = 20)
     private StatusInteresse status = StatusInteresse.PENDENTE;
 
-    @Column(name = "criado_em", nullable = false, updatable = false)
-    private LocalDateTime criadoEm;
+    @Column(name = "manifestado_em", nullable = false)
+    private LocalDateTime manifestadoEm;
+
+    @Column(name = "atualizado_em", nullable = false)
+    private LocalDateTime atualizadoEm;
 
     public InteresseModel() {
     }
 
     @PrePersist
     private void aoCriar() {
-        criadoEm = LocalDateTime.now();
+        LocalDateTime agora = LocalDateTime.now();
+        manifestadoEm = agora;
+        atualizadoEm = agora;
+    }
+    
+    @PreUpdate
+    private void aoAtualizar() {
+        atualizadoEm = LocalDateTime.now();
     }
 
     public Long getId() {
@@ -74,7 +91,15 @@ public class InteresseModel {
         this.status = status;
     }
 
-    public LocalDateTime getCriadoEm() {
-        return criadoEm;
+    public LocalDateTime getManifestadoEm() {
+        return manifestadoEm;
+    }
+
+    public void setManifestadoEm(LocalDateTime manifestadoEm) {
+        this.manifestadoEm = manifestadoEm;
+    }
+
+    public LocalDateTime getAtualizadoEm() {
+        return atualizadoEm;
     }
 }

@@ -48,10 +48,10 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ApiErroDTO> tratarIntegridade(
             DataIntegrityViolationException ex) {
-
+            
         return criarResposta(
             HttpStatus.CONFLICT,
-            "Não foi possível concluir a operação. O e-mail ou documento já está cadastrado."
+            "A operação viola uma regra de integridade dos dados."
         );
     }
 

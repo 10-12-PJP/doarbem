@@ -2,6 +2,7 @@ package br.com.doarbem.repository;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -17,7 +18,11 @@ public interface InteresseRepository extends JpaRepository<InteresseModel, Long>
             Collection<StatusInteresse> statuses);
 
     @EntityGraph(attributePaths = "instituicao")
-    List<InteresseModel> findByDoacao_IdAndStatusInOrderByCriadoEmAsc(
+    List<InteresseModel> findByDoacao_IdAndStatusInOrderByManifestadoEmAsc(
             Long doacaoId,
             Collection<StatusInteresse> statuses);
+
+    Optional<InteresseModel> findByDoacao_IdAndInstituicao_Id(
+            Long doacaoId,
+            Long instituicaoId);            
 }

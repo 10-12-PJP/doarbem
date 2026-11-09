@@ -13,6 +13,7 @@ public record UsuarioPerfilResponseDTO(
     String telefone,
     TipoPerfil tipoPerfil,
     SituacaoUsuario situacao,
-    LocalDateTime criadoEm) {
+    LocalDateTime criadoEm,
+    ReputacaoResponseDTO reputacao) {
   
 }  

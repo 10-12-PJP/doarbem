@@ -17,13 +17,25 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 
+import jakarta.persistence.CheckConstraint;
+
 @Entity
 @Table(
     name = "tb_avaliacoes",
     uniqueConstraints = @UniqueConstraint(
         name = "uk_avaliacoes_doacao_avaliador",
         columnNames = {"doacao_id", "avaliador_id"}
-    )
+    ),
+    check = {
+        @CheckConstraint(
+            name = "ck_avaliacoes_nota",
+            constraint = "nota BETWEEN 1 AND 5"
+        ),
+        @CheckConstraint(
+            name = "ck_avaliacoes_sem_autoavaliacao",
+            constraint = "avaliador_id <> avaliado_id"
+        )
+    }
 )
 
 public class AvaliacaoModel {

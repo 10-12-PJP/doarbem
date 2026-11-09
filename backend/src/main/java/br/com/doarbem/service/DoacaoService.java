@@ -251,7 +251,7 @@ public class DoacaoService {
         }
 
         List<InteresseModel> interessesAtivos =
-            interesseRepository.findByDoacao_IdAndStatusInOrderByCriadoEmAsc(
+            interesseRepository.findByDoacao_IdAndStatusInOrderByManifestadoEmAsc(
                 doacaoId,
                 List.of(StatusInteresse.PENDENTE, StatusInteresse.SELECIONADO)
             );

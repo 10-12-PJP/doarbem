@@ -8,6 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import br.com.doarbem.dto.CriarAvaliacaoRequestDTO;
+import br.com.doarbem.dto.ReputacaoResponseDTO;
 import br.com.doarbem.model.AvaliacaoModel;
 import br.com.doarbem.model.DoacaoModel;
 import br.com.doarbem.model.InteresseModel;
@@ -54,7 +55,7 @@ public class AvaliacaoService {
         }
 
         List<InteresseModel> selecionados =
-            interesseRepository.findByDoacao_IdAndStatusInOrderByCriadoEmAsc(
+            interesseRepository.findByDoacao_IdAndStatusInOrderByManifestadoEmAsc(
                 doacaoId,
                 List.of(StatusInteresse.SELECIONADO)
             );
@@ -99,5 +100,16 @@ public class AvaliacaoService {
         avaliacao.setComentario(request.comentario());
 
         return avaliacaoRepository.save(avaliacao);
+    }
+
+    @Transactional(readOnly = true)
+    public ReputacaoResponseDTO buscarReputacao(Long usuarioId) {
+        Double media =
+            avaliacaoRepository.calcularMediaPublicaPorAvaliadoId(usuarioId);
+
+        long quantidade =
+            avaliacaoRepository.countByAvaliado_IdAndVisivelTrue(usuarioId);
+
+        return new ReputacaoResponseDTO(media, quantidade);
     }
 }

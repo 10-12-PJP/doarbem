@@ -2,6 +2,7 @@ package br.com.doarbem.controller;
 
 import br.com.doarbem.dto.InteresseResponseDTO;
 import br.com.doarbem.model.InteresseModel;
+import br.com.doarbem.service.AvaliacaoService;
 import br.com.doarbem.service.InteresseService;
 
 import org.springframework.http.ResponseEntity;
@@ -16,9 +17,13 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/interesses")
 public class InteresseController {
 
+    private final AvaliacaoService avaliacaoService;
     private final InteresseService interesseService;
 
-    public InteresseController(InteresseService interesseService) {
+    public InteresseController(
+            AvaliacaoService avaliacaoService,
+            InteresseService interesseService) {
+        this.avaliacaoService = avaliacaoService;
         this.interesseService = interesseService;
     }
 
@@ -35,7 +40,8 @@ public class InteresseController {
             interesse.getId(),
             interesse.getInstituicao().getNome(),
             interesse.getStatus(),
-            interesse.getCriadoEm()
+            interesse.getManifestadoEm(),
+            avaliacaoService.buscarReputacao(interesse.getInstituicao().getId())
         );
 
         return ResponseEntity.ok(resposta);
