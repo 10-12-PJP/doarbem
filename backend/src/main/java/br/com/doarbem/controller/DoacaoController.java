@@ -1,5 +1,6 @@
 package br.com.doarbem.controller;
 
+import br.com.doarbem.dto.AtualizarDoacaoRequestDTO;
 import br.com.doarbem.dto.ContatoResponseDTO;
 import br.com.doarbem.dto.CriarDoacaoRequestDTO;
 import br.com.doarbem.dto.DoacaoResponseDTO;
@@ -167,6 +168,29 @@ public class DoacaoController {
             
         Long doadorId = Long.valueOf(jwt.getSubject());
         DoacaoModel doacao = interesseService.finalizarDoacao(id, doadorId);
+            
+        return ResponseEntity.ok(paraResposta(doacao));
+    }
+
+    @PatchMapping("/{id}")
+    public ResponseEntity<DoacaoResponseDTO> atualizar(
+            @PathVariable Long id,
+            @AuthenticationPrincipal Jwt jwt,
+            @Valid @RequestBody AtualizarDoacaoRequestDTO request) {
+
+        Long doadorId = Long.valueOf(jwt.getSubject());
+        DoacaoModel doacao = doacaoService.atualizar(id, doadorId, request);
+
+        return ResponseEntity.ok(paraResposta(doacao));
+    }
+
+    @PatchMapping("/{id}/cancelamento")
+    public ResponseEntity<DoacaoResponseDTO> cancelar(
+            @PathVariable Long id,
+            @AuthenticationPrincipal Jwt jwt) {
+            
+        Long doadorId = Long.valueOf(jwt.getSubject());
+        DoacaoModel doacao = doacaoService.cancelar(id, doadorId);
             
         return ResponseEntity.ok(paraResposta(doacao));
     }
