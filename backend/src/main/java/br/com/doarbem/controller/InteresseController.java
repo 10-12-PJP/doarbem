@@ -1,6 +1,6 @@
 package br.com.doarbem.controller;
 
-import br.com.doarbem.dto.InteresseResponseDTO;
+import br.com.doarbem.dto.InteresseAcaoResponseDTO;
 import br.com.doarbem.model.InteresseModel;
 import br.com.doarbem.service.InteresseService;
 
@@ -23,7 +23,7 @@ public class InteresseController {
     }
 
     @PatchMapping("/{interesseId}/cancelamento")
-    public ResponseEntity<InteresseResponseDTO> cancelar(
+    public ResponseEntity<InteresseAcaoResponseDTO> cancelar(
             @PathVariable Long interesseId,
             @AuthenticationPrincipal Jwt jwt) {
 
@@ -31,11 +31,11 @@ public class InteresseController {
         InteresseModel interesse =
                 interesseService.cancelar(interesseId, instituicaoId);
 
-        InteresseResponseDTO resposta = new InteresseResponseDTO(
+        InteresseAcaoResponseDTO resposta = new InteresseAcaoResponseDTO(
             interesse.getId(),
             interesse.getInstituicao().getNome(),
             interesse.getStatus(),
-            interesse.getCriadoEm()
+            interesse.getManifestadoEm()
         );
 
         return ResponseEntity.ok(resposta);

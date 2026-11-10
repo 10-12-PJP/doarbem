@@ -3,8 +3,10 @@ package br.com.doarbem;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -22,6 +24,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -38,6 +41,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import br.com.doarbem.model.CategoriaDoacao;
+import br.com.doarbem.model.AvaliacaoModel;
 import br.com.doarbem.model.DoacaoModel;
 import br.com.doarbem.model.InteresseModel;
 import br.com.doarbem.model.SituacaoUsuario;
@@ -46,6 +50,7 @@ import br.com.doarbem.model.StatusInteresse;
 import br.com.doarbem.model.TipoPerfil;
 import br.com.doarbem.model.UsuarioModel;
 import br.com.doarbem.repository.DoacaoRepository;
+import br.com.doarbem.repository.AvaliacaoRepository;
 import br.com.doarbem.repository.InteresseRepository;
 import br.com.doarbem.repository.UsuarioRepository;
 import br.com.doarbem.service.InteresseService;
@@ -72,6 +77,9 @@ class DoarbemApiApplicationTests {
 
     @Autowired
     private DoacaoRepository doacaoRepository;
+
+    @Autowired
+    private AvaliacaoRepository avaliacaoRepository;
 
     @Autowired
     private InteresseRepository interesseRepository;
@@ -363,6 +371,55 @@ class DoarbemApiApplicationTests {
     }
 
     @Test
+    void deveRetornarReputacaoSemAvaliacoesNoDetalheDaDoacao()
+            throws Exception {
+        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+        DoacaoModel doacao = criarDoacaoTeste(
+                doador, StatusDoacao.DISPONIVEL);
+
+        mockMvc.perform(get("/api/doacoes/{id}", doacao.getId()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.reputacao.media").value(nullValue()))
+                .andExpect(jsonPath("$.reputacao.quantidadeAvaliacoes").value(0));
+    }
+
+    @Test
+    void deveRetornarNoDetalheSomenteReputacaoDeAvaliacoesVisiveis()
+            throws Exception {
+        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+        UsuarioModel avaliador = criarUsuarioTeste(TipoPerfil.INSTITUICAO);
+        DoacaoModel doacao = criarDoacaoTeste(
+                doador, StatusDoacao.DISPONIVEL);
+
+        salvarAvaliacaoTeste(avaliador, doador, 5, true);
+        salvarAvaliacaoTeste(avaliador, doador, 3, true);
+        salvarAvaliacaoTeste(avaliador, doador, 1, false);
+
+        mockMvc.perform(get("/api/doacoes/{id}", doacao.getId()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.reputacao.media").value(4.0))
+                .andExpect(jsonPath("$.reputacao.quantidadeAvaliacoes").value(2));
+    }
+
+    @Test
+    void naoDeveIncluirReputacaoNaListaPublicaDeDoacoes() throws Exception {
+        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+        UsuarioModel avaliador = criarUsuarioTeste(TipoPerfil.INSTITUICAO);
+        DoacaoModel doacao = criarDoacaoTeste(
+                doador, StatusDoacao.DISPONIVEL);
+        String termo = "reputacao-" + UUID.randomUUID();
+        doacao.setTitulo("Doação " + termo);
+        doacaoRepository.saveAndFlush(doacao);
+        salvarAvaliacaoTeste(avaliador, doador, 4, true);
+
+        mockMvc.perform(get("/api/doacoes")
+                        .param("termo", termo))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].id").value(doacao.getId()))
+                .andExpect(jsonPath("$.content[0].reputacao").doesNotExist());
+    }
+
+    @Test
     void devePesquisarTermoNoTituloOuDescricaoSemDiferenciarMaiusculas()
             throws Exception {
         String termo = "mesa-" + UUID.randomUUID();
@@ -561,7 +618,7 @@ class DoarbemApiApplicationTests {
 
         assertNotNull(interesse.getId());
         assertEquals(StatusInteresse.PENDENTE, interesse.getStatus());
-        assertNotNull(interesse.getCriadoEm());
+        assertNotNull(interesse.getManifestadoEm());
         assertEquals(doacao.getId(), interesse.getDoacao().getId());
         assertEquals(instituicao.getId(), interesse.getInstituicao().getId());
     }
@@ -583,17 +640,49 @@ class DoarbemApiApplicationTests {
     }
 
     @Test
-    void devePermitirNovoInteresseQuandoAnteriorFoiCancelado() {
+    void deveReativarMesmoInteresseQuandoAnteriorFoiCancelado() {
         UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
         UsuarioModel instituicao = criarUsuarioTeste(TipoPerfil.INSTITUICAO);
         DoacaoModel doacao = criarDoacaoInteresseTeste(
                 doador, StatusDoacao.DISPONIVEL);
-        criarInteresseTeste(doacao, instituicao, StatusInteresse.CANCELADO);
+        InteresseModel anterior = criarInteresseTeste(
+                doacao, instituicao, StatusInteresse.CANCELADO);
+        LocalDateTime dataAnterior = LocalDateTime.of(2020, 1, 1, 0, 0);
+        anterior.setManifestadoEm(dataAnterior);
+        interesseRepository.saveAndFlush(anterior);
 
-        InteresseModel novoInteresse = interesseService.manifestar(
+        InteresseModel reativado = interesseService.manifestar(
                 doacao.getId(), instituicao.getId());
+        interesseRepository.flush();
 
-        assertEquals(StatusInteresse.PENDENTE, novoInteresse.getStatus());
+        InteresseModel persistido = interesseRepository
+                .findByDoacao_IdAndInstituicao_Id(
+                        doacao.getId(), instituicao.getId())
+                .orElseThrow();
+
+        assertEquals(anterior.getId(), reativado.getId());
+        assertEquals(anterior.getId(), persistido.getId());
+        assertEquals(StatusInteresse.PENDENTE, persistido.getStatus());
+        assertTrue(persistido.getManifestadoEm().isAfter(dataAnterior));
+    }
+
+    @Test
+    void deveImpedirDuplicidadeDoParNoBancoMesmoComStatusDiferente() {
+        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+        UsuarioModel instituicao = criarUsuarioTeste(TipoPerfil.INSTITUICAO);
+        DoacaoModel doacao = criarDoacaoInteresseTeste(
+                doador, StatusDoacao.DISPONIVEL);
+
+        criarInteresseTeste(doacao, instituicao, StatusInteresse.PENDENTE);
+
+        InteresseModel duplicado = new InteresseModel();
+        duplicado.setDoacao(doacao);
+        duplicado.setInstituicao(instituicao);
+        duplicado.setStatus(StatusInteresse.CANCELADO);
+
+        assertThrows(
+                DataIntegrityViolationException.class,
+                () -> interesseRepository.saveAndFlush(duplicado));
     }
 
     @Test
@@ -854,6 +943,7 @@ class DoarbemApiApplicationTests {
                 .andExpect(jsonPath("$.razaoSocial")
                         .value(instituicaoSelecionada.getNome()))
                 .andExpect(jsonPath("$.status").value("SELECIONADO"))
+                .andExpect(jsonPath("$.reputacao").doesNotExist())
                 .andExpect(jsonPath("$.telefone").doesNotExist())
                 .andExpect(jsonPath("$.email").doesNotExist())
                 .andExpect(jsonPath("$.documento").doesNotExist());
@@ -1094,7 +1184,8 @@ class DoarbemApiApplicationTests {
                 .andExpect(jsonPath("$.interesseId").exists())
                 .andExpect(jsonPath("$.razaoSocial").value(instituicao.getNome()))
                 .andExpect(jsonPath("$.status").value("PENDENTE"))
-                .andExpect(jsonPath("$.criadoEm").exists())
+                .andExpect(jsonPath("$.manifestadoEm").exists())
+                .andExpect(jsonPath("$.reputacao").doesNotExist())
                 .andExpect(jsonPath("$.documento").doesNotExist())
                 .andExpect(jsonPath("$.telefone").doesNotExist())
                 .andExpect(jsonPath("$.email").doesNotExist());
@@ -1177,6 +1268,7 @@ class DoarbemApiApplicationTests {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.interesseId").value(interesse.getId()))
                 .andExpect(jsonPath("$.status").value("CANCELADO"))
+                .andExpect(jsonPath("$.reputacao").doesNotExist())
                 .andExpect(jsonPath("$.documento").doesNotExist())
                 .andExpect(jsonPath("$.telefone").doesNotExist())
                 .andExpect(jsonPath("$.email").doesNotExist());
@@ -1246,10 +1338,32 @@ class DoarbemApiApplicationTests {
                 .andExpect(jsonPath("$[0].interesseId").value(interesse.getId()))
                 .andExpect(jsonPath("$[0].razaoSocial").value(instituicao.getNome()))
                 .andExpect(jsonPath("$[0].status").value("PENDENTE"))
-                .andExpect(jsonPath("$[0].criadoEm").exists())
+                .andExpect(jsonPath("$[0].manifestadoEm").exists())
+                .andExpect(jsonPath("$[0].reputacao.media").value(nullValue()))
+                .andExpect(jsonPath("$[0].reputacao.quantidadeAvaliacoes").value(0))
                 .andExpect(jsonPath("$[0].documento").doesNotExist())
                 .andExpect(jsonPath("$[0].telefone").doesNotExist())
                 .andExpect(jsonPath("$[0].email").doesNotExist());
+    }
+
+    @Test
+    void deveRetornarReputacaoPublicaDaInstituicaoInteressada() throws Exception {
+        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+        UsuarioModel avaliador = criarUsuarioTeste(TipoPerfil.DOADOR);
+        UsuarioModel instituicao = criarUsuarioTeste(TipoPerfil.INSTITUICAO);
+        DoacaoModel doacao = criarDoacaoInteresseTeste(
+                doador, StatusDoacao.DISPONIVEL);
+        criarInteresseTeste(doacao, instituicao, StatusInteresse.PENDENTE);
+
+        salvarAvaliacaoTeste(avaliador, instituicao, 5, true);
+        salvarAvaliacaoTeste(avaliador, instituicao, 3, true);
+        salvarAvaliacaoTeste(avaliador, instituicao, 1, false);
+
+        mockMvc.perform(get("/api/doacoes/{id}/interesses", doacao.getId())
+                        .header("Authorization", "Bearer " + gerarToken(doador)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].reputacao.media").value(4.0))
+                .andExpect(jsonPath("$[0].reputacao.quantidadeAvaliacoes").value(2));
     }
 
     @Test
@@ -1888,8 +2002,26 @@ class DoarbemApiApplicationTests {
                 .andExpect(jsonPath("$.telefone").value(usuario.getTelefone()))
                 .andExpect(jsonPath("$.tipoPerfil").value("DOADOR"))
                 .andExpect(jsonPath("$.situacao").value("ATIVA"))
+                .andExpect(jsonPath("$.reputacao.media").value(nullValue()))
+                .andExpect(jsonPath("$.reputacao.quantidadeAvaliacoes").value(0))
                 .andExpect(jsonPath("$.senha").doesNotExist())
                 .andExpect(jsonPath("$.senhaHash").doesNotExist());
+    }
+
+    @Test
+    void deveRetornarReputacaoAgregadaNoMeuPerfil() throws Exception {
+        UsuarioModel usuario = criarUsuarioTeste(TipoPerfil.INSTITUICAO);
+        UsuarioModel avaliador = criarUsuarioTeste(TipoPerfil.DOADOR);
+
+        salvarAvaliacaoTeste(avaliador, usuario, 5, true);
+        salvarAvaliacaoTeste(avaliador, usuario, 3, true);
+        salvarAvaliacaoTeste(avaliador, usuario, 1, false);
+
+        mockMvc.perform(get("/api/usuarios/meu-perfil")
+                        .header("Authorization", "Bearer " + gerarToken(usuario)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.reputacao.media").value(4.0))
+                .andExpect(jsonPath("$.reputacao.quantidadeAvaliacoes").value(2));
     }
 
     @Test
@@ -2010,6 +2142,275 @@ class DoarbemApiApplicationTests {
                 .andExpect(status().isUnauthorized());
     }
 
+    @Test
+    void doadorPodeAvaliarInstituicaoAposFinalizacao() throws Exception {
+        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+        UsuarioModel instituicao = criarUsuarioTeste(TipoPerfil.INSTITUICAO);
+        DoacaoModel doacao = criarDoacaoInteresseTeste(
+                doador, StatusDoacao.FINALIZADA);
+        criarInteresseTeste(
+                doacao, instituicao, StatusInteresse.SELECIONADO);
+
+        mockMvc.perform(post(
+                        "/api/doacoes/{doacaoId}/avaliacoes", doacao.getId())
+                        .header("Authorization", "Bearer " + gerarToken(doador))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "nota": 5,
+                                  "comentario": "Ótima experiência."
+                                }
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").isNumber())
+                .andExpect(jsonPath("$.doacaoId").value(doacao.getId()))
+                .andExpect(jsonPath("$.nota").value(5))
+                .andExpect(jsonPath("$.criadoEm").isNotEmpty())
+                .andExpect(jsonPath("$.comentario").doesNotExist());
+    }
+
+    @Test
+    void instituicaoPodeAvaliarDoadorAposFinalizacao() throws Exception {
+        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+        UsuarioModel instituicao = criarUsuarioTeste(TipoPerfil.INSTITUICAO);
+        DoacaoModel doacao = criarDoacaoInteresseTeste(
+                doador, StatusDoacao.FINALIZADA);
+        criarInteresseTeste(
+                doacao, instituicao, StatusInteresse.SELECIONADO);
+
+        mockMvc.perform(post(
+                        "/api/doacoes/{doacaoId}/avaliacoes", doacao.getId())
+                        .header(
+                                "Authorization",
+                                "Bearer " + gerarToken(instituicao))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "nota": 4,
+                                  "comentario": "Doação recebida corretamente."
+                                }
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").isNumber())
+                .andExpect(jsonPath("$.doacaoId").value(doacao.getId()))
+                .andExpect(jsonPath("$.nota").value(4))
+                .andExpect(jsonPath("$.criadoEm").isNotEmpty())
+                .andExpect(jsonPath("$.comentario").doesNotExist());
+    }
+
+    @Test
+    void deveRejeitarAvaliacaoDeDoacaoNaoFinalizada() throws Exception {
+        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+        UsuarioModel instituicao = criarUsuarioTeste(TipoPerfil.INSTITUICAO);
+        DoacaoModel doacao = criarDoacaoInteresseTeste(
+                doador, StatusDoacao.EM_NEGOCIACAO);
+        criarInteresseTeste(
+                doacao, instituicao, StatusInteresse.SELECIONADO);
+
+        mockMvc.perform(post(
+                        "/api/doacoes/{doacaoId}/avaliacoes", doacao.getId())
+                        .header("Authorization", "Bearer " + gerarToken(doador))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "nota": 5
+                                }
+                                """))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
+    void deveImpedirTerceiroDeAvaliarDoacao() throws Exception {
+        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+        UsuarioModel instituicao = criarUsuarioTeste(TipoPerfil.INSTITUICAO);
+        UsuarioModel terceiro = criarUsuarioTeste(TipoPerfil.INSTITUICAO);
+        DoacaoModel doacao = criarDoacaoInteresseTeste(
+                doador, StatusDoacao.FINALIZADA);
+        criarInteresseTeste(
+                doacao, instituicao, StatusInteresse.SELECIONADO);
+
+        mockMvc.perform(post(
+                        "/api/doacoes/{doacaoId}/avaliacoes", doacao.getId())
+                        .header(
+                                "Authorization",
+                                "Bearer " + gerarToken(terceiro))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "nota": 5
+                                }
+                                """))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void deveImpedirAvaliacaoDuplicadaNaMesmaDoacao() throws Exception {
+        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+        UsuarioModel instituicao = criarUsuarioTeste(TipoPerfil.INSTITUICAO);
+        DoacaoModel doacao = criarDoacaoInteresseTeste(
+                doador, StatusDoacao.FINALIZADA);
+        criarInteresseTeste(
+                doacao, instituicao, StatusInteresse.SELECIONADO);
+
+        mockMvc.perform(post(
+                        "/api/doacoes/{doacaoId}/avaliacoes", doacao.getId())
+                        .header("Authorization", "Bearer " + gerarToken(doador))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "nota": 5
+                                }
+                                """))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(post(
+                        "/api/doacoes/{doacaoId}/avaliacoes", doacao.getId())
+                        .header("Authorization", "Bearer " + gerarToken(doador))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "nota": 4
+                                }
+                                """))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
+    void deveRejeitarNotaForaDoIntervaloPermitido() throws Exception {
+        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+        UsuarioModel instituicao = criarUsuarioTeste(TipoPerfil.INSTITUICAO);
+        DoacaoModel doacao = criarDoacaoInteresseTeste(
+                doador, StatusDoacao.FINALIZADA);
+        criarInteresseTeste(
+                doacao, instituicao, StatusInteresse.SELECIONADO);
+
+        mockMvc.perform(post(
+                        "/api/doacoes/{doacaoId}/avaliacoes", doacao.getId())
+                        .header("Authorization", "Bearer " + gerarToken(doador))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "nota": 6
+                                }
+                                """))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void deveRejeitarComentarioMaiorQueQuinhentosCaracteres() throws Exception {
+        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+        UsuarioModel instituicao = criarUsuarioTeste(TipoPerfil.INSTITUICAO);
+        DoacaoModel doacao = criarDoacaoInteresseTeste(
+                doador, StatusDoacao.FINALIZADA);
+        criarInteresseTeste(
+                doacao, instituicao, StatusInteresse.SELECIONADO);
+        String comentarioLongo = "a".repeat(501);
+
+        mockMvc.perform(post(
+                        "/api/doacoes/{doacaoId}/avaliacoes", doacao.getId())
+                        .header("Authorization", "Bearer " + gerarToken(doador))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "nota": 5,
+                                  "comentario": "%s"
+                                }
+                                """.formatted(comentarioLongo)))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void deveExigirAutenticacaoParaCriarAvaliacao() throws Exception {
+        mockMvc.perform(post(
+                        "/api/doacoes/{doacaoId}/avaliacoes", 1L)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "nota": 5
+                                }
+                                """))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void deveCalcularReputacaoSomenteComAvaliacoesVisiveis() {
+        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+        UsuarioModel instituicao = criarUsuarioTeste(TipoPerfil.INSTITUICAO);
+
+        salvarAvaliacaoTeste(doador, instituicao, 5, true);
+        salvarAvaliacaoTeste(doador, instituicao, 3, true);
+        salvarAvaliacaoTeste(doador, instituicao, 1, false);
+
+        Double media =
+                avaliacaoRepository.calcularMediaPublicaPorAvaliadoId(
+                    instituicao.getId()
+                );
+        long quantidade =
+                avaliacaoRepository.countByAvaliado_IdAndVisivelTrue(
+                    instituicao.getId()
+                );
+
+        assertEquals(4.0, media, 0.001);
+        assertEquals(2, quantidade);
+    }
+
+    @Test
+    void deveRetornarMediaNulaEContagemZeroSemAvaliacoesVisiveis() {
+        UsuarioModel instituicao = criarUsuarioTeste(TipoPerfil.INSTITUICAO);
+
+        Double media =
+                avaliacaoRepository.calcularMediaPublicaPorAvaliadoId(
+                    instituicao.getId()
+                );
+        long quantidade =
+                avaliacaoRepository.countByAvaliado_IdAndVisivelTrue(
+                    instituicao.getId()
+                );
+
+        assertNull(media);
+        assertEquals(0, quantidade);
+    }
+
+    @Test
+    void deveRetornarReputacoesCorretasParaMultiplasInstituicoesInteressadas() {
+        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+        UsuarioModel avaliador = criarUsuarioTeste(TipoPerfil.DOADOR);
+        UsuarioModel instituicaoAvaliada =
+                criarUsuarioTeste(TipoPerfil.INSTITUICAO);
+        UsuarioModel instituicaoSemAvaliacoes =
+                criarUsuarioTeste(TipoPerfil.INSTITUICAO);
+    
+        DoacaoModel doacao = criarDoacaoInteresseTeste(
+                doador, StatusDoacao.DISPONIVEL);
+    
+        InteresseModel interesseAvaliado = criarInteresseTeste(
+                doacao, instituicaoAvaliada, StatusInteresse.PENDENTE);
+        InteresseModel interesseSemAvaliacoes = criarInteresseTeste(
+                doacao, instituicaoSemAvaliacoes, StatusInteresse.PENDENTE);
+    
+        salvarAvaliacaoTeste(avaliador, instituicaoAvaliada, 5, true);
+        salvarAvaliacaoTeste(avaliador, instituicaoAvaliada, 3, true);
+    
+        var resultados = interesseService.listarInteressados(
+                doacao.getId(), doador.getId());
+    
+        var resultadoAvaliado = resultados.stream()
+                .filter(item -> item.interesseId().equals(interesseAvaliado.getId()))
+                .findFirst()
+                .orElseThrow();
+    
+        var resultadoSemAvaliacoes = resultados.stream()
+                .filter(item -> item.interesseId().equals(interesseSemAvaliacoes.getId()))
+                .findFirst()
+                .orElseThrow();
+    
+        assertEquals(4.0, resultadoAvaliado.reputacao().media(), 0.001);
+        assertEquals(2L, resultadoAvaliado.reputacao().quantidadeAvaliacoes());
+    
+        assertNull(resultadoSemAvaliacoes.reputacao().media());
+        assertEquals(0L, resultadoSemAvaliacoes.reputacao().quantidadeAvaliacoes());
+    }
+
     private long contarDoacoesDisponiveis() {
         return doacaoRepository
                 .findByStatus(StatusDoacao.DISPONIVEL, Pageable.unpaged())
@@ -2061,6 +2462,25 @@ class DoarbemApiApplicationTests {
         doacao.setStatus(status);
 
         return doacaoRepository.saveAndFlush(doacao);
+    }
+
+    private void salvarAvaliacaoTeste(
+            UsuarioModel doador,
+            UsuarioModel avaliado,
+            int nota,
+            boolean visivel) {
+
+        DoacaoModel doacao = criarDoacaoTeste(
+                doador, StatusDoacao.FINALIZADA);
+
+        AvaliacaoModel avaliacao = new AvaliacaoModel();
+        avaliacao.setDoacao(doacao);
+        avaliacao.setAvaliador(doador);
+        avaliacao.setAvaliado(avaliado);
+        avaliacao.setNota(nota);
+        avaliacao.setVisivel(visivel);
+
+        avaliacaoRepository.saveAndFlush(avaliacao);
     }
 
     private UsuarioModel criarUsuarioTeste(TipoPerfil tipoPerfil) {

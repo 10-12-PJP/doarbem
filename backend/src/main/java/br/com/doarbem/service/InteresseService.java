@@ -1,13 +1,16 @@
 package br.com.doarbem.service;
 
+import java.time.LocalDateTime;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
+import java.util.Map;
 
 import br.com.doarbem.dto.ContatoResponseDTO;
 import br.com.doarbem.dto.InteresseResponseDTO;
+import br.com.doarbem.dto.ReputacaoResponseDTO;
 import br.com.doarbem.model.DoacaoModel;
 import br.com.doarbem.model.InteresseModel;
 import br.com.doarbem.model.SituacaoUsuario;
@@ -25,14 +28,17 @@ public class InteresseService {
     private final InteresseRepository interesseRepository;
     private final DoacaoRepository doacaoRepository;
     private final UsuarioRepository usuarioRepository;
+    private final AvaliacaoService avaliacaoService;
 
     public InteresseService(
             InteresseRepository interesseRepository,
             DoacaoRepository doacaoRepository,
-            UsuarioRepository usuarioRepository) {
+            UsuarioRepository usuarioRepository,
+            AvaliacaoService avaliacaoService) {
         this.interesseRepository = interesseRepository;
         this.doacaoRepository = doacaoRepository;
         this.usuarioRepository = usuarioRepository;
+        this.avaliacaoService = avaliacaoService;
     }
 
     private UsuarioModel buscarInstituicaoValida(Long instituicaoId) {
@@ -71,25 +77,32 @@ public class InteresseService {
     public InteresseModel manifestar(Long doacaoId, Long instituicaoId) {
         UsuarioModel instituicao = buscarInstituicaoValida(instituicaoId);
         DoacaoModel doacao = buscarDoacaoDisponivel(doacaoId);
-
-        boolean jaExisteInteresseAtivo =
-            interesseRepository.existsByDoacao_IdAndInstituicao_IdAndStatusIn(
+    
+        var interesseExistente =
+            interesseRepository.findByDoacao_IdAndInstituicao_Id(
                 doacaoId,
-                instituicaoId,
-                List.of(StatusInteresse.PENDENTE, StatusInteresse.SELECIONADO)
+                instituicaoId
             );
-
-        if (jaExisteInteresseAtivo) {
+        
+        if (interesseExistente.isPresent()) {
+            InteresseModel existente = interesseExistente.get();
+        
+            if (existente.getStatus() == StatusInteresse.CANCELADO) {
+                existente.setStatus(StatusInteresse.PENDENTE);
+                existente.setManifestadoEm(LocalDateTime.now());
+                return interesseRepository.save(existente);
+            }
+        
             throw new ResponseStatusException(
                 HttpStatus.CONFLICT,
-                "A instituição já demonstrou interesse nesta doação."
+                "A instituição já possui um interesse registrado nesta doação."
             );
         }
-
+    
         InteresseModel interesse = new InteresseModel();
         interesse.setDoacao(doacao);
         interesse.setInstituicao(instituicao);
-
+    
         return interesseRepository.save(interesse);
     }
 
@@ -139,19 +152,28 @@ public class InteresseService {
             );
         }
 
-        return interesseRepository
-            .findByDoacao_IdAndStatusInOrderByCriadoEmAsc(
-                doacaoId,
-                List.of(StatusInteresse.PENDENTE, StatusInteresse.SELECIONADO)
-            )
-            .stream()
-            .map(interesse -> new InteresseResponseDTO(
-                interesse.getId(),
-                interesse.getInstituicao().getNome(),
-                interesse.getStatus(),
-                interesse.getCriadoEm()
-            ))
-            .toList();
+        List<InteresseModel> interesses = interesseRepository
+        .findByDoacao_IdAndStatusInOrderByManifestadoEmAsc(
+            doacaoId,
+            List.of(StatusInteresse.PENDENTE, StatusInteresse.SELECIONADO)
+        );
+    
+    Map<Long, ReputacaoResponseDTO> reputacoes =
+        avaliacaoService.buscarReputacoes(
+            interesses.stream()
+                .map(interesse -> interesse.getInstituicao().getId())
+                .toList()
+        );
+    
+    return interesses.stream()
+        .map(interesse -> new InteresseResponseDTO(
+            interesse.getId(),
+            interesse.getInstituicao().getNome(),
+            interesse.getStatus(),
+            interesse.getManifestadoEm(),
+            reputacoes.get(interesse.getInstituicao().getId())
+        ))
+    .toList();
     }
 
     @Transactional
@@ -207,7 +229,7 @@ public class InteresseService {
             ));
         
         List<InteresseModel> selecionados =
-            interesseRepository.findByDoacao_IdAndStatusInOrderByCriadoEmAsc(
+            interesseRepository.findByDoacao_IdAndStatusInOrderByManifestadoEmAsc(
                 doacaoId,
                 List.of(StatusInteresse.SELECIONADO)
             );
@@ -278,7 +300,7 @@ public class InteresseService {
         }
 
         List<InteresseModel> selecionados =
-            interesseRepository.findByDoacao_IdAndStatusInOrderByCriadoEmAsc(
+            interesseRepository.findByDoacao_IdAndStatusInOrderByManifestadoEmAsc(
                 doacaoId,
                 List.of(StatusInteresse.SELECIONADO)
             );
@@ -321,7 +343,7 @@ public class InteresseService {
         }
     
         List<InteresseModel> selecionados =
-            interesseRepository.findByDoacao_IdAndStatusInOrderByCriadoEmAsc(
+            interesseRepository.findByDoacao_IdAndStatusInOrderByManifestadoEmAsc(
                 doacaoId,
                 List.of(StatusInteresse.SELECIONADO)
             );
@@ -334,7 +356,7 @@ public class InteresseService {
         }
     
         List<InteresseModel> pendentes =
-            interesseRepository.findByDoacao_IdAndStatusInOrderByCriadoEmAsc(
+            interesseRepository.findByDoacao_IdAndStatusInOrderByManifestadoEmAsc(
                 doacaoId,
                 List.of(StatusInteresse.PENDENTE)
             );

@@ -3,11 +3,14 @@ package br.com.doarbem.controller;
 import br.com.doarbem.dto.AtualizarDoacaoRequestDTO;
 import br.com.doarbem.dto.ContatoResponseDTO;
 import br.com.doarbem.dto.CriarDoacaoRequestDTO;
+import br.com.doarbem.dto.DoacaoDetalheResponseDTO;
 import br.com.doarbem.dto.DoacaoResponseDTO;
 import br.com.doarbem.dto.InteresseResponseDTO;
+import br.com.doarbem.dto.InteresseAcaoResponseDTO;
 import br.com.doarbem.model.CategoriaDoacao;
 import br.com.doarbem.model.DoacaoModel;
 import br.com.doarbem.model.InteresseModel;
+import br.com.doarbem.service.AvaliacaoService;
 import br.com.doarbem.service.DoacaoService;
 import br.com.doarbem.service.InteresseService;
 import jakarta.validation.Valid;
@@ -34,12 +37,15 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/doacoes")
 public class DoacaoController {
 
+    private final AvaliacaoService avaliacaoService;
     private final DoacaoService doacaoService;
     private final InteresseService interesseService;
 
     public DoacaoController(
+            AvaliacaoService avaliacaoService,
             DoacaoService doacaoService,
             InteresseService interesseService) {
+        this.avaliacaoService = avaliacaoService;
         this.doacaoService = doacaoService;
         this.interesseService = interesseService;
     }
@@ -52,21 +58,7 @@ public class DoacaoController {
         Long doadorId = Long.valueOf(jwt.getSubject());
         DoacaoModel doacao = doacaoService.criar(request, doadorId);
 
-        DoacaoResponseDTO resposta = new DoacaoResponseDTO(
-            doacao.getId(),
-            doacao.getTitulo(),
-            doacao.getDoador().getNome(),
-            doacao.getCategoria(),
-            doacao.getDescricao(),
-            doacao.getEstado(),
-            doacao.getCidade(),
-            doacao.getBairro(),
-            doacao.getStatus(),
-            doacao.getCriadoEm(),
-            doacao.getAtualizadoEm()
-        );
-
-        return ResponseEntity.status(HttpStatus.CREATED).body(resposta);
+        return ResponseEntity.status(HttpStatus.CREATED).body(paraResposta(doacao));
     }
 
     @GetMapping
@@ -86,11 +78,11 @@ public class DoacaoController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<DoacaoResponseDTO> buscarDisponivel(
+    public ResponseEntity<DoacaoDetalheResponseDTO> buscarDisponivel(
             @PathVariable Long id) {
 
         DoacaoModel doacao = doacaoService.buscarDisponivelPorId(id);
-        return ResponseEntity.ok(paraResposta(doacao));
+        return ResponseEntity.ok(paraRespostaDetalhada(doacao));
     }
 
     @GetMapping("/{id}/interesses")
@@ -103,25 +95,25 @@ public class DoacaoController {
     }
 
     @PostMapping("/{id}/interesses")
-    public ResponseEntity<InteresseResponseDTO> manifestarInteresse(
+    public ResponseEntity<InteresseAcaoResponseDTO> manifestarInteresse(
             @PathVariable Long id,
             @AuthenticationPrincipal Jwt jwt) {
 
         Long instituicaoId = Long.valueOf(jwt.getSubject());
         InteresseModel interesse = interesseService.manifestar(id, instituicaoId);
 
-        InteresseResponseDTO resposta = new InteresseResponseDTO(
+        InteresseAcaoResponseDTO resposta = new InteresseAcaoResponseDTO(
             interesse.getId(),
             interesse.getInstituicao().getNome(),
             interesse.getStatus(),
-            interesse.getCriadoEm()
+            interesse.getManifestadoEm()
         );
 
         return ResponseEntity.status(HttpStatus.CREATED).body(resposta);
     }
 
     @PatchMapping("/{doacaoId}/interesses/{interesseId}/selecao")
-    public ResponseEntity<InteresseResponseDTO> selecionarInstituicao(
+    public ResponseEntity<InteresseAcaoResponseDTO> selecionarInstituicao(
             @PathVariable Long doacaoId,
             @PathVariable Long interesseId,
             @AuthenticationPrincipal Jwt jwt) {
@@ -131,11 +123,11 @@ public class DoacaoController {
             doacaoId, interesseId, doadorId
         );
     
-        InteresseResponseDTO resposta = new InteresseResponseDTO(
+        InteresseAcaoResponseDTO resposta = new InteresseAcaoResponseDTO(
             interesse.getId(),
             interesse.getInstituicao().getNome(),
             interesse.getStatus(),
-            interesse.getCriadoEm()
+            interesse.getManifestadoEm()
         );
     
         return ResponseEntity.ok(resposta);
@@ -208,6 +200,24 @@ public class DoacaoController {
             doacao.getStatus(),
             doacao.getCriadoEm(),
             doacao.getAtualizadoEm()
+        );
+    }
+
+    private DoacaoDetalheResponseDTO paraRespostaDetalhada(
+            DoacaoModel doacao) {
+        return new DoacaoDetalheResponseDTO(
+            doacao.getId(),
+            doacao.getTitulo(),
+            doacao.getDoador().getNome(),
+            doacao.getCategoria(),
+            doacao.getDescricao(),
+            doacao.getEstado(),
+            doacao.getCidade(),
+            doacao.getBairro(),
+            doacao.getStatus(),
+            doacao.getCriadoEm(),
+            doacao.getAtualizadoEm(),
+            avaliacaoService.buscarReputacao(doacao.getDoador().getId())
         );
     }
 }
