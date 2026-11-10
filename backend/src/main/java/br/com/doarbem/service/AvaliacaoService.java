@@ -1,6 +1,9 @@
 package br.com.doarbem.service;
 
 import java.util.List;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.Map;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -111,5 +114,35 @@ public class AvaliacaoService {
             avaliacaoRepository.countByAvaliado_IdAndVisivelTrue(usuarioId);
 
         return new ReputacaoResponseDTO(media, quantidade);
+    }
+
+    @Transactional(readOnly = true)
+    public Map<Long, ReputacaoResponseDTO> buscarReputacoes(
+            Collection<Long> usuarioIds) {
+
+        if (usuarioIds == null || usuarioIds.isEmpty()) {
+            return Map.of();
+        }
+
+        Map<Long, ReputacaoResponseDTO> reputacoes = new HashMap<>();
+
+        for (Long usuarioId : usuarioIds) {
+            reputacoes.putIfAbsent(
+                usuarioId,
+                new ReputacaoResponseDTO(null, 0)
+            );
+        }
+
+        avaliacaoRepository
+            .buscarReputacoesPublicasPorUsuarioIds(reputacoes.keySet())
+            .forEach(item -> reputacoes.put(
+                item.getUsuarioId(),
+                new ReputacaoResponseDTO(
+                    item.getMedia(),
+                    item.getQuantidadeAvaliacoes()
+                )
+            ));
+
+        return reputacoes;
     }
 }

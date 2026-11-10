@@ -2370,6 +2370,46 @@ class DoarbemApiApplicationTests {
         assertEquals(0, quantidade);
     }
 
+    @Test
+    void deveRetornarReputacoesCorretasParaMultiplasInstituicoesInteressadas() {
+        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+        UsuarioModel avaliador = criarUsuarioTeste(TipoPerfil.DOADOR);
+        UsuarioModel instituicaoAvaliada =
+                criarUsuarioTeste(TipoPerfil.INSTITUICAO);
+        UsuarioModel instituicaoSemAvaliacoes =
+                criarUsuarioTeste(TipoPerfil.INSTITUICAO);
+    
+        DoacaoModel doacao = criarDoacaoInteresseTeste(
+                doador, StatusDoacao.DISPONIVEL);
+    
+        InteresseModel interesseAvaliado = criarInteresseTeste(
+                doacao, instituicaoAvaliada, StatusInteresse.PENDENTE);
+        InteresseModel interesseSemAvaliacoes = criarInteresseTeste(
+                doacao, instituicaoSemAvaliacoes, StatusInteresse.PENDENTE);
+    
+        salvarAvaliacaoTeste(avaliador, instituicaoAvaliada, 5, true);
+        salvarAvaliacaoTeste(avaliador, instituicaoAvaliada, 3, true);
+    
+        var resultados = interesseService.listarInteressados(
+                doacao.getId(), doador.getId());
+    
+        var resultadoAvaliado = resultados.stream()
+                .filter(item -> item.interesseId().equals(interesseAvaliado.getId()))
+                .findFirst()
+                .orElseThrow();
+    
+        var resultadoSemAvaliacoes = resultados.stream()
+                .filter(item -> item.interesseId().equals(interesseSemAvaliacoes.getId()))
+                .findFirst()
+                .orElseThrow();
+    
+        assertEquals(4.0, resultadoAvaliado.reputacao().media(), 0.001);
+        assertEquals(2L, resultadoAvaliado.reputacao().quantidadeAvaliacoes());
+    
+        assertNull(resultadoSemAvaliacoes.reputacao().media());
+        assertEquals(0L, resultadoSemAvaliacoes.reputacao().quantidadeAvaliacoes());
+    }
+
     private long contarDoacoesDisponiveis() {
         return doacaoRepository
                 .findByStatus(StatusDoacao.DISPONIVEL, Pageable.unpaged())

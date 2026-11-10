@@ -4,10 +4,13 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.Collection;
+import java.util.List;
+
+import br.com.doarbem.dto.ReputacaoAgrupadaProjection;
 import br.com.doarbem.model.AvaliacaoModel;
 
-public interface AvaliacaoRepository
-        extends JpaRepository<AvaliacaoModel, Long> {
+public interface AvaliacaoRepository extends JpaRepository<AvaliacaoModel, Long> {
 
     boolean existsByDoacao_IdAndAvaliador_Id(
         Long doacaoId,
@@ -24,5 +27,18 @@ public interface AvaliacaoRepository
         """)
     Double calcularMediaPublicaPorAvaliadoId(
         @Param("avaliadoId") Long avaliadoId
+    );
+
+    @Query("""
+        SELECT a.avaliado.id AS usuarioId,
+               AVG(a.nota) AS media,
+               COUNT(a.id) AS quantidadeAvaliacoes
+        FROM AvaliacaoModel a
+        WHERE a.visivel = true
+          AND a.avaliado.id IN :usuarioIds
+        GROUP BY a.avaliado.id
+        """)
+    List<ReputacaoAgrupadaProjection> buscarReputacoesPublicasPorUsuarioIds(
+        @Param("usuarioIds") Collection<Long> usuarioIds
     );
 }

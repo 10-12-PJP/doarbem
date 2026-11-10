@@ -6,9 +6,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
+import java.util.Map;
 
 import br.com.doarbem.dto.ContatoResponseDTO;
 import br.com.doarbem.dto.InteresseResponseDTO;
+import br.com.doarbem.dto.ReputacaoResponseDTO;
 import br.com.doarbem.model.DoacaoModel;
 import br.com.doarbem.model.InteresseModel;
 import br.com.doarbem.model.SituacaoUsuario;
@@ -150,20 +152,28 @@ public class InteresseService {
             );
         }
 
-        return interesseRepository
-            .findByDoacao_IdAndStatusInOrderByManifestadoEmAsc(
-                doacaoId,
-                List.of(StatusInteresse.PENDENTE, StatusInteresse.SELECIONADO)
-            )
-            .stream()
-            .map(interesse -> new InteresseResponseDTO(
-                interesse.getId(),
-                interesse.getInstituicao().getNome(),
-                interesse.getStatus(),
-                interesse.getManifestadoEm(),
-                avaliacaoService.buscarReputacao(interesse.getInstituicao().getId())
-            ))
-            .toList();
+        List<InteresseModel> interesses = interesseRepository
+        .findByDoacao_IdAndStatusInOrderByManifestadoEmAsc(
+            doacaoId,
+            List.of(StatusInteresse.PENDENTE, StatusInteresse.SELECIONADO)
+        );
+    
+    Map<Long, ReputacaoResponseDTO> reputacoes =
+        avaliacaoService.buscarReputacoes(
+            interesses.stream()
+                .map(interesse -> interesse.getInstituicao().getId())
+                .toList()
+        );
+    
+    return interesses.stream()
+        .map(interesse -> new InteresseResponseDTO(
+            interesse.getId(),
+            interesse.getInstituicao().getNome(),
+            interesse.getStatus(),
+            interesse.getManifestadoEm(),
+            reputacoes.get(interesse.getInstituicao().getId())
+        ))
+    .toList();
     }
 
     @Transactional
