@@ -145,4 +145,19 @@ public class AvaliacaoService {
 
         return reputacoes;
     }
+
+    @Transactional(readOnly = true)
+    public List<Long> buscarDoacaoIdsAvaliadas(
+            Long avaliadorId,
+            Collection<Long> doacaoIds) {
+            
+        if (doacaoIds == null || doacaoIds.isEmpty()) {
+            return List.of();
+        }
+    
+        return avaliacaoRepository.buscarDoacaoIdsAvaliadas(
+            avaliadorId,
+            doacaoIds
+        );
+    }
 }
