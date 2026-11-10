@@ -943,6 +943,7 @@ class DoarbemApiApplicationTests {
                 .andExpect(jsonPath("$.razaoSocial")
                         .value(instituicaoSelecionada.getNome()))
                 .andExpect(jsonPath("$.status").value("SELECIONADO"))
+                .andExpect(jsonPath("$.reputacao").doesNotExist())
                 .andExpect(jsonPath("$.telefone").doesNotExist())
                 .andExpect(jsonPath("$.email").doesNotExist())
                 .andExpect(jsonPath("$.documento").doesNotExist());
@@ -1184,6 +1185,7 @@ class DoarbemApiApplicationTests {
                 .andExpect(jsonPath("$.razaoSocial").value(instituicao.getNome()))
                 .andExpect(jsonPath("$.status").value("PENDENTE"))
                 .andExpect(jsonPath("$.manifestadoEm").exists())
+                .andExpect(jsonPath("$.reputacao").doesNotExist())
                 .andExpect(jsonPath("$.documento").doesNotExist())
                 .andExpect(jsonPath("$.telefone").doesNotExist())
                 .andExpect(jsonPath("$.email").doesNotExist());
@@ -1266,6 +1268,7 @@ class DoarbemApiApplicationTests {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.interesseId").value(interesse.getId()))
                 .andExpect(jsonPath("$.status").value("CANCELADO"))
+                .andExpect(jsonPath("$.reputacao").doesNotExist())
                 .andExpect(jsonPath("$.documento").doesNotExist())
                 .andExpect(jsonPath("$.telefone").doesNotExist())
                 .andExpect(jsonPath("$.email").doesNotExist());

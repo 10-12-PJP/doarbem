@@ -6,6 +6,7 @@ import br.com.doarbem.dto.CriarDoacaoRequestDTO;
 import br.com.doarbem.dto.DoacaoDetalheResponseDTO;
 import br.com.doarbem.dto.DoacaoResponseDTO;
 import br.com.doarbem.dto.InteresseResponseDTO;
+import br.com.doarbem.dto.InteresseAcaoResponseDTO;
 import br.com.doarbem.model.CategoriaDoacao;
 import br.com.doarbem.model.DoacaoModel;
 import br.com.doarbem.model.InteresseModel;
@@ -94,26 +95,25 @@ public class DoacaoController {
     }
 
     @PostMapping("/{id}/interesses")
-    public ResponseEntity<InteresseResponseDTO> manifestarInteresse(
+    public ResponseEntity<InteresseAcaoResponseDTO> manifestarInteresse(
             @PathVariable Long id,
             @AuthenticationPrincipal Jwt jwt) {
 
         Long instituicaoId = Long.valueOf(jwt.getSubject());
         InteresseModel interesse = interesseService.manifestar(id, instituicaoId);
 
-        InteresseResponseDTO resposta = new InteresseResponseDTO(
+        InteresseAcaoResponseDTO resposta = new InteresseAcaoResponseDTO(
             interesse.getId(),
             interesse.getInstituicao().getNome(),
             interesse.getStatus(),
-            interesse.getManifestadoEm(),
-            avaliacaoService.buscarReputacao(interesse.getInstituicao().getId())
+            interesse.getManifestadoEm()
         );
 
         return ResponseEntity.status(HttpStatus.CREATED).body(resposta);
     }
 
     @PatchMapping("/{doacaoId}/interesses/{interesseId}/selecao")
-    public ResponseEntity<InteresseResponseDTO> selecionarInstituicao(
+    public ResponseEntity<InteresseAcaoResponseDTO> selecionarInstituicao(
             @PathVariable Long doacaoId,
             @PathVariable Long interesseId,
             @AuthenticationPrincipal Jwt jwt) {
@@ -123,12 +123,11 @@ public class DoacaoController {
             doacaoId, interesseId, doadorId
         );
     
-        InteresseResponseDTO resposta = new InteresseResponseDTO(
+        InteresseAcaoResponseDTO resposta = new InteresseAcaoResponseDTO(
             interesse.getId(),
             interesse.getInstituicao().getNome(),
             interesse.getStatus(),
-            interesse.getManifestadoEm(),
-            avaliacaoService.buscarReputacao(interesse.getInstituicao().getId())
+            interesse.getManifestadoEm()
         );
     
         return ResponseEntity.ok(resposta);
