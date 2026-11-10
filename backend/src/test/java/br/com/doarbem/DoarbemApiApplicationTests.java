@@ -402,7 +402,7 @@ class DoarbemApiApplicationTests {
     }
 
     @Test
-    void deveIncluirReputacaoNaListaPublicaDeDoacoes() throws Exception {
+    void naoDeveIncluirReputacaoNaListaPublicaDeDoacoes() throws Exception {
         UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
         UsuarioModel avaliador = criarUsuarioTeste(TipoPerfil.INSTITUICAO);
         DoacaoModel doacao = criarDoacaoTeste(
@@ -416,9 +416,7 @@ class DoarbemApiApplicationTests {
                         .param("termo", termo))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content[0].id").value(doacao.getId()))
-                .andExpect(jsonPath("$.content[0].reputacao.media").value(4.0))
-                .andExpect(jsonPath("$.content[0].reputacao.quantidadeAvaliacoes")
-                        .value(1));
+                .andExpect(jsonPath("$.content[0].reputacao").doesNotExist());
     }
 
     @Test

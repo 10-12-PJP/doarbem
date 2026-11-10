@@ -3,6 +3,7 @@ package br.com.doarbem.controller;
 import br.com.doarbem.dto.AtualizarDoacaoRequestDTO;
 import br.com.doarbem.dto.ContatoResponseDTO;
 import br.com.doarbem.dto.CriarDoacaoRequestDTO;
+import br.com.doarbem.dto.DoacaoDetalheResponseDTO;
 import br.com.doarbem.dto.DoacaoResponseDTO;
 import br.com.doarbem.dto.InteresseResponseDTO;
 import br.com.doarbem.model.CategoriaDoacao;
@@ -76,11 +77,11 @@ public class DoacaoController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<DoacaoResponseDTO> buscarDisponivel(
+    public ResponseEntity<DoacaoDetalheResponseDTO> buscarDisponivel(
             @PathVariable Long id) {
 
         DoacaoModel doacao = doacaoService.buscarDisponivelPorId(id);
-        return ResponseEntity.ok(paraResposta(doacao));
+        return ResponseEntity.ok(paraRespostaDetalhada(doacao));
     }
 
     @GetMapping("/{id}/interesses")
@@ -189,6 +190,23 @@ public class DoacaoController {
 
     private DoacaoResponseDTO paraResposta(DoacaoModel doacao) {
         return new DoacaoResponseDTO(
+            doacao.getId(),
+            doacao.getTitulo(),
+            doacao.getDoador().getNome(),
+            doacao.getCategoria(),
+            doacao.getDescricao(),
+            doacao.getEstado(),
+            doacao.getCidade(),
+            doacao.getBairro(),
+            doacao.getStatus(),
+            doacao.getCriadoEm(),
+            doacao.getAtualizadoEm()
+        );
+    }
+
+    private DoacaoDetalheResponseDTO paraRespostaDetalhada(
+            DoacaoModel doacao) {
+        return new DoacaoDetalheResponseDTO(
             doacao.getId(),
             doacao.getTitulo(),
             doacao.getDoador().getNome(),
