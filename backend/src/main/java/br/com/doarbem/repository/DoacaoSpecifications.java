@@ -13,9 +13,18 @@ public final class DoacaoSpecifications {
     private DoacaoSpecifications() {
     }
 
-    public static Specification<DoacaoModel> comStatus(StatusDoacao status) {
+    public static Specification<DoacaoModel> doDoador(Long doadorId) {
         return (root, query, criteriaBuilder) ->
-                criteriaBuilder.equal(root.get("status"), status);
+            criteriaBuilder.equal(root.get("doador").get("id"), doadorId);
+    }
+    
+    public static Specification<DoacaoModel> comStatus(StatusDoacao status) {
+        return (root, query, criteriaBuilder) -> {
+            if (status == null) {
+                return null;
+            }
+            return criteriaBuilder.equal(root.get("status"), status);
+        };
     }
 
     public static Specification<DoacaoModel> comCategoria(CategoriaDoacao categoria) {

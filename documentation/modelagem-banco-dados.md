@@ -4,7 +4,7 @@ Proposta de modelagem para Java, Spring Boot, Spring Data JPA, Hibernate e MySQL
 
 ## 1. Visão geral
 
-O banco terá nove tabelas:
+O banco terá oito tabelas:
 
 - usuarios
 - doacoes
@@ -13,7 +13,6 @@ O banco terá nove tabelas:
 - avaliacoes
 - notificacoes
 - tokens_recuperacao_senha
-- historicos_status_doacao
 - registros_moderacao
 
 Doador, Instituição e Administrador ficarão em usuarios. Perfis, categorias e estados serão enumerações Java armazenadas como texto. Não haverá tabelas para reputação, favoritos, quantidade, unidade ou endereço exato.
@@ -172,23 +171,7 @@ FK: usuario_id referencia usuarios.id. Restrição: UNIQUE (token_hash).
 
 Somente o hash será armazenado; o token original seguirá no link enviado por e-mail.
 
-## 9. Tabela historicos_status_doacao
-
-| Coluna | Tipo MySQL | Obrigatório | Observação |
-|---|---|---:|---|
-| id | BIGINT UNSIGNED | Sim | PK |
-| doacao_id | BIGINT UNSIGNED | Sim | FK para doacoes |
-| responsavel_id | BIGINT UNSIGNED | Não | Usuário responsável |
-| status_anterior | VARCHAR(20) | Não | Nulo na criação |
-| status_novo | VARCHAR(20) | Sim | Novo estado |
-| motivo | VARCHAR(500) | Não | Motivo opcional |
-| criado_em | DATETIME | Sim | Data da mudança |
-
-FKs: doacao_id referencia doacoes.id e responsavel_id referencia usuarios.id.
-
-Exemplo: NULL → DISPONIVEL → EM_NEGOCIACAO → DISPONIVEL → EM_NEGOCIACAO → FINALIZADA.
-
-## 10. Tabela registros_moderacao
+## 9. Tabela registros_moderacao
 
 | Coluna | Tipo MySQL | Obrigatório | Observação |
 |---|---|---:|---|
@@ -207,7 +190,7 @@ Exatamente um alvo deverá estar preenchido. Ações: DESATIVAR_USUARIO, REATIVA
 
 As três FKs opcionais preservam melhor a integridade do que tipo_alvo e alvo_id genéricos.
 
-## 11. Relacionamentos e cardinalidades
+## 10. Relacionamentos e cardinalidades
 
 | Origem | Cardinalidade | Destino |
 |---|---|---|
@@ -221,11 +204,9 @@ As três FKs opcionais preservam melhor a integridade do que tipo_alvo e alvo_id
 | Usuário | 1:N | Notificações |
 | Doação | 1:0..N | Notificações |
 | Usuário | 1:N | Tokens de recuperação |
-| Doação | 1:N | Históricos de estado |
-| Usuário | 1:0..N | Mudanças de estado |
 | Administrador | 1:N | Registros de moderação |
 
-## 12. Diagrama MER em Mermaid
+## 11. Diagrama MER em Mermaid
 
 ```mermaid
 erDiagram
@@ -304,15 +285,6 @@ erDiagram
         DATETIME invalidado_em
         DATETIME criado_em
     }
-    HISTORICOS_STATUS_DOACAO {
-        BIGINT id PK
-        BIGINT doacao_id FK
-        BIGINT responsavel_id FK
-        VARCHAR status_anterior
-        VARCHAR status_novo
-        VARCHAR motivo
-        DATETIME criado_em
-    }
     REGISTROS_MODERACAO {
         BIGINT id PK
         BIGINT administrador_id FK
@@ -334,15 +306,13 @@ erDiagram
     USUARIOS ||--o{ NOTIFICACOES : recebe
     DOACOES o|--o{ NOTIFICACOES : referencia
     USUARIOS ||--o{ TOKENS_RECUPERACAO_SENHA : solicita
-    DOACOES ||--o{ HISTORICOS_STATUS_DOACAO : registra
-    USUARIOS o|--o{ HISTORICOS_STATUS_DOACAO : realiza
     USUARIOS ||--o{ REGISTROS_MODERACAO : administra
     USUARIOS o|--o{ REGISTROS_MODERACAO : usuario_alvo
     DOACOES o|--o{ REGISTROS_MODERACAO : doacao_alvo
     AVALIACOES o|--o{ REGISTROS_MODERACAO : avaliacao_alvo
 ```
 
-## 13. Índices recomendados
+## 12. Índices recomendados
 
 ```text
 doacoes(status, criado_em)
@@ -354,13 +324,12 @@ interesses(instituicao_id, status)
 avaliacoes(avaliado_id, visivel)
 notificacoes(usuario_id, status, criado_em)
 tokens_recuperacao_senha(usuario_id, expira_em)
-historicos_status_doacao(doacao_id, criado_em)
 registros_moderacao(administrador_id, criado_em)
 ```
 
 Os índices serão reavaliados quando as consultas da API forem definidas.
 
-## 14. Regras que ficam no backend
+## 13. Regras que ficam no backend
 
 O backend será responsável por:
 

@@ -41,4 +41,15 @@ public interface AvaliacaoRepository extends JpaRepository<AvaliacaoModel, Long>
     List<ReputacaoAgrupadaProjection> buscarReputacoesPublicasPorUsuarioIds(
         @Param("usuarioIds") Collection<Long> usuarioIds
     );
+
+    @Query("""
+        SELECT a.doacao.id
+        FROM AvaliacaoModel a
+        WHERE a.avaliador.id = :avaliadorId
+          AND a.doacao.id IN :doacaoIds
+        """)
+    List<Long> buscarDoacaoIdsAvaliadas(
+        @Param("avaliadorId") Long avaliadorId,
+        @Param("doacaoIds") Collection<Long> doacaoIds
+    );
 }

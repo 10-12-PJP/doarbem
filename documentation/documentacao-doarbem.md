@@ -151,7 +151,17 @@ Ao finalizar, interesses pendentes se tornarão NAO_SELECIONADO. Ao cancelar, to
 
 ## RF10 — Histórico
 
-O Doador consultará título, datas, estado e Instituição selecionada em suas doações. A Instituição consultará a doação, data e situação do interesse e estado da doação. A avaliação será oferecida quando permitida. Registros finalizados e cancelados permanecerão no histórico.
+O histórico será consultado pelos endpoints autenticados `GET /api/doacoes/minhas` e `GET /api/interesses/meus`. O usuário será identificado pelo JWT; não será aceito um identificador de usuário enviado pelo cliente.
+
+`GET /api/doacoes/minhas` será exclusivo do perfil DOADOR e aceitará o filtro opcional `status`, além de `pagina`, `tamanho` e `ordenacao`. Sem filtro de status, serão incluídas doações de todos os estados.
+
+`GET /api/interesses/meus` será exclusivo do perfil INSTITUICAO e aceitará somente o filtro opcional `statusInteresse`, além de `pagina`, `tamanho` e `ordenacao`. Sem filtro, serão incluídos interesses de todos os estados. O status atual da doação será informado no resultado, mas não será um filtro deste endpoint.
+
+Ambos retornarão páginas, com `pagina=0`, `tamanho=12` e ordenação decrescente como padrões. O tamanho máximo será 12; a prévia da Visão geral poderá solicitar três itens. Doações serão ordenadas por data de criação e interesses por data de manifestação, usando o ID como desempate.
+
+O histórico do Doador apresentará os dados da doação, a quantidade de interesses pendentes e, quando existir um interesse atualmente SELECIONADO, a instituição selecionada e sua reputação. O histórico da Instituição apresentará os dados da manifestação e da doação, incluindo os estados atuais de ambas. `podeAvaliar` indicará se o usuário ainda pode avaliar aquela doação finalizada; a API de criação continuará validando essa permissão.
+
+Os resultados não incluirão telefone, e-mail ou documento. O contato permanecerá disponível somente pelo endpoint protegido próprio. O histórico refletirá o estado atual das doações e interesses; não haverá no MVP uma trilha separada de cada transição de status. Registros finalizados e cancelados permanecerão consultáveis.
 
 ## RF11 — Avaliações e reputação
 

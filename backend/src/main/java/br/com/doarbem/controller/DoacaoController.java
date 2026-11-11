@@ -7,6 +7,8 @@ import br.com.doarbem.dto.DoacaoDetalheResponseDTO;
 import br.com.doarbem.dto.DoacaoResponseDTO;
 import br.com.doarbem.dto.InteresseResponseDTO;
 import br.com.doarbem.dto.InteresseAcaoResponseDTO;
+import br.com.doarbem.dto.HistoricoDoacaoResponseDTO;
+import br.com.doarbem.model.StatusDoacao;
 import br.com.doarbem.model.CategoriaDoacao;
 import br.com.doarbem.model.DoacaoModel;
 import br.com.doarbem.model.InteresseModel;
@@ -75,6 +77,25 @@ public class DoacaoController {
         return doacaoService.listarDisponiveis(
                 pagina, tamanho, categoria, estado, cidade, bairro, termo, ordenacao)
             .map(this::paraResposta);
+    }
+
+    @GetMapping("/minhas")
+    public Page<HistoricoDoacaoResponseDTO> listarMinhasDoacoes(
+            @RequestParam(required = false) StatusDoacao status,
+            @RequestParam(defaultValue = "0") int pagina,
+            @RequestParam(defaultValue = "12") int tamanho,
+            @RequestParam(defaultValue = "DESC") Sort.Direction ordenacao,
+            @AuthenticationPrincipal Jwt jwt) {
+            
+        Long doadorId = Long.valueOf(jwt.getSubject());
+            
+        return doacaoService.buscarHistoricoDoDoador(
+            doadorId,
+            status,
+            pagina,
+            tamanho,
+            ordenacao
+        );
     }
 
     @GetMapping("/{id}")

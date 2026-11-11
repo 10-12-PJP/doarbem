@@ -1,6 +1,12 @@
 package br.com.doarbem.service;
 
 import java.time.LocalDateTime;
+import java.util.HashMap;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -9,6 +15,7 @@ import java.util.List;
 import java.util.Map;
 
 import br.com.doarbem.dto.ContatoResponseDTO;
+import br.com.doarbem.dto.HistoricoInteresseResponseDTO;
 import br.com.doarbem.dto.InteresseResponseDTO;
 import br.com.doarbem.dto.ReputacaoResponseDTO;
 import br.com.doarbem.model.DoacaoModel;
@@ -20,6 +27,7 @@ import br.com.doarbem.model.TipoPerfil;
 import br.com.doarbem.model.UsuarioModel;
 import br.com.doarbem.repository.DoacaoRepository;
 import br.com.doarbem.repository.InteresseRepository;
+import br.com.doarbem.repository.InteresseSpecifications;
 import br.com.doarbem.repository.UsuarioRepository;
 
 @Service
@@ -369,5 +377,113 @@ public class InteresseService {
     
         doacao.setStatus(StatusDoacao.FINALIZADA);
         return doacaoRepository.save(doacao);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<InteresseModel> listarHistoricoDaInstituicao(
+            Long instituicaoId,
+            StatusInteresse statusInteresse,
+            int pagina,
+            int tamanho,
+            Sort.Direction ordenacao) {
+
+        validarPaginacaoHistorico(pagina, tamanho, ordenacao);
+        buscarInstituicaoValida(instituicaoId);
+
+        Specification<InteresseModel> filtros =
+            InteresseSpecifications.daInstituicao(instituicaoId)
+                .and(InteresseSpecifications.comStatusInteresse(statusInteresse));
+
+        var paginacao = PageRequest.of(
+            pagina,
+            tamanho,
+            Sort.by(ordenacao, InteresseModel::getManifestadoEm)
+                .and(Sort.by(ordenacao, InteresseModel::getId))
+        );
+
+        return interesseRepository.findAll(filtros, paginacao);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<HistoricoInteresseResponseDTO> buscarHistoricoDaInstituicao(
+            Long instituicaoId,
+            StatusInteresse statusInteresse,
+            int pagina,
+            int tamanho,
+            Sort.Direction ordenacao) {
+
+        Page<InteresseModel> interesses = listarHistoricoDaInstituicao(
+            instituicaoId,
+            statusInteresse,
+            pagina,
+            tamanho,
+            ordenacao
+        );
+
+        List<Long> doacaoIdsElegiveis = interesses.getContent().stream()
+            .filter(interesse ->
+                interesse.getStatus() == StatusInteresse.SELECIONADO
+                    && interesse.getDoacao().getStatus()
+                        == StatusDoacao.FINALIZADA
+            )
+            .map(interesse -> interesse.getDoacao().getId())
+            .toList();
+
+        List<Long> doacaoIdsAvaliadas =
+            avaliacaoService.buscarDoacaoIdsAvaliadas(
+                instituicaoId,
+                doacaoIdsElegiveis
+            );
+
+        Map<Long, Long> quantidadesSelecionadosPorDoacao = new HashMap<>();
+        if (!doacaoIdsElegiveis.isEmpty()) {
+            interesseRepository.contarInteressesPorDoacaoIds(
+                doacaoIdsElegiveis,
+                List.of(StatusInteresse.SELECIONADO)
+            ).forEach(item -> quantidadesSelecionadosPorDoacao.put(
+                item.getDoacaoId(),
+                item.getQuantidadeInteresses()
+            ));
+        }
+
+        return interesses.map(interesse -> {
+            DoacaoModel doacao = interesse.getDoacao();
+            boolean podeAvaliar =
+                interesse.getStatus() == StatusInteresse.SELECIONADO
+                    && doacao.getStatus() == StatusDoacao.FINALIZADA
+                    && quantidadesSelecionadosPorDoacao.getOrDefault(
+                        doacao.getId(), 0L
+                    ) == 1L
+                    && !doacaoIdsAvaliadas.contains(doacao.getId());
+
+            return new HistoricoInteresseResponseDTO(
+                interesse.getId(),
+                doacao.getId(),
+                doacao.getTitulo(),
+                doacao.getCategoria(),
+                doacao.getEstado(),
+                doacao.getCidade(),
+                doacao.getBairro(),
+                interesse.getStatus(),
+                doacao.getStatus(),
+                doacao.getCriadoEm(),
+                doacao.getAtualizadoEm(),
+                interesse.getManifestadoEm(),
+                interesse.getAtualizadoEm(),
+                podeAvaliar
+            );
+        });
+    }
+
+    private void validarPaginacaoHistorico(
+            int pagina,
+            int tamanho,
+            Sort.Direction ordenacao) {
+
+        if (pagina < 0 || tamanho < 1 || tamanho > 12 || ordenacao == null) {
+            throw new IllegalArgumentException(
+                "Informe página válida, tamanho entre 1 e 12 e ordenação ASC ou DESC."
+            );
+        }
     }
 }
