@@ -16,6 +16,6 @@ public record HistoricoDoacaoResponseDTO(
     LocalDateTime criadoEm,
     LocalDateTime atualizadoEm,
     InstituicaoSelecionadaDTO instituicaoSelecionada,
-    long quantidadeInteressesAtivos,
+    Long quantidadeInteressesPendentes,
     boolean podeAvaliar
 ) {}

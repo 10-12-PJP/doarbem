@@ -2427,7 +2427,7 @@ class DoarbemApiApplicationTests {
             .andExpect(jsonPath("$.content[0].id").value(doacaoDoDoador.getId()))
             .andExpect(jsonPath("$.content[0].status").value("DISPONIVEL"))
             .andExpect(jsonPath("$.content[0].instituicaoSelecionada").value(nullValue()))
-            .andExpect(jsonPath("$.content[0].quantidadeInteressesAtivos").value(0))
+            .andExpect(jsonPath("$.content[0].quantidadeInteressesPendentes").value(0))
             .andExpect(jsonPath("$.content[0].podeAvaliar").value(false));
     }
 
@@ -2510,7 +2510,7 @@ class DoarbemApiApplicationTests {
     }
 
     @Test
-    void deveRetornarDadosDaInstituicaoSelecionadaEInteressesPendentes()
+    void deveRetornarInstituicaoSelecionadaSemContarInteressesPendentes()
             throws Exception {
         UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
         UsuarioModel instituicao = criarUsuarioTeste(TipoPerfil.INSTITUICAO);
@@ -2545,11 +2545,41 @@ class DoarbemApiApplicationTests {
                 .value(4.0))
             .andExpect(jsonPath("$.content[0].instituicaoSelecionada.reputacao.quantidadeAvaliacoes")
                 .value(2))
-            .andExpect(jsonPath("$.content[0].quantidadeInteressesAtivos").value(2))
+            .andExpect(jsonPath("$.content[0].quantidadeInteressesPendentes")
+                .value(nullValue()))
             .andExpect(jsonPath("$.content[0].podeAvaliar").value(false))
             .andExpect(jsonPath("$.content[0].email").doesNotExist())
             .andExpect(jsonPath("$.content[0].telefone").doesNotExist())
             .andExpect(jsonPath("$.content[0].documento").doesNotExist());
+    }
+
+    @Test
+    void deveRetornarContagemDePendentesQuandoNaoHaInstituicaoSelecionada()
+            throws Exception {
+        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+        DoacaoModel doacao = criarDoacaoTeste(
+            doador,
+            StatusDoacao.DISPONIVEL
+        );
+
+        criarInteresseTeste(
+            doacao,
+            criarUsuarioTeste(TipoPerfil.INSTITUICAO),
+            StatusInteresse.PENDENTE
+        );
+        criarInteresseTeste(
+            doacao,
+            criarUsuarioTeste(TipoPerfil.INSTITUICAO),
+            StatusInteresse.PENDENTE
+        );
+
+        mockMvc.perform(get("/api/doacoes/minhas")
+                .header("Authorization", "Bearer " + gerarToken(doador)))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.content[0].instituicaoSelecionada")
+                .value(nullValue()))
+            .andExpect(jsonPath("$.content[0].quantidadeInteressesPendentes")
+                .value(2));
     }
 
     @Test
@@ -2565,6 +2595,10 @@ class DoarbemApiApplicationTests {
             doador,
             StatusDoacao.FINALIZADA
         );
+        DoacaoModel comMaisDeUmaInstituicaoSelecionada = criarDoacaoTeste(
+            doador,
+            StatusDoacao.FINALIZADA
+        );
 
         criarInteresseTeste(
             aindaNaoAvaliada,
@@ -2574,6 +2608,16 @@ class DoarbemApiApplicationTests {
         criarInteresseTeste(
             jaAvaliada,
             outraInstituicao,
+            StatusInteresse.SELECIONADO
+        );
+        criarInteresseTeste(
+            comMaisDeUmaInstituicaoSelecionada,
+            criarUsuarioTeste(TipoPerfil.INSTITUICAO),
+            StatusInteresse.SELECIONADO
+        );
+        criarInteresseTeste(
+            comMaisDeUmaInstituicaoSelecionada,
+            criarUsuarioTeste(TipoPerfil.INSTITUICAO),
             StatusInteresse.SELECIONADO
         );
 
@@ -2589,7 +2633,8 @@ class DoarbemApiApplicationTests {
                 .header("Authorization", "Bearer " + gerarToken(doador)))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.content[0].podeAvaliar").value(true))
-            .andExpect(jsonPath("$.content[1].podeAvaliar").value(false));
+            .andExpect(jsonPath("$.content[1].podeAvaliar").value(false))
+            .andExpect(jsonPath("$.content[2].podeAvaliar").value(false));
     }
 
     @Test
@@ -2714,6 +2759,10 @@ class DoarbemApiApplicationTests {
             doador,
             StatusDoacao.FINALIZADA
         );
+        DoacaoModel comMaisDeUmaInstituicaoSelecionada = criarDoacaoTeste(
+            doador,
+            StatusDoacao.FINALIZADA
+        );
 
         criarInteresseTeste(
             elegivel,
@@ -2723,6 +2772,16 @@ class DoarbemApiApplicationTests {
         criarInteresseTeste(
             jaAvaliada,
             instituicao,
+            StatusInteresse.SELECIONADO
+        );
+        criarInteresseTeste(
+            comMaisDeUmaInstituicaoSelecionada,
+            instituicao,
+            StatusInteresse.SELECIONADO
+        );
+        criarInteresseTeste(
+            comMaisDeUmaInstituicaoSelecionada,
+            criarUsuarioTeste(TipoPerfil.INSTITUICAO),
             StatusInteresse.SELECIONADO
         );
 
@@ -2738,7 +2797,8 @@ class DoarbemApiApplicationTests {
                 .header("Authorization", "Bearer " + gerarToken(instituicao)))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.content[0].podeAvaliar").value(true))
-            .andExpect(jsonPath("$.content[1].podeAvaliar").value(false));
+            .andExpect(jsonPath("$.content[1].podeAvaliar").value(false))
+            .andExpect(jsonPath("$.content[2].podeAvaliar").value(false));
     }
 
     @Test

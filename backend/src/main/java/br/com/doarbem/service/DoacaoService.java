@@ -341,6 +341,7 @@ public class DoacaoService {
             .toList();
 
         Map<Long, Long> quantidadesInteresses = new HashMap<>();
+        Map<Long, Long> quantidadesInteressesSelecionados = new HashMap<>();
         Map<Long, InstituicaoSelecionadaDTO> instituicoesSelecionadas =
             new HashMap<>();
         Set<Long> doacoesJaAvaliadas = new HashSet<>();
@@ -350,6 +351,14 @@ public class DoacaoService {
                 doacaoIds,
                 List.of(StatusInteresse.PENDENTE)
             ).forEach(item -> quantidadesInteresses.put(
+                item.getDoacaoId(),
+                item.getQuantidadeInteresses()
+            ));
+
+            interesseRepository.contarInteressesPorDoacaoIds(
+                doacaoIds,
+                List.of(StatusInteresse.SELECIONADO)
+            ).forEach(item -> quantidadesInteressesSelecionados.put(
                 item.getDoacaoId(),
                 item.getQuantidadeInteresses()
             ));
@@ -399,8 +408,13 @@ public class DoacaoService {
             doacao.getCriadoEm(),
             doacao.getAtualizadoEm(),
             instituicoesSelecionadas.get(doacao.getId()),
-            quantidadesInteresses.getOrDefault(doacao.getId(), 0L),
+            instituicoesSelecionadas.containsKey(doacao.getId())
+                ? null
+                : quantidadesInteresses.getOrDefault(doacao.getId(), 0L),
             doacao.getStatus() == StatusDoacao.FINALIZADA
+                && quantidadesInteressesSelecionados.getOrDefault(
+                    doacao.getId(), 0L
+                ) == 1L
                 && !doacoesJaAvaliadas.contains(doacao.getId())
         ));
     }

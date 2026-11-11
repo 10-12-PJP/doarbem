@@ -1,6 +1,7 @@
 package br.com.doarbem.service;
 
 import java.time.LocalDateTime;
+import java.util.HashMap;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -434,11 +435,25 @@ public class InteresseService {
                 doacaoIdsElegiveis
             );
 
+        Map<Long, Long> quantidadesSelecionadosPorDoacao = new HashMap<>();
+        if (!doacaoIdsElegiveis.isEmpty()) {
+            interesseRepository.contarInteressesPorDoacaoIds(
+                doacaoIdsElegiveis,
+                List.of(StatusInteresse.SELECIONADO)
+            ).forEach(item -> quantidadesSelecionadosPorDoacao.put(
+                item.getDoacaoId(),
+                item.getQuantidadeInteresses()
+            ));
+        }
+
         return interesses.map(interesse -> {
             DoacaoModel doacao = interesse.getDoacao();
             boolean podeAvaliar =
                 interesse.getStatus() == StatusInteresse.SELECIONADO
                     && doacao.getStatus() == StatusDoacao.FINALIZADA
+                    && quantidadesSelecionadosPorDoacao.getOrDefault(
+                        doacao.getId(), 0L
+                    ) == 1L
                     && !doacaoIdsAvaliadas.contains(doacao.getId());
 
             return new HistoricoInteresseResponseDTO(
