@@ -2432,6 +2432,12 @@ class DoarbemApiApplicationTests {
     }
 
     @Test
+    void deveExigirAutenticacaoParaHistoricoDeDoacoes() throws Exception {
+        mockMvc.perform(get("/api/doacoes/minhas"))
+            .andExpect(status().isUnauthorized());
+    }
+
+    @Test
     void deveFiltrarHistoricoDoDoadorPorStatus() throws Exception {
         UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
 
@@ -2624,6 +2630,12 @@ class DoarbemApiApplicationTests {
             .andExpect(jsonPath("$.content[0].email").doesNotExist())
             .andExpect(jsonPath("$.content[0].telefone").doesNotExist())
             .andExpect(jsonPath("$.content[0].documento").doesNotExist());
+    }
+
+    @Test
+    void deveExigirAutenticacaoParaHistoricoDeInteresses() throws Exception {
+        mockMvc.perform(get("/api/interesses/meus"))
+            .andExpect(status().isUnauthorized());
     }
 
     @Test
