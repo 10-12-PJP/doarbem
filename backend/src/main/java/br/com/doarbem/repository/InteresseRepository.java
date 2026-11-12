@@ -69,5 +69,12 @@ public interface InteresseRepository
 
     Optional<InteresseModel> findByDoacao_IdAndInstituicao_Id(
             Long doacaoId,
-            Long instituicaoId);            
+            Long instituicaoId);
+
+    long countByInstituicao_Id(Long instituicaoId);
+
+    long countByInstituicao_IdAndStatus(
+        Long instituicaoId,
+        StatusInteresse status
+    );
 }

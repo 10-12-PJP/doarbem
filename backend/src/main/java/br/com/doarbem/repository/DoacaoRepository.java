@@ -1,5 +1,6 @@
 package br.com.doarbem.repository;
 
+import java.util.Collection;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -26,4 +27,11 @@ public interface DoacaoRepository extends JpaRepository<DoacaoModel, Long>,
 
     @EntityGraph(attributePaths = "doador")
     Optional<DoacaoModel> findById(Long id);
+
+    long countByDoador_IdAndStatusIn(
+        Long doadorId,
+        Collection<StatusDoacao> statuses
+    );
+
+    long countByDoador_IdAndStatus(Long doadorId, StatusDoacao status);
 }
