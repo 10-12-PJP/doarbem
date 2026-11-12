@@ -107,7 +107,7 @@ Contas inativas não poderão entrar. A mensagem de credenciais inválidas não 
 
 O usuário poderá alterar nome ou razão social, telefone e e-mail. O novo e-mail deverá continuar único. CPF/CNPJ, perfil, reputação e situação não poderão ser alterados pelo usuário.
 
-A alteração de senha exigirá a senha atual. O usuário poderá desativar a própria conta, mas deverá antes encerrar doações disponíveis e negociações ativas. Interesses pendentes da Instituição serão cancelados e o histórico será preservado.
+A alteração de senha exigirá a senha atual. O usuário poderá desativar a própria conta. A desativação encerrará automaticamente as operações ativas relacionadas. Doações e Interesses pendentes passarão para cancelados e o histórico será preservado.
 
 ## RF04 — Cadastro de doações e imagens
 
