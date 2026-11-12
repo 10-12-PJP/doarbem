@@ -12,6 +12,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 
 import java.time.Instant;
 import java.time.LocalDateTime;
@@ -2528,4 +2529,170 @@ class DoarbemApiApplicationTests {
                         claims))
                 .getTokenValue();
     }
+
+
+    //Confirma que a desativação do doador cancela doações abertas e interesses ativos vinculados a elas
+    @Test
+void deveDesativarDoadorECancelarDoacoesEInteressesAtivos()
+        throws Exception {
+
+    UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+    UsuarioModel instituicao = criarUsuarioTeste(TipoPerfil.INSTITUICAO);
+
+    DoacaoModel doacaoDisponivel = criarDoacaoInteresseTeste(
+            doador,
+            StatusDoacao.DISPONIVEL);
+
+    DoacaoModel doacaoEmNegociacao = criarDoacaoInteresseTeste(
+            doador,
+            StatusDoacao.EM_NEGOCIACAO);
+
+    InteresseModel interessePendente = criarInteresseTeste(
+            doacaoDisponivel,
+            instituicao,
+            StatusInteresse.PENDENTE);
+
+    InteresseModel interesseSelecionado = criarInteresseTeste(
+            doacaoEmNegociacao,
+            instituicao,
+            StatusInteresse.SELECIONADO);
+
+    mockMvc.perform(delete("/api/usuarios/meu-perfil")
+            .header("Authorization", "Bearer " + gerarToken(doador)))
+            .andExpect(status().isNoContent());
+
+    usuarioRepository.flush();
+    doacaoRepository.flush();
+    interesseRepository.flush();
+
+    assertEquals(
+            SituacaoUsuario.INATIVA,
+            usuarioRepository.findById(doador.getId()).orElseThrow()
+                    .getSituacao());
+
+    assertEquals(
+            StatusDoacao.CANCELADA,
+            doacaoRepository.findById(doacaoDisponivel.getId()).orElseThrow()
+                    .getStatus());
+
+    assertEquals(
+            StatusDoacao.CANCELADA,
+            doacaoRepository.findById(doacaoEmNegociacao.getId()).orElseThrow()
+                    .getStatus());
+
+    assertEquals(
+            StatusInteresse.CANCELADO,
+            interesseRepository.findById(interessePendente.getId()).orElseThrow()
+                    .getStatus());
+
+    assertEquals(
+            StatusInteresse.CANCELADO,
+            interesseRepository.findById(interesseSelecionado.getId())
+                    .orElseThrow()
+                    .getStatus());
+}
+
+// Confirma que a desativação da instituição cancela interesses pendentes, encerra negociação ativa e preserva os registros já finalizados.
+@Test
+void deveDesativarInstituicaoECancelarInteressesAtivos()
+        throws Exception {
+
+    UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+    UsuarioModel instituicao = criarUsuarioTeste(TipoPerfil.INSTITUICAO);
+
+    DoacaoModel doacaoDisponivel = criarDoacaoInteresseTeste(
+            doador,
+            StatusDoacao.DISPONIVEL);
+
+    DoacaoModel doacaoEmNegociacao = criarDoacaoInteresseTeste(
+            doador,
+            StatusDoacao.EM_NEGOCIACAO);
+
+    DoacaoModel doacaoFinalizada = criarDoacaoInteresseTeste(
+            doador,
+            StatusDoacao.FINALIZADA);
+
+    InteresseModel interessePendente = criarInteresseTeste(
+            doacaoDisponivel,
+            instituicao,
+            StatusInteresse.PENDENTE);
+
+    InteresseModel interesseSelecionado = criarInteresseTeste(
+            doacaoEmNegociacao,
+            instituicao,
+            StatusInteresse.SELECIONADO);
+
+    // Histórico: não pode ser alterado pela desativação.
+    InteresseModel interesseHistorico = criarInteresseTeste(
+            doacaoFinalizada,
+            instituicao,
+            StatusInteresse.SELECIONADO);
+
+    mockMvc.perform(delete("/api/usuarios/meu-perfil")
+            .header("Authorization", "Bearer " + gerarToken(instituicao)))
+            .andExpect(status().isNoContent());
+
+    usuarioRepository.flush();
+    doacaoRepository.flush();
+    interesseRepository.flush();
+
+    assertEquals(
+            SituacaoUsuario.INATIVA,
+            usuarioRepository.findById(instituicao.getId()).orElseThrow()
+                    .getSituacao());
+
+    assertEquals(
+            StatusInteresse.CANCELADO,
+            interesseRepository.findById(interessePendente.getId()).orElseThrow()
+                    .getStatus());
+
+    assertEquals(
+            StatusInteresse.CANCELADO,
+            interesseRepository.findById(interesseSelecionado.getId())
+                    .orElseThrow()
+                    .getStatus());
+
+    // A negociação foi encerrada e a doação voltou a ficar disponível.
+    assertEquals(
+            StatusDoacao.DISPONIVEL,
+            doacaoRepository.findById(doacaoEmNegociacao.getId()).orElseThrow()
+                    .getStatus());
+
+    // O histórico permanece intacto.
+    assertEquals(
+            StatusDoacao.FINALIZADA,
+            doacaoRepository.findById(doacaoFinalizada.getId()).orElseThrow()
+                    .getStatus());
+
+    assertEquals(
+            StatusInteresse.SELECIONADO,
+            interesseRepository.findById(interesseHistorico.getId()).orElseThrow()
+                    .getStatus());
+}
+
+// Confirma que um token emitido antes da desativação deixa de ser aceito logo após a conta ficar inativa.
+@Test
+void deveRejeitarJwtValidoAposDesativacaoDaConta()
+        throws Exception {
+
+    UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+    String token = gerarToken(doador);
+
+    mockMvc.perform(delete("/api/usuarios/meu-perfil")
+            .header("Authorization", "Bearer " + token))
+            .andExpect(status().isNoContent());
+
+    usuarioRepository.flush();
+
+    mockMvc.perform(get("/api/usuarios/meu-perfil")
+            .header("Authorization", "Bearer " + token))
+            .andExpect(status().isUnauthorized());
+}
+
+//Confirma que uma pessoa sem autenticação não pode desativar uma conta.
+@Test
+void deveExigirAutenticacaoParaDesativarConta() throws Exception {
+    mockMvc.perform(delete("/api/usuarios/meu-perfil"))
+            .andExpect(status().isUnauthorized());
+}
 }

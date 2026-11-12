@@ -2,6 +2,7 @@ package br.com.doarbem.service;
 
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Locale;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -12,13 +13,19 @@ import br.com.doarbem.dto.CadastroRequestDTO;
 import br.com.doarbem.dto.UsuarioPerfilResponseDTO;
 import br.com.doarbem.model.TipoPerfil;
 import br.com.doarbem.model.UsuarioModel;
+import br.com.doarbem.repository.DoacaoRepository;
+import br.com.doarbem.repository.InteresseRepository;
 import br.com.doarbem.repository.UsuarioRepository;
 import br.com.doarbem.validation.DocumentoValidator;
 import br.com.doarbem.dto.AlterarSenhaRequestDTO;
 import br.com.doarbem.dto.AtualizarPerfilRequestDTO;
 import br.com.doarbem.exception.ConflitoException;
 import br.com.doarbem.exception.RecursoNaoEncontradoException;
+import br.com.doarbem.model.DoacaoModel;
+import br.com.doarbem.model.InteresseModel;
 import br.com.doarbem.model.SituacaoUsuario;
+import br.com.doarbem.model.StatusDoacao;
+import br.com.doarbem.model.StatusInteresse;
 
 @Service 
 public class UsuarioService {
@@ -27,14 +34,21 @@ public class UsuarioService {
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
     private final AvaliacaoService avaliacaoService;
+    private final DoacaoRepository doacaoRepository;
+    private final InteresseRepository interesseRepository;
+
 
     public UsuarioService(
             UsuarioRepository usuarioRepository,
             PasswordEncoder passwordEncoder,
-            AvaliacaoService avaliacaoService) {
+            AvaliacaoService avaliacaoService,
+            DoacaoRepository doacaoRepository,
+            InteresseRepository interesseRepository) {
         this.usuarioRepository = usuarioRepository;
         this.passwordEncoder = passwordEncoder;
         this.avaliacaoService = avaliacaoService;
+        this.doacaoRepository = doacaoRepository;
+        this.interesseRepository = interesseRepository;
     }
 
     @Transactional
@@ -222,7 +236,79 @@ public UsuarioPerfilResponseDTO atualizarMeuPerfil(
         usuarioRepository.save(usuario);
     }
 
-    
+    @Transactional
+    public void desativarMinhaConta(Long usuarioId) {
+        UsuarioModel usuario = usuarioRepository.findById(usuarioId)
+            .orElseThrow(() -> new RecursoNaoEncontradoException(
+                "Usuário não encontrado."
+            ));
+
+        if (usuario.getSituacao() == SituacaoUsuario.INATIVA) {
+            throw new ConflitoException("A conta já está inativa.");
+        }
+
+        if (usuario.getTipoPerfil() == TipoPerfil.DOADOR) {
+            List<DoacaoModel> doacoesAtivas = doacaoRepository.findByDoador_IdAndStatusIn(
+                usuarioId,
+                List.of(StatusDoacao.DISPONIVEL, StatusDoacao.EM_NEGOCIACAO)
+            );
+
+            for (DoacaoModel doacao : doacoesAtivas) {
+                List<InteresseModel> interessesAtivos = interesseRepository.findByDoacao_IdAndStatusInOrderByManifestadoEmAsc(
+                    doacao.getId(),
+                    List.of(StatusInteresse.PENDENTE,
+                        StatusInteresse.SELECIONADO
+                    )
+                );
+
+                interessesAtivos.forEach(interesse -> 
+                    interesse.setStatus(StatusInteresse.CANCELADO) // Cancela interesses de instituições vinculados à doação do doador, pois a doação será cancelada
+                );
+
+                interesseRepository.saveAll(interessesAtivos);
+
+                doacao.setStatus(StatusDoacao.CANCELADA);
+            }
+
+            doacaoRepository.saveAll(doacoesAtivas);
+        }
+
+        if (usuario.getTipoPerfil() == TipoPerfil.INSTITUICAO) {
+            List<InteresseModel> interessesPendentes = interesseRepository.findByInstituicao_IdAndStatus(
+                usuarioId,
+                StatusInteresse.PENDENTE
+            );
+
+            interessesPendentes.forEach(interesse -> 
+                interesse.setStatus(StatusInteresse.CANCELADO) // Cancela interesses pendentes da instituição, pois a conta será desativada
+            );
+
+            interesseRepository.saveAll(interessesPendentes);
+
+            List<InteresseModel> interessesSelecionados = interesseRepository.findByInstituicao_IdAndStatus(
+                usuarioId,
+                StatusInteresse.SELECIONADO
+            );
+
+            for(InteresseModel interesse : interessesSelecionados) {
+                DoacaoModel doacao = interesse.getDoacao();
+
+                if(doacao.getStatus() == StatusDoacao.EM_NEGOCIACAO) {
+                    interesse.setStatus(StatusInteresse.CANCELADO); // Cancela interesses selecionados da instituição, pois a conta será desativada
+
+                    doacao.setStatus(StatusDoacao.DISPONIVEL);
+
+                    doacaoRepository.save(doacao);
+                }
+            }
+        
+            interesseRepository.saveAll(interessesSelecionados);
+        }
+        
+        usuario.setSituacao(SituacaoUsuario.INATIVA);
+        usuarioRepository.save(usuario);
+    }
+
     private UsuarioModel buscarUsuarioAtivoPorId(long usuarioId) {
     UsuarioModel usuario = usuarioRepository.findById(usuarioId)
         .orElseThrow(() -> new RecursoNaoEncontradoException(
