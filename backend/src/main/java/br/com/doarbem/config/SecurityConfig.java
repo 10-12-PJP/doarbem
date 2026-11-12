@@ -74,6 +74,8 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/doacoes").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/doacoes/*/interesses").authenticated()
                 .requestMatchers(HttpMethod.GET, "/api/doacoes/*/contato").authenticated()
+                .requestMatchers(HttpMethod.GET, "/api/doacoes/minhas").authenticated()
+                .requestMatchers(HttpMethod.GET, "/api/interesses/meus").authenticated()
                 .requestMatchers(HttpMethod.GET, "/api/doacoes/**").permitAll()
                 .anyRequest().authenticated()
             )

@@ -7,24 +7,21 @@
 3. Requisitos funcionais
 4. Requisitos não funcionais
 5. Regras de negócio
-6. Diagramas
-7. Especificação dos casos de uso
-8. Matriz de permissões
-9. Glossário e valores controlados
+6. Especificação dos casos de uso
+7. Matriz de permissões
+8. Glossário e valores controlados
 
-# CAPÍTULO 1 — DESCRIÇÃO DO PROJETO
+# CAPÍTULO 1 - DESCRIÇÃO DO PROJETO
 
 ## 1.1 Descrição geral
 
 O DoarBem é uma plataforma web destinada à divulgação e à intermediação de doações entre pessoas doadoras e organizações que necessitam de recursos, como ONGs, instituições e entidades. A plataforma centraliza informações sobre itens disponíveis e facilita o encontro entre o doador e uma instituição interessada.
 
-Visitantes podem consultar as doações sem criar uma conta. Doadores podem publicar itens e acompanhar interesses. Instituições podem localizar doações e manifestar interesse. O doador escolhe uma instituição, e os contatos são liberados somente aos dois participantes selecionados.
-
-O sistema controla os estados da doação, mantém históricos, apresenta notificações internas, permite avaliações depois da conclusão e oferece moderação administrativa.
+Visitantes podem consultar as doações sem criar uma conta. Doadores podem publicar itens e acompanhar interesses. Instituições podem localizar doações e manifestar interesse. O doador escolhe uma instituição e os contatos são liberados para ambos, após a conclusão positiva da doação o sistema permite ambos se avaliarem.
 
 ## 1.2 Objetivos
 
-- Facilitar a divulgação de itens disponíveis.
+- Facilitar a divulgação de doações disponíveis.
 - Aproximar doadores de instituições.
 - Centralizar buscas, interesses e acompanhamento.
 - Proteger os dados pessoais durante a negociação.
@@ -43,35 +40,33 @@ O sistema controla os estados da doação, mantém históricos, apresenta notifi
 7. Uma negociação malsucedida pode devolver a doação para disponível.
 8. Depois da entrega, o Doador finaliza a doação.
 9. Os participantes podem se avaliar.
-10. O Administrador pode moderar usuários, doações e avaliações.
 
 ## 1.4 Escopo do MVP
 
 1. Cadastro de doadores e instituições.
 2. Login, logout e autenticação por token.
-3. Consulta, edição e desativação do próprio perfil.
-4. Recuperação de senha por e-mail.
-5. Catálogo público, pesquisa, filtros, ordenação e paginação.
-6. Detalhes públicos da doação.
-7. Cadastro, edição, imagens e cancelamento de doações.
-8. Manifestação e cancelamento de interesse.
-9. Seleção de uma Instituição e liberação protegida dos contatos.
-10. Encerramento e finalização da negociação.
-11. Histórico e notificações internas.
-12. Avaliações e reputação.
-13. Administração e moderação básica.
-14. Termos de Uso e Política de Privacidade.
+3. Consulta, edição e desativação da própria conta.
+4. Catálogo público, pesquisa, filtros, ordenação e paginação.
+5. Detalhes públicos da doação.
+6. Cadastro, edição e cancelamento de doações.
+7. Manifestação e cancelamento de interesse.
+8. Seleção de uma Instituição e liberação protegida dos contatos.
+9. Encerramento e finalização da negociação.
+10. Histórico de doações e interesses.
+11. Avaliações e reputação.
+12. Visão geral/dashboard
 
 ## 1.5 Fora do escopo do MVP
 
 - Favoritos, chat, geolocalização e mapas.
-- Denúncias e relatórios administrativos avançados.
+- Upload de imagens.
+- Administração, moderação, denúncias, relatórios e histórico administrativos.
 - Aprovação documental de instituições.
-- Notificações em tempo real.
-- E-mails, exceto recuperação de senha.
+- Notificações internas.
+- E-mails e recuperação de senha.
 - Refresh token e opção “Lembrar de mim”.
 
-# CAPÍTULO 2 — DESCRIÇÃO DOS USUÁRIOS
+# CAPÍTULO 2 - DESCRIÇÃO DOS USUÁRIOS
 
 ## 2.1 Visitante
 
@@ -79,188 +74,171 @@ Pode consultar, pesquisar, filtrar e visualizar detalhes públicos. Não pode pu
 
 ## 2.2 Doador
 
-Pode gerenciar seu perfil, publicar e administrar suas doações, consultar interessados, selecionar uma Instituição, acessar o contato da selecionada, encerrar negociações, finalizar ou cancelar doações, consultar o histórico e avaliar. O perfil será DOADOR;
+Pode ver e gerenciar seu perfil, desativar sua conta, publicar e administrar suas doações, consultar interessados, selecionar uma Instituição, acessar o contato da selecionada, encerrar negociações, finalizar ou cancelar doações, consultar o histórico e avaliar. O perfil será DOADOR.
 
 ## 2.3 Instituição
 
-Representa ONG, instituição ou entidade. Pode gerenciar seu perfil, consultar doações, manifestar ou cancelar interesse, acessar o contato do Doador quando selecionada, consultar o histórico e avaliar. O perfil será INSTITUICAO.
+Representa ONG, instituição ou entidade. Pode ver e gerenciar seu perfil, desativar sua conta, consultar doações, manifestar ou cancelar interesse, acessar o contato do Doador quando selecionada, consultar o histórico e avaliar. O perfil será INSTITUICAO.
 
-## 2.4 Administrador
+## 2.4 Administrador (Fora do MVP)
 
-Pode pesquisar usuários, desativar ou reativar contas, moderar doações, ocultar avaliações e registrar motivos. Não pode acessar senhas, hashes ou tokens, nem editar conteúdo em nome de outro usuário. O perfil ADMIN não estará no cadastro público.
+O perfil ADMIN é previsto no modelo do sistema, mas não possui funcionalidades disponíveis nesta versão. As operações de administração e moderação serão implementadas em uma versão futura.
 
-# CAPÍTULO 3 — REQUISITOS FUNCIONAIS
+# CAPÍTULO 3 - REQUISITOS FUNCIONAIS
 
-## RF01 — Cadastro de usuários
+## RF01 - Cadastro de usuários
 
-O sistema deve permitir o cadastro público de Doador e Instituição. O Doador informará nome, CPF, telefone, e-mail, senha e confirmação. A Instituição informará razão social, CNPJ, telefone, e-mail, senha e confirmação.
+O sistema deve permitir o cadastro público de Doador e Instituição. O formulário solicitará nome, documento (CPF ou CNPJ), telefone, e-mail, senha e confirmação da senha. A interface validará se a senha e sua confirmação coincidem; o backend receberá apenas a senha. O perfil será definido pelo tipo de documento válido: CPF para Doador e CNPJ para Instituição. Para ambos os perfis, o backend armazenará o nome no campo nome.
 
-O sistema validará os dados, impedirá duplicidade de e-mail e CPF/CNPJ, exigirá aceite dos Termos de Uso e da Política de Privacidade e criará a conta como ativa. Data e versão dos termos serão registradas. Administrador não poderá ser criado pelo cadastro público. Não haverá aprovação documental de instituições no MVP.
+O sistema validará o documento, impedirá a duplicidade de e-mail e CPF/CNPJ e normalizará e-mail e documento antes de armazená-los. A senha deverá ter de 8 a 72 caracteres, com pelo menos uma letra, um número e um caractere especial. O cadastro exigirá o aceite conjunto dos Termos de Uso e da Política de Privacidade e criará a conta como ativa. O sistema registrará a data do aceite e a versão vigente dos termos. Administrador não poderá ser criado pelo cadastro público.
 
-## RF02 — Login e logout
+## RF02 - Login e logout
 
-O sistema deve permitir autenticação por e-mail e senha, emitir JWT válido por 60 minutos e disponibilizar as funções do perfil.
+O sistema deve autenticar usuários por e-mail e senha. O e-mail será normalizado antes da busca. Contas inativas não poderão entrar, e mensagens de falha de autenticação não revelarão se o e-mail está cadastrado. Em caso de sucesso, o sistema emitirá um JWT com a identificação e o perfil do usuário, válido por 60 minutos.
 
-Contas inativas não poderão entrar. A mensagem de credenciais inválidas não revelará se o e-mail existe. No logout, o frontend removerá o token e redirecionará o usuário. “Lembrar de mim” não fará parte do MVP.
-
-## RF03 — Gerenciamento de perfil
-
-O usuário poderá alterar nome ou razão social, telefone e e-mail. O novo e-mail deverá continuar único. CPF/CNPJ, perfil, reputação e situação não poderão ser alterados pelo usuário.
+No logout, o frontend removerá o token armazenado no navegador e redirecionará o usuário para a tela de login. O backend não possui endpoint de logout nem invalida o token emitido; portanto, um token que ainda esteja válido continuará aceito até expirar.
 
 A alteração de senha exigirá a senha atual. O usuário poderá desativar a própria conta. A desativação encerrará automaticamente as operações ativas relacionadas. Doações e Interesses pendentes passarão para cancelados e o histórico será preservado.
 
-## RF04 — Cadastro de doações e imagens
+O usuário poderá consultar seu próprio perfil e atualizar nome, telefone e e-mail. O e-mail deverá ser único. Documento, perfil, reputação e situação não poderão ser alterados pela operação de edição do perfil. A desativação da própria conta será uma operação separada.
 
-Somente um Doador autenticado poderá publicar. Informará título, categoria, descrição, estado, cidade e bairro. Quantidade e unidade não serão campos; poderão ser informadas na descrição.
+Para alterar a senha, o usuário deverá informar a senha atual, a nova senha e a confirmação da nova senha. O sistema validará a senha atual, a igualdade entre a nova senha e sua confirmação e os requisitos da nova senha: de 8 a 72 caracteres, com pelo menos uma letra, um número e um caractere especial.
 
-Serão aceitas até cinco imagens opcionais em JPG, PNG ou WEBP, com até 5 MB cada. A doação será associada ao Doador e receberá identificador, datas de publicação e atualização e estado DISPONIVEL.
+O Doador deverá cancelar suas doações disponíveis e encerrar suas negociações ativas antes de desativar a conta. Ao desativar a conta de uma Instituição, seus interesses pendentes serão cancelados. O histórico será preservado. Contas desativadas não poderão ser reativadas no MVP.
 
-Os arquivos ficarão no diretório configurado pelo backend, enquanto o banco guardará metadados e caminhos. Sem imagens, o frontend usará uma imagem padrão.
+## RF04 - Cadastro de doações
 
-## RF05 — Consulta pública de doações
+Somente um Doador autenticado poderá cadastrar uma doação. Deverá informar título, categoria, descrição, estado (sigla válida), cidade e bairro. Título, categoria, descrição e localização serão obrigatórios; título deverá ter de 5 a 80 caracteres, descrição de 20 a 600 caracteres, e cidade e bairro até 100 caracteres cada.
 
-Visitantes e usuários autenticados poderão consultar doações DISPONIVEIS. Serão apresentados título, categoria, descrição, imagens, bairro, cidade, estado, data, nome e reputação do Doador.
+A doação será associada ao Doador autenticado e receberá identificador, datas de criação e atualização e status inicial DISPONIVEL.
 
-CPF, CNPJ, telefone e e-mail não serão públicos. Doações em negociação, finalizadas ou canceladas aparecerão somente em áreas autorizadas.
+O Doador proprietário poderá editar parcialmente os dados da doação enquanto ela estiver DISPONIVEL. Doações em negociação, finalizadas ou canceladas não poderão ser editadas.
 
-## RF06 — Pesquisa, filtros, ordenação e paginação
+## RF05 - Consulta pública de doações
 
-O sistema permitirá pesquisa textual por título e descrição sem diferenciar maiúsculas de minúsculas. Cidade e bairro serão filtros próprios, informados por texto; estado será selecionado em uma lista.
+Visitantes e usuários autenticados poderão consultar doações com status DISPONIVEL. A listagem apresentará título, nome do Doador, categoria, descrição, bairro, cidade, estado, status e datas de criação e atualização. O detalhe da doação apresentará esses dados e a reputação do Doador. Imagens não serão exibidas no MVP.
 
-Os filtros serão categoria, estado, cidade e bairro e poderão ser combinados ou limpos. A ordenação oferecerá mais recentes, como padrão, e mais antigas. Cada página terá até 12 resultados. Sem resultados, será exibida uma mensagem adequada.
+CPF, CNPJ, telefone e e-mail não serão apresentados. Doações em negociação, finalizadas ou canceladas não serão exibidas na consulta pública; poderão ser consultadas por usuários autorizados nos históricos.
 
-## RF07 — Interesse em doação
+## RF06 - Pesquisa, filtros, ordenação e paginação
 
-Somente uma Instituição autenticada poderá demonstrar interesse em doação DISPONIVEL. O interesse começará como PENDENTE.
+O catálogo permitirá pesquisar doações disponíveis por trechos do título ou da descrição, sem diferenciar maiúsculas de minúsculas. Também permitirá filtrar por categoria, estado, cidade e bairro. Cidade e bairro serão comparados pelo valor completo, sem diferenciar maiúsculas de minúsculas; o estado será informado por sua sigla. Os filtros poderão ser combinados ou removidos.
 
-Uma Instituição não poderá possuir dois interesses ativos na mesma doação e poderá cancelar seu interesse pendente. Somente o Doador proprietário verá os interessados. Antes da seleção, serão apresentados razão social, reputação e data do interesse, sem telefone ou e-mail.
+Os resultados serão ordenados pela data de criação: mais recentes primeiro por padrão, ou mais antigas quando solicitado. A consulta será paginada, com página inicial 0 e até 12 resultados por página. Serão exibidas apenas doações com status DISPONIVEL. Quando não houver resultados, a interface apresentará uma mensagem adequada.
 
-## RF08 — Seleção e contato
+## RF07 - Interesse em doação
 
-Somente o Doador proprietário poderá selecionar uma Instituição interessada. A doação passará para EM_NEGOCIACAO, o interesse escolhido para SELECIONADO e novos interesses serão bloqueados.
+Somente uma Instituição autenticada e ativa poderá manifestar interesse em uma doação DISPONIVEL. O interesse será registrado como PENDENTE. Uma Instituição não poderá manter mais de um interesse ativo na mesma doação e poderá cancelar o próprio interesse enquanto estiver PENDENTE. Se cancelar e depois manifestar interesse novamente, com a doação ainda disponível, o interesse será reativado como PENDENTE.
 
-Telefone e e-mail serão liberados somente entre o Doador e a Instituição selecionada. CPF e CNPJ nunca serão meios de contato. O endereço exato não será armazenado; a retirada será combinada fora da plataforma.
+Somente o Doador proprietário poderá consultar os interessados de sua doação. A lista apresentará nome da Instituição, status e data de manifestação, além de sua reputação. Não serão apresentados documento, telefone ou e-mail.
 
-## RF09 — Gerenciamento do fluxo da doação
+## RF08 - Seleção e contato
 
-O sistema controlará os estados DISPONIVEL, EM_NEGOCIACAO, FINALIZADA e CANCELADA.
+Somente o Doador proprietário poderá selecionar uma Instituição cujo interesse esteja PENDENTE, enquanto a doação estiver DISPONIVEL. A seleção alterará a doação para EM_NEGOCIACAO e o interesse escolhido para SELECIONADO. Enquanto a doação estiver em negociação, não será possível manifestar novos interesses.
 
-O Doador proprietário poderá selecionar uma Instituição, encerrar negociação malsucedida, finalizar ou cancelar. Ao encerrar negociação malsucedida, o interesse selecionado será cancelado, os demais continuarão pendentes e a doação voltará a DISPONIVEL.
+Durante a negociação, o Doador e a Instituição selecionada poderão consultar, por meio de acesso autenticado, o nome, o e-mail e o telefone um do outro. Nenhum outro usuário poderá acessar esses dados. CPF e CNPJ não serão apresentados como meios de contato. O sistema armazenará apenas bairro, cidade e estado; o endereço exato e a retirada serão combinados fora da plataforma.
 
-Ao finalizar, interesses pendentes se tornarão NAO_SELECIONADO. Ao cancelar, todos os interesses ativos serão encerrados. Doações não serão excluídas fisicamente. O Administrador poderá cancelar por moderação, registrando o motivo.
+## RF09 - Gerenciamento do fluxo da doação
 
-## RF10 — Histórico
+O sistema controlará os status DISPONIVEL, EM_NEGOCIACAO, FINALIZADA e CANCELADA.
 
-O Doador consultará título, datas, estado e Instituição selecionada em suas doações. A Instituição consultará a doação, data e situação do interesse e estado da doação. A avaliação será oferecida quando permitida. Registros finalizados e cancelados permanecerão no histórico.
+Somente o Doador proprietário poderá encerrar a negociação, finalizar ou cancelar a doação. Para encerrar uma negociação malsucedida, a doação deverá estar EM_NEGOCIACAO: o interesse selecionado passará para CANCELADO, os demais interesses PENDENTES continuarão pendentes e a doação voltará para DISPONIVEL.
 
-## RF11 — Avaliações e reputação
+Para finalizar, a doação deverá estar EM_NEGOCIACAO e ter uma Instituição selecionada. A doação passará para FINALIZADA; os interesses pendentes passarão para NAO_SELECIONADO, e o interesse selecionado permanecerá SELECIONADO.
 
-Depois da finalização, o Doador poderá avaliar a Instituição selecionada e a Instituição poderá avaliar o Doador. Cada participante poderá fazer uma única avaliação por doação e não poderá avaliar a si mesmo.
+O Doador poderá cancelar a doação quando estiver DISPONIVEL ou EM_NEGOCIACAO. Ela passará para CANCELADA, e os interesses PENDENTES ou SELECIONADOS passarão para CANCELADO. Doações não serão excluídas fisicamente; permanecerão no histórico.
 
-A nota de 1 a 5 será obrigatória. O comentário será opcional e terá até 500 caracteres. A avaliação não poderá ser editada ou excluída pelo autor no MVP. O Administrador poderá ocultar conteúdo inadequado.
+## RF10 - Histórico
 
-A reputação será a média das avaliações públicas recebidas. Avaliações ocultas não participarão do cálculo. Sem avaliações, o sistema informará essa condição.
+O Doador poderá consultar seu histórico de doações e filtrar os registros pelo status da doação. A Instituição poderá consultar seu histórico de interesses e filtrá-lo pelo status do interesse; o status atual da doação será apresentado, mas não será um filtro.
 
-## RF12 — Notificações internas
+Os históricos serão paginados, com até 12 registros por página, e ordenados do mais recente para o mais antigo. O histórico do Doador apresentará a quantidade de interesses pendentes e, quando houver, a Instituição selecionada. O histórico da Instituição apresentará os dados do interesse e da doação. Ambos indicarão quando o usuário ainda poderá avaliar a doação.
 
-O sistema armazenará notificações de novo interesse, seleção, negociação encerrada, doação finalizada ou cancelada, avaliação recebida, alteração administrativa da conta e moderação da doação.
+Registros finalizados e cancelados permanecerão consultáveis.
 
-Cada notificação terá destinatário, tipo, mensagem, data e hora, situação e referência opcional à doação. Os estados serão NAO_LIDA e LIDA. O usuário poderá marcar uma ou todas como lidas.
+## RF11 - Avaliações e reputação
 
-Não será exigido tempo real. E-mails serão usados somente para recuperação de senha.
+Após a finalização da doação, o Doador e a Instituição selecionada poderão avaliar um ao outro, uma única vez por doação. Somente os participantes poderão avaliar, e não será permitida autoavaliação.
 
-## RF13 — Administração e moderação
+A nota de 1 a 5 será obrigatória, e o comentário será opcional, com até 500 caracteres. No MVP, o autor não poderá editar ou excluir a avaliação.
 
-O Administrador poderá listar, pesquisar e filtrar usuários por perfil e situação, visualizar dados necessários, desativar e reativar contas.
+A reputação será calculada pela média das avaliações visíveis e apresentada com a quantidade de avaliações recebidas. Sem avaliações, não haverá média.
 
-Também poderá pesquisar e filtrar doações por usuário, categoria e estado, visualizar conteúdo e imagens e cancelar publicações. Poderá ocultar avaliações inadequadas.
+## RF12 - Visão geral
 
-Toda moderação registrará administrador, ação, alvo, motivo, data e hora. Os dados permanecerão armazenados. O Administrador não poderá acessar senhas, hashes ou tokens.
+O sistema apresentará a cada usuário um resumo de suas atividades e sua reputação. Para o Doador, mostrará o total de doações publicadas(DISPONIVEIS, EM_NEGOCIACAO ou FINALIZADAS, excluindo CANCELADAS) e o total de doações finalizadas. Para a Instituição, mostrará o total de doações em que manifestou interesse e o total de interesses cujo status atual seja SELECIONADO.
 
-## RF14 — Recuperação de senha
+O total de interesses manifestados contará cada relação entre Instituição e doação uma única vez, mesmo que o interesse seja cancelado e manifestado novamente. Cada usuário visualizará apenas seu próprio resumo.
 
-O sistema permitirá solicitar recuperação por e-mail. A resposta pública será genérica, exista ou não uma conta.
+# CAPÍTULO 4 - REQUISITOS NÃO FUNCIONAIS
 
-Para conta existente, será criado um token aleatório, protegido, de uso único e válido por 30 minutos. Tokens anteriores serão invalidados e um link será enviado. A nova senha seguirá as regras do cadastro. A senha nunca será enviada por e-mail.
+## RNF01 - Segurança
 
-# CAPÍTULO 4 — REQUISITOS NÃO FUNCIONAIS
+O sistema utilizará BCrypt para proteger senhas e JWT com validade de 60 minutos. O backend autenticará usuários e autorizará operações conforme o perfil e a propriedade dos recursos.
 
-## RNF01 — Segurança
+Após o login, o JWT será enviado ao frontend e armazenado no sessionStorage. Senhas, hashes e segredos de assinatura não serão enviados ao cliente; tokens não serão registrados em logs nem incluídos no repositório. O logout removerá o token do armazenamento do navegador, sem invalidação pelo backend antes de seu vencimento.
 
-O sistema utilizará BCrypt para senhas, JWT e autorização no backend por perfil e propriedade. O JWT valerá 60 minutos e ficará no sessionStorage.
+O backend validará os dados recebidos, apresentará mensagens genéricas para falhas de autenticação e não exporá stack traces. Em ambiente publicado, serão usados HTTPS e CORS restrito.
 
-Em ambiente publicado serão usados HTTPS e CORS restrito. Haverá validação no backend, mensagens genéricas de autenticação, proteção de upload e erros sem stack trace. Senhas, tokens e credenciais não poderão ser enviados ao frontend ou incluídos no repositório.
-
-## RNF02 — Disponibilidade
+## RNF02 - Disponibilidade
 
 O sistema permanecerá disponível enquanto seu ambiente estiver em execução, exceto durante manutenções ou indisponibilidade dos serviços utilizados. O projeto acadêmico não assume garantia formal de disponibilidade contínua.
 
-## RNF03 — Desempenho
+## RNF03 - Desempenho
 
-Operações comuns deverão responder em até três segundos nas condições do ambiente de demonstração. Upload e envio de e-mail não entram nesse limite. Listagens serão paginadas, consultas frequentes usarão índices e imagens não serão retornadas como Base64 no JSON.
+Operações comuns deverão responder em até três segundos nas condições do ambiente de demonstração. As listagens serão paginadas.
 
-## RNF04 — Usabilidade
+## RNF04 - Usabilidade
 
 A interface possuirá mensagens claras, campos obrigatórios identificados e estados de carregamento, sucesso, erro, vazio e desabilitado. Ações destrutivas solicitarão confirmação e o padrão visual será preservado.
 
-## RNF05 — Responsividade
+## RNF05 - Responsividade
 
-As páginas funcionarão em celular, tablet e computador. Cabeçalho, menu, formulários, cards, filtros, dashboard, tabelas administrativas, modais e galerias deverão se adaptar.
+As páginas funcionarão em celular, tablet e computador. Cabeçalho, menu, formulários, cards, filtros, dashboard e modais deverão se adaptar.
 
-## RNF06 — Compatibilidade
+## RNF06 - Compatibilidade
 
 As funções principais serão verificadas nas versões atuais de Google Chrome, Microsoft Edge e Mozilla Firefox. Safari será desejável, mas não obrigatório sem ambiente para teste.
 
-## RNF07 — Privacidade e proteção de dados
+## RNF07 - Privacidade e proteção de dados
 
-O sistema adotará princípios básicos inspirados na LGPD, limitando coleta e exposição às finalidades da plataforma. CPF/CNPJ não serão públicos; contatos serão liberados somente aos selecionados; senhas e tokens nunca serão retornados; o aceite dos termos será registrado; a conta poderá ser desativada; e somente bairro, cidade e estado serão armazenados na doação.
+O sistema adotará princípios básicos inspirados na LGPD, limitando a coleta e a exposição de dados às finalidades da plataforma. CPF e CNPJ não serão públicos; telefone e e-mail serão acessíveis somente ao Doador e à Instituição selecionada durante a negociação. Senhas e hashes nunca serão retornados. O JWT será fornecido ao cliente no login e protegido como credencial de acesso. O aceite dos termos será registrado, a conta poderá ser desativada e as doações armazenarão somente bairro, cidade e estado, sem endereço exato
 
-## RNF08 — Manutenibilidade
+## RNF08 - Manutenibilidade
 
-O backend será organizado nas camadas controller, service, repository,
-model, dto, security e exception.
+O backend será organizado nos pacotes controller, service, repository, model, dto, config, validation e exception, conforme suas responsabilidades. O pacote model conterá as entidades JPA e as enumerações do domínio. Configurações de segurança ficarão no pacote config, e validações específicas, no pacote validation.
 
-O pacote model conterá as entidades JPA e as enumerações do domínio.
-Conversões simples entre entidades e DTOs poderão ser realizadas nos
-services ou por métodos específicos nos próprios DTOs, sem a exigência
-de uma camada mapper separada.
+Conversões simples entre entidades e DTOs poderão ser realizadas nos services ou em métodos específicos nos próprios DTOs.
 
-Pacotes adicionais, como config, somente serão criados quando houver uma
-necessidade concreta de configuração que não pertença ao pacote security.
+## RNF09 - Integridade dos dados
 
-Regras de negócio não ficarão nos controllers, entidades JPA não serão
-utilizadas como respostas públicas da API e duplicidade de código deverá
-ser evitada. Frontend, backend e documentação permanecerão organizados.
+A integridade dos dados será assegurada por validações no frontend e no backend, constraints no MySQL e transações nas operações importantes. O banco garantirá unicidade, relacionamentos válidos e regras das avaliações. O backend validará as transições de status e permitirá apenas uma Instituição selecionada por doação.
 
-## RNF09 — Integridade dos dados
-
-A integridade será protegida por validação no frontend, validação obrigatória no backend e constraints no MySQL. O sistema garantirá unicidade, relacionamentos válidos, transições permitidas, apenas uma Instituição selecionada e transações nas operações importantes.
-
-## RNF10 — Acessibilidade básica
+## RNF10 - Acessibilidade básica
 
 O frontend oferecerá navegação por teclado, labels, texto alternativo, ícones decorativos ocultos de leitores de tela, foco visível, contraste legível, mensagens acessíveis e controle básico de foco em modais.
 
-## RNF11 — Configuração e portabilidade
+## RNF11 - Configuração e portabilidade
 
 Credenciais e segredos usarão variáveis de ambiente. O repositório fornecerá exemplos sem valores reais. O README explicará a configuração, e o projeto e o banco de demonstração poderão ser executados em outro computador.
 
-As configurações incluirão conexão do banco, segredo JWT, e-mail e diretório de upload.
+As configurações incluirão a conexão com o banco de dados e o segredo JWT.
 
-## RNF12 — Logs e rastreabilidade
+## RNF12 - Logs e rastreabilidade
 
-O backend registrará inicialização, encerramento, erros inesperados, falhas relevantes de autenticação, ações administrativas e mudanças importantes da doação. Logs não conterão senha, token completo, CPF/CNPJ completo ou dados sensíveis desnecessários.
+O backend registrará eventos técnicos necessários à operação e ao diagnóstico, como inicialização, encerramento, erros inesperados e falhas relevantes de autenticação. Esses logs não constituirão um histórico de transições de status acessível aos usuários. Não deverão conter senhas, tokens completos, CPF/CNPJ completos ou outros dados sensíveis desnecessários.
 
-# CAPÍTULO 5 — REGRAS DE NEGÓCIO
+# CAPÍTULO 5 - REGRAS DE NEGÓCIO
 
-## RN01 — CPF/CNPJ único e válido
+## RN01 - CPF/CNPJ único e válido
 
 Doador utilizará CPF e Instituição utilizará CNPJ. A interface aceitará pontuação, mas o banco armazenará somente números. Os dígitos verificadores serão validados, e um documento não pertencerá a mais de uma conta.
 
-## RN02 — E-mail único
+## RN02 - E-mail único
 
 Um e-mail não pertencerá a mais de uma conta. Será armazenado em minúsculas e sem espaços externos. Sua alteração dependerá da disponibilidade do novo endereço.
 
-## RN03 — Fluxo da doação
+## RN03 - Fluxo da doação
 
 Transições permitidas:
 
@@ -270,75 +248,61 @@ Transições permitidas:
 - DISPONIVEL para CANCELADA.
 - EM_NEGOCIACAO para CANCELADA.
 
-## RN04 — Avaliação
+Cada doação pode ter no máximo uma Instituição selecionada
+
+## RN04 - Avaliação
 
 Somente participantes de uma doação finalizada poderão se avaliar. Será permitida uma avaliação por avaliador e por doação, com nota entre 1 e 5 e comentário opcional. Avaliações ocultas não participarão da reputação.
 
-## RN05 — Interesse
+## RN05 - Interesse
 
-Somente Instituições podem demonstrar interesse em doações disponíveis. Uma Instituição não poderá possuir dois interesses ativos na mesma doação. Os estados serão PENDENTE, SELECIONADO, NAO_SELECIONADO e CANCELADO.
+Somente Instituições podem demonstrar interesse em doações disponíveis. Uma Instituição não poderá possuir dois interesses ativos na mesma doação. Somente interesses PENDENTES podem ser cancelados e um interesse cancelado pode ser reativado se a doação ainda estiver DISPONIVEL. Os estados serão PENDENTE, SELECIONADO, NAO_SELECIONADO e CANCELADO.
 
-## RN06 — Doação finalizada
+## RN06 - Doação finalizada
 
-Não receberá interesses, permanecerá no histórico e permitirá avaliações. Interesses pendentes serão alterados para NAO_SELECIONADO.
+Não receberá interesses, permanecerá no histórico e permitirá avaliações. O interesse selecionado permanece SELECIONADO; os demais pendentes passam a NAO_SELECIONADO.
 
-## RN07 — Exposição pública
+## RN07 - Exposição pública
 
 Somente doações disponíveis serão públicas. Dados de contato, CPF e CNPJ não serão apresentados.
 
-## RN08 — Liberação do contato
+## RN08 - Liberação do contato
 
-Telefone e e-mail serão liberados somente depois da seleção e apenas entre o Doador proprietário e a Instituição selecionada.
+Telefone e e-mail serão liberados durante a negociação e apenas entre o Doador proprietário e a Instituição selecionada.
 
-## RN09 — Negociação malsucedida
+## RN09 - Negociação malsucedida
 
 O interesse selecionado será cancelado, os demais continuarão pendentes e a doação voltará a DISPONIVEL.
 
-## RN10 — Cancelamento e histórico
+## RN10 - Cancelamento e histórico
 
 Doações, interesses e usuários com histórico não serão excluídos fisicamente. Cancelamento ou desativação preservará os relacionamentos.
 
-## RN11 — Imagens
+## RN11 - Situação da conta
 
-Uma doação poderá possuir até cinco imagens opcionais, com até 5 MB cada, em JPG, PNG ou WEBP. O backend validará o tipo real do arquivo.
+Contas serão ATIVA/INATIVA. Contas inativas não poderão entrar ou executar ações protegidas. não haverá reativação no MVP.
 
-## RN12 — Situação da conta
+## RN12 - Aceite dos termos
 
-Contas serão ATIVAS ou INATIVAS. Contas inativas não poderão entrar ou executar ações protegidas. A reativação será administrativa.
+O cadastro dependerá do aceite dos Termos de Uso e da Política de Privacidade. A versão registrada é a vigente definida pelo backend.
 
-## RN13 — Recuperação de senha
+## RN13 - Edição de doação
 
-O token será individual, protegido, válido por 30 minutos e usado uma vez. Uma nova solicitação invalidará tokens anteriores.
+Somente o Doador proprietário poderá editar uma doação, e apenas enquanto ela estiver DISPONIVEL. Doações em negociação, finalizadas ou canceladas não poderão ser editadas.
 
-## RN14 — Moderação
+## RN14 - Edição de perfil
 
-Toda ação registrará administrador, alvo, motivo, data e hora. O Administrador não alterará conteúdo em nome do autor; poderá desativar ou reativar usuários, cancelar doações e ocultar ou reexibir avaliações.
+Somente o usuário autenticado poderá consultar e editar o próprio perfil. A edição permitirá alterar nome, telefone e e-mail, que deverá permanecer único. CPF/CNPJ, perfil, reputação e situação não poderão ser alterados pela edição do perfil. A troca de senha e a desativação da conta serão operações separadas, sujeitas às regras próprias.
 
-## RN15 — Notificações
+## RN15 - Seleção única por doação
 
-Cada notificação pertencerá a um destinatário e terá estado NAO_LIDA ou LIDA. Somente o destinatário poderá consultar e alterar a leitura.
+Cada doação poderá ter, no máximo, uma Instituição com interesse no status SELECIONADO.
 
-## RN16 — Aceite dos termos
-
-O cadastro dependerá do aceite dos Termos de Uso e da Política de Privacidade. Data e versão aceitas serão registradas.
-
-# CAPÍTULO 6 — DIAGRAMAS
-
-Os diagramas serão produzidos na Fase 2, após a aprovação desta documentação.
-
-## 6.1 Diagrama entidade-relacionamento
-
-Deverá considerar inicialmente Usuário, Doação, Imagem da Doação, Interesse, Avaliação, Notificação, Token de Recuperação de Senha e Registro de Moderação.
-
-## 6.2 Diagrama de classes
-
-Deverá representar entidades, enumerações e relacionamentos aprovados. Quantidade e unidade não existirão como atributos da doação.
-
-# CAPÍTULO 7 — ESPECIFICAÇÃO DOS CASOS DE USO
+# CAPÍTULO 6 - ESPECIFICAÇÃO DOS CASOS DE USO
 
 Todos os casos seguem o padrão de ator, objetivo, pré-condições, fluxo principal, exceções, pós-condições e relacionamentos.
 
-## UC01 — Cadastro de usuário
+## UC01 - Cadastro de usuário
 
 **Ator:** Visitante.
 
@@ -348,35 +312,35 @@ Todos os casos seguem o padrão de ator, objetivo, pré-condições, fluxo princ
 
 **Fluxo principal:**
 
-1. O Visitante seleciona o tipo de conta.
-2. Informa seus dados e define a senha.
-3. Aceita os termos e envia o formulário.
-4. O sistema valida dados e unicidade.
-5. O sistema cria a conta ativa e redireciona para o login.
+1. O Visitante seleciona o tipo de formulário para Doador ou Instituição.
+2. Informa seus dados e define a senha e sua confirmação.
+3. Aceita conjuntamente os Termos de Uso e a Política de Privacidade e envia o formulário.
+4. A interface valida a confirmação da senha; o sistema valida os dados e a unicidade do e-mail e do documento, definindo o perfil conforme o CPF ou CNPJ informado.
+5. O sistema cria a conta ativa e a interface redireciona o usuário para o login.
 
 **Exceções:** Dados inválidos, senhas diferentes, termos não aceitos, e-mail ou documento já utilizado.
 
-**Pós-condições:** Conta ativa criada com perfil permitido.
+**Pós-condições:** Conta ativa criada com perfil correspondente ao documento informado.
 
-**Relacionamentos:** RF01; RN01, RN02 e RN16.
+**Relacionamentos:** RF01; RN01, RN02 e RN12.
 
-## UC02 — Login e logout
+## UC02 - Login e logout
 
-**Ator:** Doador, Instituição ou Administrador.
+**Ator:** Doador ou Instituição.
 
 **Objetivo:** Iniciar e encerrar o acesso autenticado.
 
 **Pré-condições:** Conta cadastrada e ativa.
 
-**Fluxo principal:** O usuário informa e-mail e senha; o sistema valida, emite o JWT e apresenta as funções autorizadas. No logout, o token é removido.
+**Fluxo principal:** O usuário informa e-mail e senha; o sistema valida as credenciais, emite um JWT válido por 60 minutos e apresenta as funções autorizadas ao perfil. No logout, a interface remove o token do navegador e redireciona o usuário para a tela de login; o backend não invalida o token antes do vencimento.
 
 **Exceções:** Credenciais inválidas, conta inativa ou token expirado.
 
-**Pós-condições:** Sessão iniciada ou encerrada sem exposição de credenciais.
+**Pós-condições:** Acesso autenticado iniciado ou token removido do navegador.
 
-**Relacionamentos:** RF02; RN12.
+**Relacionamentos:** RF02; RN11.
 
-## UC03 — Gerenciamento de perfil
+## UC03 - Gerenciamento de perfil
 
 **Ator:** Usuário autenticado.
 
@@ -384,47 +348,31 @@ Todos os casos seguem o padrão de ator, objetivo, pré-condições, fluxo princ
 
 **Pré-condições:** Autenticação válida.
 
-**Fluxo principal:** O usuário altera nome/razão social, telefone ou e-mail; o sistema valida e salva. Para trocar a senha, informa a atual e a nova.
+**Fluxo principal:** O usuário consulta o próprio perfil e pode alterar nome, telefone ou e-mail; o sistema valida e salva as alterações. Para trocar a senha, informa a senha atual, a nova senha e sua confirmação.
 
-**Exceções:** E-mail já usado, dados inválidos ou senha atual incorreta.
+**Exceções:** E-mail já usado, dados inválidos, senha atual incorreta ou nova senha diferente da confirmação.
 
-**Pós-condições:** Perfil atualizado sem modificar documento, perfil, reputação ou situação.
+**Pós-condições:** Perfil consultado ou atualizado sem alterar documento, perfil, reputação ou situação pela edição do perfil.
 
-**Relacionamentos:** RF03; RN01, RN02 e RN12.
+**Relacionamentos:** RF03; RN01, RN02, RN11 e RN14.
 
-## UC04 — Desativação da própria conta
+## UC04 - Desativação da própria conta
 
 **Ator:** Doador ou Instituição.
 
 **Objetivo:** Desativar o acesso preservando o histórico.
 
-**Pré-condições:** Autenticação válida e ausência de negociação ativa.
+**Pré-condições:** Conta ativa e autenticação válida. O Doador deverá cancelar suas doações disponíveis e encerrar suas negociações ativas antes da desativação.
 
-**Fluxo principal:** O usuário solicita e confirma; o sistema encerra interesses aplicáveis e torna a conta inativa.
+**Fluxo principal:** O usuário solicita e confirma a desativação. Quando se tratar de uma Instituição, seus interesses pendentes serão cancelados. O sistema torna a conta INATIVA e preserva o histórico.
 
-**Exceções:** Doação disponível ou negociação ativa exige encerramento prévio.
+**Exceções:** Doação disponível ou negociação ativa do Doador exige cancelamento ou encerramento prévio.
 
-**Pós-condições:** Conta inativa e histórico preservado.
+**Pós-condições:** Conta inativa, relacionamentos e histórico preservados; não haverá reativação no MVP.
 
-**Relacionamentos:** RF03; RN10 e RN12.
+**Relacionamentos:** RF03; RN10 e RN11.
 
-## UC05 — Recuperação de senha
-
-**Ator:** Visitante com conta cadastrada.
-
-**Objetivo:** Definir nova senha sem autenticação.
-
-**Pré-condições:** Acesso ao e-mail cadastrado.
-
-**Fluxo principal:** O usuário informa o e-mail, recebe resposta genérica, acessa o link, informa a nova senha e o sistema valida o token e atualiza o hash.
-
-**Exceções:** E-mail inexistente, token inválido, expirado ou utilizado, ou senha inválida.
-
-**Pós-condições:** Senha atualizada e token invalidado quando a solicitação for válida.
-
-**Relacionamentos:** RF14; RN13.
-
-## UC06 — Consulta pública de doações
+## UC05 - Consulta pública de doações
 
 **Ator:** Visitante ou usuário autenticado.
 
@@ -432,15 +380,15 @@ Todos os casos seguem o padrão de ator, objetivo, pré-condições, fluxo princ
 
 **Pré-condições:** Sistema disponível.
 
-**Fluxo principal:** O ator acessa o catálogo, navega pelos resultados e abre uma doação.
+**Fluxo principal:** O ator acessa o catálogo de doações DISPONIVEIS, navega pelos resultados e abre uma doação. O detalhe apresenta a reputação do Doador; imagens e dados privados não são exibidos.
 
-**Exceções:** Nenhuma doação disponível ou página inexistente.
+**Exceções:** Nenhuma doação disponível ou nenhum resultado correspondente.
 
 **Pós-condições:** Nenhum dado alterado e nenhum contato privado exposto.
 
 **Relacionamentos:** RF05; RN07.
 
-## UC07 — Pesquisa e filtros
+## UC06 - Pesquisa e filtros
 
 **Ator:** Visitante ou usuário autenticado.
 
@@ -448,15 +396,15 @@ Todos os casos seguem o padrão de ator, objetivo, pré-condições, fluxo princ
 
 **Pré-condições:** Acesso ao catálogo.
 
-**Fluxo principal:** O ator informa um termo para pesquisar no título ou na descrição, escolhe filtros de categoria e localização e a ordenação, e recebe uma página com até 12 resultados.
+**Fluxo principal:** O ator pesquisa por trechos do título ou da descrição e pode combinar filtros de categoria, estado, cidade e bairro. Cidade e bairro são comparados pelo valor completo, sem diferenciar maiúsculas de minúsculas. O ator escolhe a ordenação e recebe uma página com até 12 resultados. Sem filtros, são apresentadas as doações disponíveis.
 
-**Exceções:** Nenhum critério, nenhum resultado ou limpeza dos filtros.
+**Exceções:** Nenhum resultado correspondente aos critérios informados.
 
 **Pós-condições:** Apenas doações disponíveis são apresentadas.
 
 **Relacionamentos:** RF06; RN07.
 
-## UC08 — Cadastro de doação
+## UC07 - Cadastro de doação
 
 **Ator:** Doador.
 
@@ -464,15 +412,15 @@ Todos os casos seguem o padrão de ator, objetivo, pré-condições, fluxo princ
 
 **Pré-condições:** Conta ativa, autenticada e com perfil DOADOR.
 
-**Fluxo principal:** O Doador informa título, categoria, descrição e localização, adiciona opcionalmente imagens e confirma. O sistema cria a doação como disponível.
+**Fluxo principal:** O Doador informa título, categoria, descrição, estado, cidade e bairro e confirma. O sistema valida os campos e cria a doação como DISPONIVEL.
 
-**Exceções:** Campo inválido, mais de cinco imagens, tipo inválido ou arquivo maior que 5 MB.
+**Exceções:** Campo obrigatório inválido ou dado fora dos limites permitidos.
 
 **Pós-condições:** Doação associada ao Doador e visível publicamente.
 
-**Relacionamentos:** RF04; RN03 e RN11.
+**Relacionamentos:** RF04; RN03.
 
-## UC09 — Edição e cancelamento de doação
+## UC08 - Edição e cancelamento de doação
 
 **Ator:** Doador proprietário.
 
@@ -480,15 +428,15 @@ Todos os casos seguem o padrão de ator, objetivo, pré-condições, fluxo princ
 
 **Pré-condições:** Autenticação válida e propriedade da doação.
 
-**Fluxo principal:** O Doador altera dados permitidos ou confirma o cancelamento; o sistema valida o estado e registra a ação.
+**Fluxo principal:** O Doador edita uma doação DISPONIVEL ou solicita o cancelamento de uma doação DISPONIVEL ou EM_NEGOCIACAO. No cancelamento, o sistema altera a doação para CANCELADA e os interesses pendentes ou selecionados para CANCELADO.
 
-**Exceções:** Usuário não proprietário, estado incompatível ou dados inválidos.
+**Exceções:** Usuário não proprietário, tentativa de editar doação que não esteja DISPONIVEL, tentativa de cancelar doação finalizada ou cancelada, ou dados inválidos.
 
 **Pós-condições:** Doação atualizada ou cancelada, sem exclusão física.
 
-**Relacionamentos:** RF09; RN03 e RN10.
+**Relacionamentos:** RF04 e RF09; RN03, RN10 e RN13.
 
-## UC10 — Manifestação de interesse
+## UC09 - Manifestação de interesse
 
 **Ator:** Instituição.
 
@@ -496,15 +444,15 @@ Todos os casos seguem o padrão de ator, objetivo, pré-condições, fluxo princ
 
 **Pré-condições:** Conta ativa, perfil INSTITUICAO, doação disponível e ausência de interesse ativo duplicado.
 
-**Fluxo principal:** A Instituição confirma o interesse; o sistema registra como pendente e notifica o Doador.
+**Fluxo principal:** A Instituição confirma o interesse; o sistema registra o interesse como PENDENTE. Se já houver um interesse CANCELADO da mesma Instituição pela doação, o sistema o reativa como PENDENTE.
 
 **Exceções:** Doação indisponível ou interesse ativo já existente.
 
 **Pós-condições:** Interesse pendente associado à Instituição e à doação.
 
-**Relacionamentos:** RF07 e RF12; RN05.
+**Relacionamentos:** RF07; RN05.
 
-## UC11 — Cancelamento do interesse
+## UC10 - Cancelamento do interesse
 
 **Ator:** Instituição interessada.
 
@@ -520,7 +468,7 @@ Todos os casos seguem o padrão de ator, objetivo, pré-condições, fluxo princ
 
 **Relacionamentos:** RF07; RN05 e RN10.
 
-## UC12 — Seleção de Instituição
+## UC11 - Seleção de Instituição
 
 **Ator:** Doador proprietário.
 
@@ -528,15 +476,15 @@ Todos os casos seguem o padrão de ator, objetivo, pré-condições, fluxo princ
 
 **Pré-condições:** Doação disponível e interesse pendente.
 
-**Fluxo principal:** O Doador seleciona um interessado; o sistema inicia a negociação, bloqueia novos interesses, libera os contatos e notifica a Instituição.
+**Fluxo principal:** O Doador seleciona um interesse PENDENTE; o sistema altera a doação para EM_NEGOCIACAO e o interesse para SELECIONADO, bloqueando novos interesses. Durante a negociação, os contatos ficam disponíveis somente ao Doador e à Instituição selecionada.
 
 **Exceções:** Interesse não pendente, doação em outro estado ou usuário não proprietário.
 
 **Pós-condições:** Negociação iniciada e contatos liberados somente aos participantes.
 
-**Relacionamentos:** RF08 e RF09; RN03, RN05 e RN08.
+**Relacionamentos:** RF08 e RF09; RN03, RN05, RN08 e RN15.
 
-## UC13 — Negociação sem sucesso
+## UC12 - Negociação sem sucesso
 
 **Ator:** Doador proprietário.
 
@@ -544,15 +492,15 @@ Todos os casos seguem o padrão de ator, objetivo, pré-condições, fluxo princ
 
 **Pré-condições:** Doação em negociação.
 
-**Fluxo principal:** O Doador confirma; o sistema cancela o interesse selecionado, mantém os demais pendentes, devolve a doação para DISPONIVEL e notifica.
+**Fluxo principal:** O Doador confirma o encerramento; o sistema altera o interesse selecionado para CANCELADO, mantém os demais PENDENTES e devolve a doação para DISPONIVEL.
 
 **Exceções:** Doação em estado incompatível ou usuário não proprietário.
 
 **Pós-condições:** Doação novamente pública e apta a receber interesses.
 
-**Relacionamentos:** RF09 e RF12; RN03 e RN09.
+**Relacionamentos:** RF09; RN03 e RN09.
 
-## UC14 — Finalização da doação
+## UC13 - Finalização da doação
 
 **Ator:** Doador proprietário.
 
@@ -560,15 +508,15 @@ Todos os casos seguem o padrão de ator, objetivo, pré-condições, fluxo princ
 
 **Pré-condições:** Doação em negociação e Instituição selecionada.
 
-**Fluxo principal:** O Doador confirma; o sistema finaliza, encerra os demais interesses, atualiza históricos, notifica e habilita avaliações.
+**Fluxo principal:** O Doador confirma a finalização; o sistema altera a doação para FINALIZADA, os interesses PENDENTES para NAO_SELECIONADO, mantém o interesse selecionado como SELECIONADO e habilita as avaliações.
 
 **Exceções:** Estado incompatível ou usuário não proprietário.
 
 **Pós-condições:** Doação finalizada e indisponível no catálogo.
 
-**Relacionamentos:** RF09, RF10, RF11 e RF12; RN03, RN04 e RN06.
+**Relacionamentos:** RF09, RF10 e RF11; RN03, RN04 e RN06.
 
-## UC15 — Avaliação
+## UC14 - Avaliação
 
 **Ator:** Doador ou Instituição selecionada.
 
@@ -576,7 +524,7 @@ Todos os casos seguem o padrão de ator, objetivo, pré-condições, fluxo princ
 
 **Pré-condições:** Participação em doação finalizada e ausência de avaliação anterior do mesmo avaliador.
 
-**Fluxo principal:** O usuário escolhe a nota, informa opcionalmente comentário e confirma; o sistema registra e recalcula a reputação.
+**Fluxo principal:** O usuário escolhe uma nota de 1 a 5, informa opcionalmente um comentário de até 500 caracteres e confirma; o sistema registra a avaliação e atualiza a reputação apresentada.
 
 **Exceções:** Nota inválida, duplicidade, doação não finalizada ou usuário sem participação.
 
@@ -584,92 +532,74 @@ Todos os casos seguem o padrão de ator, objetivo, pré-condições, fluxo princ
 
 **Relacionamentos:** RF11; RN04.
 
-## UC16 — Gerenciamento de notificações
+## UC15 - Visão geral
 
-**Ator:** Usuário autenticado.
+**Ator:** Doador ou Instituição.
 
-**Objetivo:** Consultar e marcar notificações como lidas.
+**Objetivo:** Consultar um resumo das próprias atividades e reputação.
 
-**Pré-condições:** Autenticação válida.
+**Pré-condições:** Conta ativa e autenticação válida.
 
-**Fluxo principal:** O usuário acessa suas notificações, abre uma ou marca todas como lidas.
+**Fluxo principal:** O sistema apresenta os indicadores conforme o perfil. Para o Doador, apresenta o total de doações DISPONIVEIS, EM_NEGOCIACAO ou FINALIZADAS, excluindo CANCELADAS, o total de doações FINALIZADAS e a reputação. Para a Instituição, apresenta o total de relações entre a Instituição e as doações em que manifestou interesse, o total de interesses atualmente SELECIONADOS e a reputação.
 
-**Exceções:** Nenhuma notificação ou tentativa de acessar notificação alheia.
+**Exceções:** Ausência de doações, interesses ou avaliações; nesse caso, os totais serão apresentados como zero e a reputação sem média.
 
-**Pós-condições:** Situação de leitura atualizada.
+**Pós-condições:** Indicadores consultados sem alteração dos dados.
 
-**Relacionamentos:** RF12; RN15.
+**Relacionamentos:** RF12; RN05, RN06 e RN15.
 
-## UC17 — Moderação administrativa
+# CAPÍTULO 7 - MATRIZ DE PERMISSÕES
 
-**Ator:** Administrador.
+| Funcionalidade | Visitante | Doador | Instituição |
+|---|---|---|---|
+| Consultar, pesquisar, filtrar e ordenar doações disponíveis | Sim | Sim | Sim |
+| Consultar detalhes públicos e reputação do Doador | Sim | Sim | Sim |
+| Criar conta | Sim | Não | Não |
+| Consultar e editar o próprio perfil ou alterar a própria senha | Não | Próprio | Próprio |
+| Desativar a própria conta | Não | Própria | Própria |
+| Consultar a própria visão geral e reputação | Não | Própria | Própria |
+| Cadastrar doação | Não | Sim | Não |
+| Consultar o próprio histórico de doações | Não | Próprio | Não |
+| Editar doação | Não | Proprietário, enquanto DISPONIVEL | Não |
+| Cancelar doação | Não | Proprietário, enquanto DISPONIVEL ou EM_NEGOCIACAO | Não |
+| Manifestar interesse em doação | Não | Não | Sim, enquanto DISPONIVEL |
+| Consultar o próprio histórico de interesses | Não | Não | Próprio |
+| Cancelar o próprio interesse | Não | Não | Próprio, enquanto PENDENTE |
+| Consultar interessados de uma doação | Não | Proprietário | Não |
+| Selecionar Instituição para negociação | Não | Proprietário | Não |
+| Consultar contato protegido | Não | Doador proprietário durante a negociação | Instituição selecionada durante a negociação |
+| Encerrar negociação sem sucesso | Não | Proprietário | Não |
+| Finalizar doação | Não | Proprietário | Não |
+| Avaliar participante de doação finalizada | Não | Quando participante e ainda não avaliou | Quando selecionada e ainda não avaliou |
 
-**Objetivo:** Moderar usuários, doações e avaliações.
+# CAPÍTULO 8 - GLOSSÁRIO E VALORES CONTROLADOS
 
-**Pré-condições:** Conta ADMIN ativa e autenticada.
+## 8.1 Perfis
 
-**Fluxo principal:** O Administrador pesquisa o recurso, escolhe a ação, informa o motivo e confirma; o sistema aplica e registra a moderação.
+- DOADOR — usuário responsável por cadastrar e administrar suas doações.
+- INSTITUICAO — usuário que consulta doações e manifesta interesse nelas.
+- ADMIN — perfil previsto no modelo, mas sem funcionalidades ou permissões no MVP.
 
-**Exceções:** Recurso inexistente, estado incompatível, motivo ausente ou usuário não autorizado.
+## 8.2 Situação do usuário
 
-**Pós-condições:** Recurso moderado sem exclusão do histórico.
+- ATIVA — conta habilitada para autenticação e uso das funcionalidades permitidas ao perfil.
+- INATIVA — conta sem acesso à autenticação e às ações protegidas; não há reativação no MVP.
 
-**Relacionamentos:** RF13; RN10, RN12 e RN14.
+## 8.3 Estado da doação
 
-# CAPÍTULO 8 — MATRIZ DE PERMISSÕES
+- DISPONIVEL — publicada e apta a receber interesses.
+- EM_NEGOCIACAO — possui uma Instituição selecionada e não recebe novos interesses.
+- FINALIZADA — entrega concluída; permanece no histórico.
+- CANCELADA — retirada pelo Doador; permanece no histórico e não aparece no catálogo público.
 
-| Funcionalidade | Visitante | Doador | Instituição | Administrador |
-|---|---:|---:|---:|---:|
-| Consultar catálogo público | Sim | Sim | Sim | Sim |
-| Criar conta pública | Sim | Sim | Sim | Não |
-| Gerenciar o próprio perfil | Não | Sim | Sim | Sim |
-| Cadastrar doação | Não | Sim | Não | Não |
-| Editar ou cancelar doação | Não | Proprietário | Não | Moderação |
-| Demonstrar interesse | Não | Não | Sim | Não |
-| Cancelar interesse | Não | Não | Próprio | Não |
-| Ver interessados | Não | Proprietário | Não | Não |
-| Selecionar Instituição | Não | Proprietário | Não | Não |
-| Ver contato protegido | Não | Se envolvido | Se selecionada | Não |
-| Finalizar negociação | Não | Proprietário | Não | Não |
-| Consultar histórico | Não | Próprio | Próprio | Próprio |
-| Avaliar | Não | Quando autorizado | Quando autorizada | Não |
-| Consultar notificações | Não | Próprias | Próprias | Próprias |
-| Gerenciar usuários | Não | Não | Não | Sim |
-| Moderar doações e avaliações | Não | Não | Não | Sim |
+## 8.4 Estado do interesse
 
-# CAPÍTULO 9 — GLOSSÁRIO E VALORES CONTROLADOS
+- PENDENTE — interesse registrado que ainda aguarda decisão do Doador.
+- SELECIONADO — interesse escolhido para a negociação; permanece nesse estado após a finalização.
+- NAO_SELECIONADO — interesse pendente que não foi escolhido antes da finalização.
+- CANCELADO — interesse encerrado pela Instituição ou como parte do cancelamento ou encerramento malsucedido da doação.
 
-## 9.1 Perfis
-
-- DOADOR
-- INSTITUICAO
-- ADMIN
-
-## 9.2 Situação do usuário
-
-- ATIVA
-- INATIVA
-
-## 9.3 Estado da doação
-
-- DISPONIVEL
-- EM_NEGOCIACAO
-- FINALIZADA
-- CANCELADA
-
-## 9.4 Estado do interesse
-
-- PENDENTE
-- SELECIONADO
-- NAO_SELECIONADO
-- CANCELADO
-
-## 9.5 Estado da notificação
-
-- NAO_LIDA
-- LIDA
-
-## 9.6 Categorias
+## 8.5 Categorias
 
 - ALIMENTOS
 - ROUPAS
@@ -678,17 +608,21 @@ Todos os casos seguem o padrão de ator, objetivo, pré-condições, fluxo princ
 - BRINQUEDOS
 - OUTROS
 
-## 9.7 Validações gerais
+## 8.6 Validações gerais
 
 | Campo | Regra |
 |---|---|
-| Nome ou razão social | Obrigatório, de 3 a 120 caracteres |
-| CPF/CNPJ | Obrigatório, válido, único e salvo sem pontuação |
-| E-mail | Obrigatório, válido, único, em minúsculas e até 150 caracteres |
-| Telefone | Obrigatório e salvo com 10 ou 11 números |
-| Senha | De 8 a 72 caracteres, com pelo menos uma letra e um número |
-| Título | Obrigatório, de 5 a 80 caracteres |
-| Descrição | Obrigatória, de 20 a 600 caracteres |
+| Nome ou razão social | Obrigatório no cadastro, de 3 a 120 caracteres; até 120 caracteres na edição do perfil |
+| CPF/CNPJ | Obrigatório, válido e único; CPF para Doador e CNPJ para Instituição; armazenado somente com números |
+| E-mail | Obrigatório no cadastro, válido, único, com até 150 caracteres e normalizado em minúsculas, sem espaços externos |
+| Telefone | Obrigatório; armazenado com 10 ou 11 dígitos após a remoção de caracteres não numéricos |
+| Senha | De 8 a 72 caracteres, com pelo menos uma letra, um número e um caractere especial |
+| Confirmação da senha | Obrigatória no cadastro e deve coincidir com a senha; validada pela interface |
+| Aceite dos termos | Obrigatório no cadastro; o backend registra a versão vigente |
+| Título da doação | Obrigatório, de 5 a 80 caracteres |
+| Categoria | Obrigatória; deve corresponder a uma das categorias controladas |
+| Descrição da doação | Obrigatória, de 20 a 600 caracteres |
+| Estado | Obrigatório; deve ser uma sigla válida de estado brasileiro |
+| Cidade e bairro | Obrigatórios, com até 100 caracteres cada |
+| Nota da avaliação | Obrigatória, de 1 a 5 |
 | Comentário da avaliação | Opcional, até 500 caracteres |
-| Imagem | JPG, PNG ou WEBP, até 5 MB |
-| Imagens por doação | Até cinco |
