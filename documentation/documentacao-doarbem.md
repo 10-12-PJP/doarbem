@@ -104,7 +104,7 @@ O usuário poderá consultar seu próprio perfil e atualizar nome, telefone e e-
 
 Para alterar a senha, o usuário deverá informar a senha atual, a nova senha e a confirmação da nova senha. O sistema validará a senha atual, a igualdade entre a nova senha e sua confirmação e os requisitos da nova senha: de 8 a 72 caracteres, com pelo menos uma letra, um número e um caractere especial.
 
-O Doador deverá cancelar suas doações disponíveis e encerrar suas negociações ativas antes de desativar a conta. Ao desativar a conta de uma Instituição, seus interesses pendentes serão cancelados. O histórico será preservado. Contas desativadas não poderão ser reativadas no MVP.
+O usuário poderá desativar a própria conta. A desativação encerrará automaticamente as operações ativas relacionadas. Doações e Interesses pendentes passarão para cancelados e o histórico será preservado.
 
 ## RF04 - Cadastro de doações
 
@@ -360,17 +360,22 @@ Todos os casos seguem o padrão de ator, objetivo, pré-condições, fluxo princ
 
 **Ator:** Doador ou Instituição.
 
-**Objetivo:** Desativar o acesso preservando o histórico.
+**Objetivo:** Desativar a própria conta, encerrando as operações ativas e preservando o histórico.
 
-**Pré-condições:** Conta ativa e autenticação válida. O Doador deverá cancelar suas doações disponíveis e encerrar suas negociações ativas antes da desativação.
+**Pré-condições:** Conta ativa e usuário autenticado.
 
-**Fluxo principal:** O usuário solicita e confirma a desativação. Quando se tratar de uma Instituição, seus interesses pendentes serão cancelados. O sistema torna a conta INATIVA e preserva o histórico.
+**Fluxo principal:**
 
-**Exceções:** Doação disponível ou negociação ativa do Doador exige cancelamento ou encerramento prévio.
+1. O usuário solicita e confirma a desativação da conta.
+2. Se for Doador, o sistema altera suas doações DISPONIVEL ou EM_NEGOCIACAO para CANCELADA e os interesses PENDENTE ou SELECIONADO vinculados a essas doações para CANCELADO.
+3. Se for Instituição, o sistema altera seus interesses PENDENTE para CANCELADO. Se houver interesse SELECIONADO em uma doação EM_NEGOCIACAO, altera esse interesse para CANCELADO e a doação volta para DISPONIVEL.
+4. O sistema marca a conta como INATIVA e preserva os registros e históricos. Doações FINALIZADA e seus interesses SELECIONADOS não são alterados.
 
-**Pós-condições:** Conta inativa, relacionamentos e histórico preservados; não haverá reativação no MVP.
+**Exceções:** Conta já inativa ou usuário não autenticado.
 
-**Relacionamentos:** RF03; RN10 e RN11.
+**Pós-condições:** Conta inativa, operações ativas encerradas conforme o perfil e histórico preservado; não haverá reativação no MVP.
+
+**Relacionamentos:** RF03; RN03, RN05, RN10 e RN11.
 
 ## UC05 - Consulta pública de doações
 
