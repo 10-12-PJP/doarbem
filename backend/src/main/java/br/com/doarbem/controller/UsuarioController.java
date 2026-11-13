@@ -5,8 +5,10 @@ import br.com.doarbem.dto.AtualizarPerfilRequestDTO;
 import br.com.doarbem.dto.CadastroRequestDTO;
 import br.com.doarbem.dto.CadastroResponseDTO;
 import br.com.doarbem.dto.UsuarioPerfilResponseDTO;
+import br.com.doarbem.dto.VisaoGeralResponseDTO;
 import br.com.doarbem.model.UsuarioModel;
 import br.com.doarbem.service.UsuarioService;
+import br.com.doarbem.service.VisaoGeralService;
 
 import jakarta.validation.Valid;
 
@@ -27,9 +29,13 @@ import org.springframework.web.bind.annotation.RestController;
 public class UsuarioController {
 
     private final UsuarioService usuarioService;
+    private final VisaoGeralService visaoGeralService;
 
-    public UsuarioController(UsuarioService usuarioService) {
+    public UsuarioController(
+            UsuarioService usuarioService,
+            VisaoGeralService visaoGeralService) {
         this.usuarioService = usuarioService;
+        this.visaoGeralService = visaoGeralService;
     }
 
     @PostMapping
@@ -56,6 +62,14 @@ public class UsuarioController {
         Long usuarioId = Long.valueOf(jwt.getSubject());
 
         return ResponseEntity.ok(usuarioService.buscarMeuPerfil(usuarioId));
+    }
+
+    @GetMapping("/meu-resumo")
+    public ResponseEntity<VisaoGeralResponseDTO> obterMeuResumo(
+            @AuthenticationPrincipal Jwt jwt) {
+        Long usuarioId = Long.valueOf(jwt.getSubject());
+
+        return ResponseEntity.ok(visaoGeralService.buscarResumo(usuarioId));
     }
 
     @PatchMapping("/meu-perfil")

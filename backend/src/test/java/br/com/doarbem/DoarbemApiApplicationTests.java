@@ -2433,6 +2433,112 @@ class DoarbemApiApplicationTests {
     }
 
     @Test
+    void deveExigirAutenticacaoParaConsultarMinhaVisaoGeral() throws Exception {
+        mockMvc.perform(get("/api/usuarios/meu-resumo"))
+            .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void deveRetornarZerosNaVisaoGeralSemDados() throws Exception {
+        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+        UsuarioModel instituicao = criarUsuarioTeste(TipoPerfil.INSTITUICAO);
+
+        mockMvc.perform(get("/api/usuarios/meu-resumo")
+                .header("Authorization", "Bearer " + gerarToken(doador)))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.tipoPerfil").value("DOADOR"))
+            .andExpect(jsonPath("$.totalDoacoesPublicadas").value(0))
+            .andExpect(jsonPath("$.totalDoacoesFinalizadas").value(0))
+            .andExpect(jsonPath("$.totalInteressesManifestados").value(0))
+            .andExpect(jsonPath("$.totalInteressesSelecionados").value(0))
+            .andExpect(jsonPath("$.mediaReputacao").value(0))
+            .andExpect(jsonPath("$.quantidadeAvaliacoes").value(0));
+
+        mockMvc.perform(get("/api/usuarios/meu-resumo")
+                .header("Authorization", "Bearer " + gerarToken(instituicao)))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.tipoPerfil").value("INSTITUICAO"))
+            .andExpect(jsonPath("$.totalDoacoesPublicadas").value(0))
+            .andExpect(jsonPath("$.totalDoacoesFinalizadas").value(0))
+            .andExpect(jsonPath("$.totalInteressesManifestados").value(0))
+            .andExpect(jsonPath("$.totalInteressesSelecionados").value(0))
+            .andExpect(jsonPath("$.mediaReputacao").value(0))
+            .andExpect(jsonPath("$.quantidadeAvaliacoes").value(0));
+    }
+
+    @Test
+    void deveCalcularVisaoGeralDoDoadorExcluindoDoacoesCanceladasEReputacaoOculta()
+            throws Exception {
+        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+        UsuarioModel primeiraInstituicao =
+            criarUsuarioTeste(TipoPerfil.INSTITUICAO);
+        UsuarioModel segundaInstituicao =
+            criarUsuarioTeste(TipoPerfil.INSTITUICAO);
+
+        criarDoacaoTeste(doador, StatusDoacao.DISPONIVEL);
+        criarDoacaoTeste(doador, StatusDoacao.EM_NEGOCIACAO);
+        DoacaoModel finalizada =
+            criarDoacaoTeste(doador, StatusDoacao.FINALIZADA);
+        criarDoacaoTeste(doador, StatusDoacao.CANCELADA);
+        criarAvaliacaoTeste(finalizada, primeiraInstituicao, doador, 4, true);
+        criarAvaliacaoTeste(finalizada, segundaInstituicao, doador, 1, false);
+
+        mockMvc.perform(get("/api/usuarios/meu-resumo")
+                .header("Authorization", "Bearer " + gerarToken(doador)))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.totalDoacoesPublicadas").value(3))
+            .andExpect(jsonPath("$.totalDoacoesFinalizadas").value(1))
+            .andExpect(jsonPath("$.totalInteressesManifestados").value(0))
+            .andExpect(jsonPath("$.totalInteressesSelecionados").value(0))
+            .andExpect(jsonPath("$.mediaReputacao").value(4.0))
+            .andExpect(jsonPath("$.quantidadeAvaliacoes").value(1));
+    }
+
+    @Test
+    void deveCalcularVisaoGeralDaInstituicaoContandoRelacoesUnicas()
+            throws Exception {
+        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+        UsuarioModel avaliador = criarUsuarioTeste(TipoPerfil.DOADOR);
+        UsuarioModel instituicao = criarUsuarioTeste(TipoPerfil.INSTITUICAO);
+
+        DoacaoModel emNegociacao =
+            criarDoacaoTeste(doador, StatusDoacao.EM_NEGOCIACAO);
+        DoacaoModel disponivel =
+            criarDoacaoTeste(doador, StatusDoacao.DISPONIVEL);
+        DoacaoModel cancelada =
+            criarDoacaoTeste(doador, StatusDoacao.CANCELADA);
+        DoacaoModel finalizada =
+            criarDoacaoTeste(doador, StatusDoacao.FINALIZADA);
+
+        criarInteresseTeste(
+            emNegociacao, instituicao, StatusInteresse.SELECIONADO);
+        criarInteresseTeste(
+            disponivel, instituicao, StatusInteresse.PENDENTE);
+        criarInteresseTeste(
+            cancelada, instituicao, StatusInteresse.CANCELADO);
+        criarAvaliacaoTeste(finalizada, avaliador, instituicao, 5, true);
+
+        mockMvc.perform(get("/api/usuarios/meu-resumo")
+                .header("Authorization", "Bearer " + gerarToken(instituicao)))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.totalDoacoesPublicadas").value(0))
+            .andExpect(jsonPath("$.totalDoacoesFinalizadas").value(0))
+            .andExpect(jsonPath("$.totalInteressesManifestados").value(3))
+            .andExpect(jsonPath("$.totalInteressesSelecionados").value(1))
+            .andExpect(jsonPath("$.mediaReputacao").value(5.0))
+            .andExpect(jsonPath("$.quantidadeAvaliacoes").value(1));
+    }
+
+    @Test
+    void deveNegarVisaoGeralParaPerfilAdmin() throws Exception {
+        UsuarioModel admin = criarUsuarioTeste(TipoPerfil.ADMIN);
+
+        mockMvc.perform(get("/api/usuarios/meu-resumo")
+                .header("Authorization", "Bearer " + gerarToken(admin)))
+            .andExpect(status().isForbidden());
+    }
+
+    @Test
     void deveExigirAutenticacaoParaHistoricoDeDoacoes() throws Exception {
         mockMvc.perform(get("/api/doacoes/minhas"))
             .andExpect(status().isUnauthorized());
@@ -2910,6 +3016,23 @@ class DoarbemApiApplicationTests {
         AvaliacaoModel avaliacao = new AvaliacaoModel();
         avaliacao.setDoacao(doacao);
         avaliacao.setAvaliador(doador);
+        avaliacao.setAvaliado(avaliado);
+        avaliacao.setNota(nota);
+        avaliacao.setVisivel(visivel);
+
+        avaliacaoRepository.saveAndFlush(avaliacao);
+    }
+
+    private void criarAvaliacaoTeste(
+            DoacaoModel doacao,
+            UsuarioModel avaliador,
+            UsuarioModel avaliado,
+            int nota,
+            boolean visivel) {
+
+        AvaliacaoModel avaliacao = new AvaliacaoModel();
+        avaliacao.setDoacao(doacao);
+        avaliacao.setAvaliador(avaliador);
         avaliacao.setAvaliado(avaliado);
         avaliacao.setNota(nota);
         avaliacao.setVisivel(visivel);

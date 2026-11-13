@@ -71,6 +71,13 @@ public interface InteresseRepository
             Long doacaoId,
             Long instituicaoId);
 
+    long countByInstituicao_Id(Long instituicaoId);
+
+    long countByInstituicao_IdAndStatus(
+        Long instituicaoId,
+        StatusInteresse status
+    );
+
     List<InteresseModel> findByInstituicao_IdAndStatus(
         Long instituicaoId,
         StatusInteresse status); //Busca todas os interesses abertos para que possam ser marcados como CANCELADA
