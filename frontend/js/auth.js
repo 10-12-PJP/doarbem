@@ -198,17 +198,24 @@ if (loginForm) {
    ========================================= */
 
 const registerForm = document.getElementById("registerForm");
+
 if (registerForm) {
-    registerForm.addEventListener("submit", (event) => {
+    registerForm.addEventListener("submit", async (event) => {
         event.preventDefault();
+
         const senha = document.getElementById("registerSenha");
         const confirmarSenha = document.getElementById("confirmarSenha");
         const message = document.getElementById("registerMessage");
+        const submitButton = registerForm.querySelector(
+            'button[type="submit"]',
+        );
+
         message.className = "form-message";
         senha.classList.remove("input-error");
         confirmarSenha.classList.remove("input-error");
         senha.removeAttribute("aria-invalid");
         confirmarSenha.removeAttribute("aria-invalid");
+
         if (senha.value !== confirmarSenha.value) {
             senha.classList.add("input-error");
             confirmarSenha.classList.add("input-error");
@@ -218,6 +225,7 @@ if (registerForm) {
             message.classList.add("message-error");
             return;
         }
+
         if (senha.value.length < 8) {
             senha.classList.add("input-error");
             senha.setAttribute("aria-invalid", "true");
@@ -225,6 +233,7 @@ if (registerForm) {
             message.classList.add("message-error");
             return;
         }
+
         const formData = new FormData(registerForm);
         const dados = {
             nome: formData.get("nome"),
@@ -235,7 +244,32 @@ if (registerForm) {
             aceitouTermos: formData.get("aceitouTermos") === "true",
         };
 
-        message.textContent = "Dados validados com sucesso.";
-        message.classList.add("message-success");
+        const buttonText = submitButton.textContent;
+        submitButton.disabled = true;
+        submitButton.textContent = "Criando conta...";
+
+        try {
+            const resposta = await DoarBemApi.request("/api/usuarios", {
+                method: "POST",
+                body: dados,
+                requiresAuth: false,
+            });
+
+            message.textContent =
+              "Conta criada com sucesso! Redirecionando para o login...";
+            message.classList.add("message-success");
+                    
+            window.setTimeout(() => {
+              window.location.href = "login.html";
+            }, 2000);
+        } catch (error) {
+            message.textContent =
+                error instanceof Error
+                    ? error.message
+                    : "Não foi possível criar a conta. Tente novamente.";
+            message.classList.add("message-error");
+            submitButton.disabled = false;
+            submitButton.textContent = buttonText;
+        }
     });
 }
