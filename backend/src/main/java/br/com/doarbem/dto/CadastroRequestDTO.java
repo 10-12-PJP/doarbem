@@ -37,10 +37,6 @@ public class CadastroRequestDTO {
     )
     private String senha;
 
-    @NotBlank(message = "A versão dos termos é obrigatória")
-    @Size(max = 20, message = "Versão dos termos inválida")
-    private String versaoTermos;
-
     @AssertTrue(message = "É obrigatório aceitar os termos")
     private boolean aceitouTermos;
     
@@ -85,14 +81,6 @@ public class CadastroRequestDTO {
 
     public void setSenha(String senha) {
         this.senha = senha;
-    }
-
-    public String getVersaoTermos() {
-        return versaoTermos;
-    }
-
-    public void setVersaoTermos(String versaoTermos) {
-        this.versaoTermos = versaoTermos;
     }
 
     public boolean isAceitouTermos() {
