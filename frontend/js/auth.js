@@ -125,31 +125,71 @@ if (telefoneInput) {
    ========================================= */
 
 const loginForm = document.getElementById("loginForm");
+
 if (loginForm) {
-    loginForm.addEventListener("submit", (event) => {
+    loginForm.addEventListener("submit", async (event) => {
         event.preventDefault();
+
         const email = document.getElementById("email");
         const senha = document.getElementById("senha");
         const message = document.getElementById("loginMessage");
+        const submitButton = loginForm.querySelector(
+            'button[type="submit"]',
+        );
+
         message.className = "form-message";
         email.classList.remove("input-error");
         senha.classList.remove("input-error");
         email.removeAttribute("aria-invalid");
         senha.removeAttribute("aria-invalid");
-        if (email.value.trim() === "" || senha.value.trim() === "") {
+
+        if (email.value.trim() === "" || senha.value === "") {
             message.textContent = "Preencha seu e-mail e sua senha.";
             message.classList.add("message-error");
+
             if (email.value.trim() === "") {
                 email.classList.add("input-error");
                 email.setAttribute("aria-invalid", "true");
             }
-            if (senha.value.trim() === "") {
+
+            if (senha.value === "") {
                 senha.classList.add("input-error");
                 senha.setAttribute("aria-invalid", "true");
             }
+
             return;
         }
-        console.log({ email: email.value, senha: senha.value });
+
+        const buttonText = submitButton.textContent;
+        submitButton.disabled = true;
+        submitButton.textContent = "Entrando...";
+
+        try {
+            const resposta = await DoarBemApi.request("/api/auth/login", {
+                method: "POST",
+                body: {
+                    email: email.value.trim(),
+                    senha: senha.value,
+                },
+                requiresAuth: false,
+            });
+
+            if (!resposta || typeof resposta.token !== "string") {
+                throw new Error("A API não retornou um token válido.");
+            }
+
+            DoarBemApi.setToken(resposta.token);
+            window.location.href = "dashboard.html";
+        } catch (error) {
+            message.textContent =
+                error instanceof Error
+                    ? error.message
+                    : "Não foi possível entrar. Tente novamente.";
+            message.classList.add("message-error");
+        } finally {
+            submitButton.disabled = false;
+            submitButton.textContent = buttonText;
+        }
     });
 }
 
