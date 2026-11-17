@@ -3251,4 +3251,58 @@ void deveExigirAutenticacaoParaDesativarConta() throws Exception {
     mockMvc.perform(delete("/api/usuarios/meu-perfil"))
             .andExpect(status().isUnauthorized());
 }
+
+
+//Confirma que um CNPJ alfanumérico válido é aceito e armazenado corretamente.
+@Test
+void deveCadastrarInstituicaoComCnpjAlfanumericoValido()
+        throws Exception {
+
+    String email = "cnpj-alfa-" + UUID.randomUUID() + "@example.com";
+
+    mockMvc.perform(post("/api/usuarios")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("""
+                {
+                  "nome": "Instituição Alfa",
+                  "documento": "12.ABC.345/01DE-35",
+                  "email": "%s",
+                  "telefone": "11999999999",
+                  "senha": "Senha@123",
+                  "versaoTermos": "1.0",
+                  "aceitouTermos": true
+                }
+                """.formatted(email)))
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.tipoPerfil").value("INSTITUICAO"));
+
+    UsuarioModel instituicao = usuarioRepository.findByEmail(email)
+            .orElseThrow();
+
+    assertEquals("12ABC34501DE35", instituicao.getDocumento());
+    assertEquals(TipoPerfil.INSTITUICAO, instituicao.getTipoPerfil());
+}
+
+//Confirma que um CNPJ alfanumérico com dígitos verificadores inválidos é rejeitado.
+@Test
+void deveRejeitarCnpjAlfanumericoComDigitosVerificadoresInvalidos()
+        throws Exception {
+
+    mockMvc.perform(post("/api/usuarios")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("""
+                {
+                  "nome": "Instituição CNPJ Inválido",
+                  "documento": "12.ABC.345/01DE-36",
+                  "email": "cnpj-invalido-%s@example.com",
+                  "telefone": "11999999999",
+                  "senha": "Senha@123",
+                  "versaoTermos": "1.0",
+                  "aceitouTermos": true
+                }
+                """.formatted(UUID.randomUUID())))
+            .andExpect(status().isBadRequest());
+}
+
+
 }

@@ -66,8 +66,7 @@ public class UsuarioService {
                 .trim()
                 .toLowerCase(Locale.ROOT);
 
-        String documento = dto.getDocumento()
-                .replaceAll("\\D", "");
+        String documento = normalizarDocumento(dto.getDocumento());
 
         // 3. Validar CPF ou CNPJ
         if (!DocumentoValidator.validar(documento)) {
@@ -353,6 +352,16 @@ public UsuarioPerfilResponseDTO atualizarMeuPerfil(
         }
 
          return "********";
+    }
+
+    private String normalizarDocumento(String documento) {
+        return documento
+        .trim()
+        .toUpperCase(Locale.ROOT)
+        .replace(".", "")
+        .replace("/", "")
+        .replace("-","")
+        .replaceAll("\\s+", "");
     }
 
 }
