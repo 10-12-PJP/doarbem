@@ -672,3 +672,159 @@ document.addEventListener("keydown", (event) => {
 
     loadDonations();
 })();
+
+/* ==========================================
+   DETALHES DA DOAÇÃO
+========================================== */
+
+(() => {
+    const detailPage = document.getElementById("donationDetailPage");
+
+    if (!detailPage) return;
+
+    const message = document.getElementById("donationDetailMessage");
+    const detailLayout = document.getElementById("donationDetailLayout");
+
+    const categoryLabels = {
+        ALIMENTOS: "Alimentos",
+        ROUPAS: "Roupas",
+        MOVEIS: "Móveis",
+        HIGIENE: "Higiene",
+        BRINQUEDOS: "Brinquedos",
+        OUTROS: "Outros",
+    };
+
+    const statusLabels = {
+        DISPONIVEL: "Disponível",
+        EM_NEGOCIACAO: "Em negociação",
+        FINALIZADA: "Finalizada",
+        CANCELADA: "Cancelada",
+    };
+
+    function setText(id, value) {
+        const element = document.getElementById(id);
+        if (element) element.textContent = value ?? "";
+    }
+
+    function formatDate(value) {
+        if (!value) return "Data indisponível";
+
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) return "Data indisponível";
+
+        return new Intl.DateTimeFormat("pt-BR", {
+            dateStyle: "medium",
+            timeStyle: "short",
+        }).format(date);
+    }
+
+    function initials(name) {
+        return (name || "")
+            .trim()
+            .split(/\s+/)
+            .filter(Boolean)
+            .slice(0, 2)
+            .map((part) => part[0])
+            .join("")
+            .toUpperCase();
+    }
+
+    function renderReputation(reputation) {
+        const count = Number(reputation?.quantidadeAvaliacoes ?? 0);
+        const media = reputation?.media;
+        const hasRating =
+            count > 0 && media !== null && media !== undefined && Number.isFinite(Number(media));
+        const stars = document.getElementById("donorRatingStars");
+        const starIcon = stars?.querySelector(".icon");
+
+        setText(
+            "donorRating",
+            hasRating
+                ? Number(media).toLocaleString("pt-BR", {
+                      minimumFractionDigits: 1,
+                      maximumFractionDigits: 1,
+                  })
+                : "—",
+        );
+        setText(
+            "donorRatingCount",
+            count === 0
+                ? "Ainda sem avaliações"
+                : `${count} ${count === 1 ? "avaliação" : "avaliações"}`,
+        );
+
+        if (stars) {
+            stars.setAttribute(
+                "aria-label",
+                hasRating
+                    ? `Média ${Number(media).toLocaleString("pt-BR", {
+                          minimumFractionDigits: 1,
+                          maximumFractionDigits: 1,
+                      })} de 5`
+                    : "Ainda sem avaliações",
+            );
+        }
+
+        if (starIcon) starIcon.hidden = !hasRating;
+    }
+
+    function showError(text) {
+        if (!message) return;
+
+        message.textContent = text;
+        message.setAttribute("role", "alert");
+        message.hidden = false;
+    }
+
+    async function loadDonation() {
+        const donationId = new URLSearchParams(window.location.search).get("id");
+
+        if (!donationId || !/^[1-9]\d*$/.test(donationId)) {
+            showError("O identificador da doação está ausente ou é inválido.");
+            return;
+        }
+
+        try {
+            const donation = await DoarBemApi.request(
+                `/api/doacoes/${encodeURIComponent(donationId)}`,
+                { requiresAuth: false },
+            );
+
+            const category =
+                categoryLabels[donation.categoria] || donation.categoria || "";
+            const location = [donation.cidade, donation.estado]
+                .filter(Boolean)
+                .join(", ");
+            const donorName = donation.nomeDoador || "Doador";
+
+            setText("donationBreadcrumbCategory", category);
+            setText("donationCategory", category);
+            setText("donationStatus", statusLabels[donation.status] || donation.status);
+            setText("donationTitle", donation.titulo);
+            setText("donationPublishedAt", `Publicado em ${formatDate(donation.criadoEm)}`);
+            setText("donationLocation", location);
+            setText("donationNeighborhood", donation.bairro);
+            setText("donationCity", donation.cidade);
+            setText("donationState", donation.estado);
+            setText("donationDescription", donation.descricao);
+            setText("donationDonorName", donorName);
+            setText("donorAvatar", initials(donorName));
+            setText("interestDonationTitle", donation.titulo);
+            setText("interestDonationLocation", location);
+            renderReputation(donation.reputacao);
+
+            document.title = `${donation.titulo} | DoarBem`;
+
+            if (detailLayout) detailLayout.hidden = false;
+            if (message) message.hidden = true;
+        } catch (error) {
+            showError(
+                error?.status === 404
+                    ? "Esta doação não foi encontrada ou não está mais disponível."
+                    : "Não foi possível carregar os detalhes da doação. Tente novamente.",
+            );
+        }
+    }
+
+    loadDonation();
+})();

@@ -5,7 +5,7 @@
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <title>Cesta de alimentos | DoarBem</title>
+    <title>Detalhe da doação | DoarBem</title>
 
     <link rel="stylesheet" href="../css/style.css" />
     <link rel="stylesheet" href="../css/donations.css" />
@@ -65,153 +65,83 @@
     </header>
 
     <main>
-      <section class="donation-detail-page">
+      <section class="donation-detail-page" id="donationDetailPage">
         <div class="container">
           <div class="donation-breadcrumb">
             <a href="doacoes.html"> Doações </a>
 
             <span> / </span>
 
-            <span> Alimentos </span>
+            <span id="donationBreadcrumbCategory"></span>
           </div>
 
-          <div class="detail-layout">
+          <p
+            id="donationDetailMessage"
+            class="empty-state"
+            role="status"
+            aria-live="polite"
+          >
+            Carregando os detalhes da doação...
+          </p>
+
+          <div class="detail-layout" id="donationDetailLayout" hidden>
             <!-- =====================================
                          COLUNA PRINCIPAL
                     ====================================== -->
 
             <div class="detail-main">
-              <!-- GALERIA -->
-
-              <div class="donation-gallery">
-                <div class="gallery-main food-photo" id="galleryMain">
-                  <span id="galleryText"> CESTA DE ALIMENTOS </span>
-                </div>
-
-                <div class="gallery-thumbnails">
-                  <button
-                    type="button"
-                    class="gallery-thumbnail active food-photo"
-                    data-gallery-text="CESTA DE ALIMENTOS"
-                    aria-label="Exibir imagem 1 da doação"
-                  >
-                    <span>1</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    class="gallery-thumbnail food-photo-alt"
-                    data-gallery-text="ALIMENTOS"
-                    aria-label="Exibir imagem 2 da doação"
-                  >
-                    <span>2</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    class="gallery-thumbnail food-photo-light"
-                    data-gallery-text="ITENS DA CESTA"
-                    aria-label="Exibir imagem 3 da doação"
-                  >
-                    <span>3</span>
-                  </button>
-                </div>
-              </div>
-
               <!-- INFORMAÇÕES -->
 
               <div class="detail-content">
                 <div class="detail-top">
                   <div>
                     <div class="detail-badges">
-                      <span class="status status-available"> Disponível </span>
+                      <span
+                        class="status status-available"
+                        id="donationStatus"
+                      >
+                        Carregando...
+                      </span>
 
-                      <span class="detail-category"> Alimentos </span>
+                      <span class="detail-category" id="donationCategory"></span>
                     </div>
 
-                    <h1>Cesta de alimentos não perecíveis</h1>
+                    <h1 id="donationTitle">Carregando doação...</h1>
                   </div>
-
-                  <button
-                    type="button"
-                    class="btn btn-icon detail-favorite favorite-button"
-                    aria-label="Adicionar aos favoritos"
-                  >
-                    <span
-                      class="icon icon-md"
-                      data-icon="heart"
-                      aria-hidden="true"
-                    ></span>
-                  </button>
                 </div>
 
                 <div class="detail-meta">
-                  <span> Publicado há 2 horas </span>
+                  <span id="donationPublishedAt"></span>
 
-                  <span class="meta-separator"> • </span>
+                  <span class="meta-separator" aria-hidden="true"> • </span>
 
-                  <span> Blumenau, Santa Catarina </span>
+                  <span id="donationLocation"></span>
                 </div>
 
                 <div class="detail-info-grid">
                   <div class="detail-info-item">
-                    <span> Categoria </span>
+                    <span>Bairro</span>
 
-                    <strong> Alimentos </strong>
+                    <strong id="donationNeighborhood"></strong>
                   </div>
 
                   <div class="detail-info-item">
-                    <span> Quantidade </span>
+                    <span>Cidade</span>
 
-                    <strong> 2 caixas </strong>
+                    <strong id="donationCity"></strong>
                   </div>
 
                   <div class="detail-info-item">
-                    <span> Localização </span>
+                    <span>Estado</span>
 
-                    <strong> Itoupava Norte </strong>
+                    <strong id="donationState"></strong>
                   </div>
                 </div>
 
                 <div class="detail-description">
                   <h2>Sobre esta doação</h2>
 
-                  <p>
-                    Estou disponibilizando duas caixas com alimentos não
-                    perecíveis que sobraram de uma arrecadação familiar.
-                  </p>
-
-                  <p>
-                    As caixas possuem arroz, feijão, macarrão, óleo, farinha,
-                    açúcar, leite e outros produtos. Todos estão fechados e
-                    dentro do prazo de validade.
-                  </p>
-
-                  <p>
-                    A retirada pode ser combinada durante a semana após as 18h
-                    ou aos finais de semana.
-                  </p>
-                </div>
-
-                <div class="pickup-location-card">
-                  <div class="pickup-location-icon">
-                    <span
-                      class="icon icon-lg"
-                      data-icon="location"
-                      aria-hidden="true"
-                    ></span>
-                  </div>
-
-                  <div>
-                    <span> Local aproximado para retirada </span>
-
-                    <strong> Itoupava Norte — Blumenau, SC </strong>
-
-                    <p>
-                      O endereço exato será disponibilizado apenas durante a
-                      negociação.
-                    </p>
-                  </div>
+                  <p id="donationDescription"></p>
                 </div>
               </div>
             </div>
@@ -229,7 +159,7 @@
                 <h2>Demonstre interesse</h2>
 
                 <p>
-                  O doador receberá uma notificação e poderá selecionar sua
+                  O doador poderá consultar seu interesse e selecionar uma
                   instituição para iniciar uma negociação.
                 </p>
 
@@ -263,20 +193,20 @@
                 <span class="donor-card-label"> Publicado por </span>
 
                 <div class="donor-profile">
-                  <div class="donor-large-avatar">AS</div>
+                  <div class="donor-large-avatar" id="donorAvatar"></div>
 
                   <div>
-                    <strong> André Souza </strong>
+                    <strong id="donationDonorName">Carregando...</strong>
 
                     <span> Doador </span>
                   </div>
                 </div>
 
                 <div class="donor-rating">
-                  <strong> 4.9 </strong>
+                  <strong id="donorRating">—</strong>
 
                   <div>
-                    <span class="rating-stars" aria-label="5 de 5 estrelas">
+                    <span class="rating-stars" id="donorRatingStars">
                       <span
                         class="icon icon-stars"
                         data-icon="star"
@@ -284,32 +214,9 @@
                       ></span>
                     </span>
 
-                    <small> 18 avaliações </small>
+                    <small id="donorRatingCount"></small>
                   </div>
                 </div>
-
-                <div class="donor-stats">
-                  <div>
-                    <strong> 24 </strong>
-
-                    <span> Doações </span>
-                  </div>
-
-                  <div>
-                    <strong> 21 </strong>
-
-                    <span> Concluídas </span>
-                  </div>
-                </div>
-
-                <a href="#" class="view-profile-link">
-                  Ver perfil do doador
-                  <span
-                    class="icon icon-sm"
-                    data-icon="arrow-right"
-                    aria-hidden="true"
-                  ></span>
-                </a>
               </div>
 
               <!-- SEGURANÇA -->
@@ -318,8 +225,9 @@
                 <strong> Segurança e privacidade </strong>
 
                 <p>
-                  Dados de contato e localização exata são liberados apenas aos
-                  participantes da negociação.
+                  A página exibe apenas bairro, cidade e estado. O contato do
+                  doador é protegido e só fica disponível aos participantes
+                  autorizados da negociação.
                 </p>
               </div>
             </aside>
@@ -480,17 +388,15 @@
         <h2 id="interestModalTitle">Demonstrar interesse</h2>
 
         <p>
-          Ao confirmar, André será informado de que sua instituição possui
-          interesse nesta doação.
+          Ao confirmar, o interesse da sua instituição será registrado nesta
+          doação para consulta pelo doador.
         </p>
 
         <div class="modal-donation">
-          <div class="modal-donation-image food-photo">AL</div>
-
           <div>
-            <strong> Cesta de alimentos não perecíveis </strong>
+            <strong id="interestDonationTitle">Doação selecionada</strong>
 
-            <span> Blumenau, SC </span>
+            <span id="interestDonationLocation"></span>
           </div>
         </div>
 
@@ -532,6 +438,8 @@
       </div>
     </div>
 
+    <script src="../js/config.js"></script>
+    <script src="../js/api.js"></script>
     <script src="../js/script.js"></script>
     <script src="../js/donations.js"></script>
   </body>
