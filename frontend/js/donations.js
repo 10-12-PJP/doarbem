@@ -391,38 +391,71 @@ if (interestModal) {
 ========================================== */
 
 if (confirmInterest) {
-    confirmInterest.addEventListener("click", () => {
+    confirmInterest.addEventListener("click", async () => {
         if (!interestConfirmation || !interestConfirmation.checked) {
             interestMessage.textContent =
-                "Você precisa confirmar que representa uma instituição interessada.";
+                "Confirme que representa uma instituição interessada.";
 
             interestMessage.className = "form-message modal-message message-error";
 
             return;
         }
 
-        /*
-                    FUTURAMENTE:
-    
-                    fetch(
-                        "/api/doacoes/1/interesses",
-                        {
-                            method: "POST",
-                            headers: {
-                                "Authorization":
-                                    "Bearer " + token
-                            }
-                        }
-                    );
-                */
+        const doacaoId = new URLSearchParams(window.location.search).get("id");
 
-        interestMessage.textContent = "Interesse registrado com sucesso.";
+        if (!doacaoId || !/^[1-9]\d*$/.test(doacaoId)) {
+            interestMessage.textContent =
+                "Não foi possível identificar esta doação.";
+            interestMessage.className = "form-message modal-message message-error";
+            return;
+        }
 
-        interestMessage.className = "form-message modal-message message-success";
+        if (!DoarBemApi.getToken()) {
+            interestMessage.textContent =
+                "Somente instituições podem manifestar interesse. Faça login como instituição para continuar.";
+            interestMessage.className = "form-message modal-message message-error";
+            return;
+        }
 
         confirmInterest.disabled = true;
+        confirmInterest.textContent = "Enviando...";
 
-        confirmInterest.textContent = "Interesse enviado";
+        try {
+            await DoarBemApi.request(
+                `/api/doacoes/${encodeURIComponent(doacaoId)}/interesses`,
+                { method: "POST" },
+            );
+
+            interestMessage.textContent = "Interesse registrado com sucesso.";
+            interestMessage.className = "form-message modal-message message-success";
+            confirmInterest.textContent = "Interesse enviado";
+
+            if (openInterestModal) {
+                openInterestModal.disabled = true;
+                openInterestModal.textContent = "Interesse registrado";
+            }
+        } catch (error) {
+            if (error.status === 401) {
+                interestMessage.textContent =
+                    "Sua sessão expirou. Entre novamente como instituição.";
+            } else if (error.status === 403) {
+                interestMessage.textContent =
+                    "Somente instituições ativas podem manifestar interesse.";
+            } else if (error.status === 404) {
+                interestMessage.textContent =
+                    "Esta doação não está mais disponível.";
+            } else if (error.status === 409) {
+                interestMessage.textContent =
+                    "Sua instituição já manifestou interesse nesta doação.";
+            } else {
+                interestMessage.textContent =
+                    "Não foi possível registrar o interesse. Tente novamente.";
+            }
+
+            interestMessage.className = "form-message modal-message message-error";
+            confirmInterest.disabled = false;
+            confirmInterest.textContent = "Confirmar interesse";
+        }
     });
 }
 
