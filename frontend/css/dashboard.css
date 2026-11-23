@@ -593,6 +593,64 @@
   font-size: 0.55rem;
 }
 
+.overview-history-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.overview-history-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 15px 22px;
+  border-bottom: 1px solid var(--border);
+}
+
+.overview-history-item:last-child {
+  border-bottom: none;
+}
+
+.overview-history-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.overview-history-info strong {
+  overflow: hidden;
+  font-size: 0.73rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.overview-history-info span,
+.overview-history-info small {
+  color: var(--text-light);
+  font-size: 0.61rem;
+}
+
+.overview-history-statuses {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+@media (max-width: 600px) {
+  .overview-history-item {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 14px;
+  }
+
+  .overview-history-statuses {
+    justify-content: flex-start;
+  }
+}
+
 .dashboard-item-menu {
   background: transparent;
 

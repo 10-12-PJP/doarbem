@@ -344,7 +344,7 @@
                     class="dashboard-link-button"
                     data-dashboard-section="donations"
                   >
-                    Ver todas
+                    <span id="overviewHistoryLinkLabel">Ver todas</span>
                     <span
                       class="icon icon-sm"
                       data-icon="arrow-right"
@@ -353,107 +353,21 @@
                   </button>
                 </div>
 
-                <div class="dashboard-donation-list">
-                  <article class="dashboard-donation-item">
-                    <div class="dashboard-donation-image food-image">AL</div>
+                <p
+                  class="dashboard-list-feedback"
+                  id="overviewHistoryFeedback"
+                  role="status"
+                  aria-live="polite"
+                >
+                  Carregando itens recentes...
+                </p>
 
-                    <div class="dashboard-donation-info">
-                      <strong> Cesta de alimentos </strong>
-
-                      <span> Publicado hoje </span>
-                    </div>
-
-                    <span class="status status-available"> Disponível </span>
-
-                    <div class="dashboard-donation-interest">
-                      <strong> 3 </strong>
-
-                      <span> interessados </span>
-                    </div>
-
-                    <button
-                      class="btn btn-icon dashboard-item-menu"
-                      type="button"
-                      aria-label="Abrir ações da doação Cesta de alimentos"
-                    >
-                      <span
-                        class="icon icon-md"
-                        data-icon="more-options"
-                        aria-hidden="true"
-                      ></span>
-                    </button>
-                  </article>
-
-                  <article class="dashboard-donation-item">
-                    <div class="dashboard-donation-image clothes-image">RO</div>
-
-                    <div class="dashboard-donation-info">
-                      <strong> Roupas masculinas </strong>
-
-                      <span> Publicado há 3 dias </span>
-                    </div>
-
-                    <span class="status status-negotiation">
-                      Em negociação
-                    </span>
-
-                    <div class="dashboard-donation-interest">
-                      <strong> 1 </strong>
-
-                      <span> selecionado </span>
-                    </div>
-
-                    <button
-                      class="btn btn-icon dashboard-item-menu"
-                      type="button"
-                      aria-label="Abrir ações da doação Mesa de jantar"
-                    >
-                      <span
-                        class="icon icon-md"
-                        data-icon="more-options"
-                        aria-hidden="true"
-                      ></span>
-                    </button>
-                  </article>
-
-                  <article class="dashboard-donation-item">
-                    <div class="dashboard-donation-image furniture-image">
-                      MO
-                    </div>
-
-                    <div class="dashboard-donation-info">
-                      <strong> Cadeira de madeira </strong>
-
-                      <span> Finalizado há 8 dias </span>
-                    </div>
-
-                    <span class="status status-completed"> Finalizada </span>
-
-                    <div class="dashboard-donation-interest">
-                      <strong>
-                        <span
-                          class="icon icon-sm"
-                          data-icon="check"
-                          aria-hidden="true"
-                        ></span>
-                      </strong>
-
-                      <span> concluída </span>
-                    </div>
-
-                    <button
-                      class="btn btn-icon dashboard-item-menu"
-                      type="button"
-                      aria-label="Abrir ações da doação Roupas infantis"
-                    >
-                      <span
-                        class="icon icon-md"
-                        data-icon="more-options"
-                        aria-hidden="true"
-                      ></span>
-                    </button>
-                  </article>
-                </div>
+                <div
+                  class="overview-history-list"
+                  id="overviewHistoryList"
+                  aria-live="polite"
+                  aria-busy="true"
+                ></div>
               </section>
 
               <!-- NOTIFICAÇÕES -->
