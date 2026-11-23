@@ -1310,6 +1310,47 @@
       </div>
     </div>
 
+    <div
+      class="modal-overlay dashboard-modal-overlay"
+      id="closeNegotiationModal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="closeNegotiationModalTitle"
+      aria-hidden="true"
+    >
+      <div class="modal dashboard-modal">
+        <button
+          type="button"
+          class="modal-close dashboard-modal-close"
+          data-close-modal
+          aria-label="Fechar modal"
+        >
+          <span class="icon icon-md" data-icon="close" aria-hidden="true"></span>
+        </button>
+
+        <span class="section-subtitle" id="closeNegotiationDonationTitle"></span>
+        <h2 id="closeNegotiationModalTitle">Encerrar negociação?</h2>
+        <p class="dashboard-modal-description">
+          O interesse selecionado será cancelado e a doação voltará a ficar disponível.
+          Os demais interesses pendentes serão mantidos.
+        </p>
+
+        <div
+          class="form-message dashboard-modal-message"
+          id="closeNegotiationMessage"
+          aria-live="polite"
+        ></div>
+
+        <button
+          type="button"
+          class="btn btn-primary dashboard-modal-primary"
+          id="confirmCloseNegotiation"
+        >
+          Confirmar encerramento
+        </button>
+      </div>
+    </div>
+
     <!-- ========================================
          MODAL - FINALIZAR
     ========================================= -->
@@ -1346,10 +1387,12 @@
 
         <h2 id="finalizeModalTitle">Finalizar doação?</h2>
 
-        <p class="dashboard-modal-description">
-          Confirme que a doação foi entregue para
-          <strong>Instituto Esperança</strong>. Após finalizar, novos interesses
-          não poderão ser enviados.
+        <p
+          class="dashboard-modal-description"
+          id="finalizeModalDescription"
+        >
+          Confirme que a instituição recebeu a doação
+          <strong id="finalizeDonationTitle"></strong>.
         </p>
 
         <label class="dashboard-confirm-checkbox">

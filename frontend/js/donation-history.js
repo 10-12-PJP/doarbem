@@ -24,10 +24,28 @@
   const contactName = document.getElementById("contactName");
   const contactEmail = document.getElementById("contactEmail");
   const contactPhone = document.getElementById("contactPhone");
+  const finalizeModal = document.getElementById("finalizeModal");
+  const finalizeDonationTitle = document.getElementById("finalizeDonationTitle");
+  const finalizeConfirmation = document.getElementById("finalizeConfirmation");
+  const finalizeMessage = document.getElementById("finalizeMessage");
+  const confirmFinalize = document.getElementById("confirmFinalize");
+  const closeNegotiationModal = document.getElementById(
+    "closeNegotiationModal",
+  );
+  const closeNegotiationDonationTitle = document.getElementById(
+    "closeNegotiationDonationTitle",
+  );
+  const closeNegotiationMessage = document.getElementById(
+    "closeNegotiationMessage",
+  );
+  const confirmCloseNegotiation = document.getElementById(
+    "confirmCloseNegotiation",
+  );
 
   const pageSize = 12;
   let pageNumber = 0;
   let editingDonationId = null;
+  let actionDonationId = null;
 
   const categoryLabels = {
     ALIMENTOS: "Alimentos",
@@ -181,6 +199,16 @@
           "Ver instituição selecionada",
           "btn btn-outline btn-small dashboard-outline-button",
           "interested",
+        ),
+        createAction(
+          "Encerrar negociação",
+          "btn btn-outline btn-small dashboard-outline-button",
+          "close-negotiation",
+        ),
+        createAction(
+          "Finalizar doação",
+          "btn btn-primary btn-small",
+          "finalize",
         ),
       );
     }
@@ -617,6 +645,132 @@
     }
   }
 
+  function setActionModalMessage(element, message, type = "error") {
+    element.textContent = message;
+    element.className =
+      `form-message dashboard-modal-message message-${type}`;
+  }
+
+  function resetActionModalMessage(element) {
+    element.textContent = "";
+    element.className = "form-message dashboard-modal-message";
+  }
+
+  function openFinalizeDonation(donationId, title, trigger) {
+    actionDonationId = donationId;
+    finalizeDonationTitle.textContent = `“${title}”`;
+    finalizeConfirmation.checked = false;
+    confirmFinalize.disabled = false;
+    confirmFinalize.textContent = "Finalizar doação";
+    resetActionModalMessage(finalizeMessage);
+    window.openModal(finalizeModal, trigger);
+  }
+
+  function openCloseNegotiation(donationId, title, trigger) {
+    actionDonationId = donationId;
+    closeNegotiationDonationTitle.textContent = title;
+    confirmCloseNegotiation.disabled = false;
+    confirmCloseNegotiation.textContent = "Confirmar encerramento";
+    resetActionModalMessage(closeNegotiationMessage);
+    window.openModal(closeNegotiationModal, trigger);
+  }
+
+  function refreshNegotiationHistory(successMessage) {
+    if (statusFilter?.value === "EM_NEGOCIACAO") {
+      statusFilter.value = "";
+      pageNumber = 0;
+    }
+    return loadDonations(successMessage);
+  }
+
+  confirmFinalize?.addEventListener("click", async () => {
+    if (!actionDonationId) return;
+
+    if (!finalizeConfirmation.checked) {
+      setActionModalMessage(
+        finalizeMessage,
+        "Confirme que a instituição recebeu a doação.",
+      );
+      return;
+    }
+
+    const donationId = actionDonationId;
+    confirmFinalize.disabled = true;
+    confirmFinalize.textContent = "Finalizando...";
+    setActionModalMessage(finalizeMessage, "Registrando a finalização...", "info");
+
+    try {
+      await api.request(
+        `/api/doacoes/${encodeURIComponent(donationId)}/finalizacao`,
+        { method: "PATCH" },
+      );
+      window.closeModal(finalizeModal);
+      await refreshNegotiationHistory(
+        "Doação finalizada. Ela foi atualizada no histórico.",
+      );
+    } catch (error) {
+      const message =
+        error.status === 401
+          ? "Sua sessão expirou. Entre novamente para finalizar a doação."
+          : error.status === 403
+            ? "Somente o doador responsável pode finalizar esta doação."
+            : error.status === 404
+              ? "A doação não foi encontrada."
+              : error.status === 409
+                ? "A doação não está mais em uma negociação finalizável. Atualizando o histórico."
+                : error.message || "Não foi possível finalizar a doação.";
+      setActionModalMessage(finalizeMessage, message);
+      if (error.status === 404 || error.status === 409) {
+        await refreshNegotiationHistory();
+      }
+    } finally {
+      confirmFinalize.disabled = false;
+      confirmFinalize.textContent = "Finalizar doação";
+    }
+  });
+
+  confirmCloseNegotiation?.addEventListener("click", async () => {
+    if (!actionDonationId) return;
+
+    const donationId = actionDonationId;
+    confirmCloseNegotiation.disabled = true;
+    confirmCloseNegotiation.textContent = "Encerrando...";
+    setActionModalMessage(
+      closeNegotiationMessage,
+      "Encerrando a negociação...",
+      "info",
+    );
+
+    try {
+      await api.request(
+        `/api/doacoes/${encodeURIComponent(donationId)}/encerramento-negociacao`,
+        { method: "PATCH" },
+      );
+      window.closeModal(closeNegotiationModal);
+      await refreshNegotiationHistory(
+        "Negociação encerrada. A doação voltou a ficar disponível e os demais interesses foram mantidos.",
+      );
+    } catch (error) {
+      const message =
+        error.status === 401
+          ? "Sua sessão expirou. Entre novamente para encerrar a negociação."
+          : error.status === 403
+            ? "Somente o doador responsável pode encerrar esta negociação."
+            : error.status === 404
+              ? "A doação não foi encontrada."
+              : error.status === 409
+                ? "A doação não está mais em uma negociação ativa. Atualizando o histórico."
+                : error.message || "Não foi possível encerrar a negociação.";
+      setActionModalMessage(closeNegotiationMessage, message);
+      if (error.status === 404 || error.status === 409) {
+        await refreshNegotiationHistory();
+      }
+    } finally {
+      confirmCloseNegotiation.disabled = false;
+      confirmCloseNegotiation.textContent = "Confirmar encerramento";
+    }
+  });
+
   donationList?.addEventListener("click", async (event) => {
     const button = event.target.closest("button[data-action]");
     if (!button) return;
@@ -637,6 +791,12 @@
         card.dataset.status,
         button,
       );
+    } else if (button.dataset.action === "close-negotiation") {
+      const title = card.querySelector("h2")?.textContent || "esta doação";
+      openCloseNegotiation(card.dataset.donationId, title, button);
+    } else if (button.dataset.action === "finalize") {
+      const title = card.querySelector("h2")?.textContent || "esta doação";
+      openFinalizeDonation(card.dataset.donationId, title, button);
     } else if (button.dataset.action === "cancel") {
       const title = card.querySelector("h2")?.textContent || "esta doação";
       await cancelDonation(card.dataset.donationId, title, button);

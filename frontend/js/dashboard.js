@@ -178,55 +178,6 @@ interestTabs.forEach((tab) => {
 });
 
 /* =========================================
-   FINALIZAR DOAÇÃO
-========================================= */
-
-const finalizeModal = document.getElementById("finalizeModal");
-
-const openFinalizeModal = document.getElementById("openFinalizeModal");
-
-const finalizeConfirmation = document.getElementById("finalizeConfirmation");
-
-const confirmFinalize = document.getElementById("confirmFinalize");
-
-const finalizeMessage = document.getElementById("finalizeMessage");
-
-if (openFinalizeModal) {
-  openFinalizeModal.addEventListener("click", () => {
-    openModal(finalizeModal, openFinalizeModal);
-  });
-}
-
-if (confirmFinalize) {
-  confirmFinalize.addEventListener("click", () => {
-    if (!finalizeConfirmation.checked) {
-      finalizeMessage.textContent =
-        "Confirme que a instituição recebeu a doação.";
-
-      finalizeMessage.className =
-        "form-message dashboard-modal-message message-error";
-
-      return;
-    }
-
-    finalizeMessage.textContent = "Doação finalizada com sucesso.";
-
-    finalizeMessage.className =
-      "form-message dashboard-modal-message message-success";
-
-    confirmFinalize.disabled = true;
-
-    confirmFinalize.textContent = "Doação finalizada";
-
-    /*
-                FUTURAMENTE:
-
-                PATCH /api/doacoes/{id}/finalizar
-            */
-  });
-}
-
-/* =========================================
    AVALIAÇÃO
 ========================================= */
 
