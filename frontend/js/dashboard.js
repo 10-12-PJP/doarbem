@@ -120,67 +120,6 @@ if (userMenuButton && userDropdown) {
     ?.addEventListener("header-menu:closed", closeUserMenu);
 }
 
-/* EMPTY STATE HELPER */
-
-function createEmptyState(container, id, message) {
-  if (!container) return null;
-
-  const emptyState = document.createElement("p");
-  emptyState.id = id;
-  emptyState.className = "empty-state";
-  emptyState.textContent = message;
-  emptyState.setAttribute("role", "status");
-  emptyState.hidden = true;
-  container.appendChild(emptyState);
-
-  return emptyState;
-}
-/* =========================================
-   FILTRAR INTERESSES
-========================================= */
-
-const interestTabs = document.querySelectorAll(".interest-tab");
-
-const interestCards = document.querySelectorAll(".dashboard-interest-card");
-
-const interestsEmpty = createEmptyState(
-  document.querySelector(".dashboard-interests-list"),
-  "interestsEmpty",
-  "Nenhum interesse foi encontrado neste status. Selecione outra opção para continuar.",
-);
-
-interestTabs.forEach((tab) => {
-  tab.addEventListener("click", () => {
-    interestTabs.forEach((item) => {
-      item.classList.remove("active");
-    });
-
-    tab.classList.add("active");
-
-    interestTabs.forEach((item) => {
-      item.setAttribute("aria-pressed", String(item === tab));
-    });
-
-    const filter = tab.dataset.interestFilter;
-
-    let visibleCards = 0;
-
-    interestCards.forEach((card) => {
-      const cardStatus = card.dataset.interestStatus;
-
-      const isVisible = filter === "ALL" || cardStatus === filter;
-      card.style.display = isVisible ? "" : "none";
-      if (isVisible) visibleCards += 1;
-    });
-
-    if (interestsEmpty) interestsEmpty.hidden = visibleCards > 0;
-  });
-});
-
-/* =========================================
-   AVALIAÇÃO
-========================================= */
-
 const reviewModal = document.getElementById("reviewModal");
 
 const openReviewModal = document.getElementById("openReviewModal");

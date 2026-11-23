@@ -640,139 +640,43 @@
               </div>
             </div>
 
-            <div class="interest-dashboard-tabs">
-              <button
-                type="button"
-                class="interest-tab active"
-                data-interest-filter="ALL"
-                aria-pressed="true"
-              >
-                Todos
-              </button>
-
-              <button
-                type="button"
-                class="interest-tab"
-                data-interest-filter="WAITING"
-                aria-pressed="false"
-              >
-                Aguardando
-              </button>
-
-              <button
-                type="button"
-                class="interest-tab"
-                data-interest-filter="NEGOTIATION"
-                aria-pressed="false"
-              >
-                Em negociação
-              </button>
-
-              <button
-                type="button"
-                class="interest-tab"
-                data-interest-filter="FINISHED"
-                aria-pressed="false"
-              >
-                Finalizados
-              </button>
+            <div class="dashboard-toolbar">
+              <label class="form-group dashboard-status-filter">
+                <span>Filtrar por status do interesse</span>
+                <select
+                  id="interestStatusFilter"
+                  aria-label="Filtrar interesses por status"
+                >
+                  <option value="">Todos os status</option>
+                  <option value="PENDENTE">Pendente</option>
+                  <option value="SELECIONADO">Selecionado</option>
+                  <option value="NAO_SELECIONADO">Não selecionado</option>
+                  <option value="CANCELADO">Cancelado</option>
+                </select>
+              </label>
             </div>
 
-            <div class="dashboard-interests-list">
-              <article
-                class="dashboard-interest-card"
-                data-interest-status="WAITING"
-              >
-                <div class="interest-card-image food-image">AL</div>
+            <p
+              class="dashboard-list-feedback"
+              id="myInterestsFeedback"
+              role="status"
+              aria-live="polite"
+            >
+              Abra esta seção para carregar seus interesses.
+            </p>
 
-                <div class="interest-card-content">
-                  <span class="status status-pending">
-                    Aguardando resposta
-                  </span>
+            <div
+              class="dashboard-interests-list"
+              aria-live="polite"
+              aria-busy="false"
+            ></div>
 
-                  <h2>Cesta de alimentos</h2>
-
-                  <div class="interest-card-meta">Alimentos • Blumenau, SC</div>
-
-                  <p>Você demonstrou interesse nesta doação hoje às 10:32.</p>
-                </div>
-
-                <div class="interest-card-side">
-                  <a
-                    href="doacao.html"
-                    class="btn btn-outline btn-small dashboard-outline-button"
-                  >
-                    Ver doação
-                  </a>
-
-                  <button
-                    type="button"
-                    class="btn btn-text btn-danger btn-small dashboard-text-button danger"
-                  >
-                    Retirar interesse
-                  </button>
-                </div>
-              </article>
-
-              <article
-                class="dashboard-interest-card"
-                data-interest-status="NEGOTIATION"
-              >
-                <div class="interest-card-image furniture-image">MO</div>
-
-                <div class="interest-card-content">
-                  <span class="status status-negotiation"> Em negociação </span>
-
-                  <h2>Mesa de jantar</h2>
-
-                  <div class="interest-card-meta">Móveis • Gaspar, SC</div>
-
-                  <p>
-                    O doador selecionou sua instituição para receber esta
-                    doação.
-                  </p>
-                </div>
-
-                <div class="interest-card-side">
-                  <button type="button" class="btn btn-primary btn-small">
-                    Ver contato
-                  </button>
-
-                  <a
-                    href="doacao.html"
-                    class="btn btn-text btn-small dashboard-text-button"
-                  >
-                    Ver doação
-                  </a>
-                </div>
-              </article>
-
-              <article
-                class="dashboard-interest-card"
-                data-interest-status="FINISHED"
-              >
-                <div class="interest-card-image clothes-image">RO</div>
-
-                <div class="interest-card-content">
-                  <span class="status status-completed"> Finalizado </span>
-
-                  <h2>Roupas infantis</h2>
-
-                  <div class="interest-card-meta">Roupas • Indaial, SC</div>
-
-                  <p>Esta doação foi concluída em 02/08/2026.</p>
-                </div>
-
-                <div class="interest-card-side">
-                  <button
-                    type="button"
-                    class="btn btn-outline btn-small dashboard-outline-button"
-                  >
-                    Avaliar doador
-                  </button>
-                </div>
-              </article>
-            </div>
+            <nav
+              class="history-pagination"
+              id="myInterestsPagination"
+              aria-label="Paginação dos meus interesses"
+              hidden
+            ></nav>
           </section>
 
           <!-- =====================================
@@ -1551,5 +1455,6 @@
     <script src="../js/script.js"></script>
     <script src="../js/dashboard.js"></script>
     <script src="../js/donation-history.js"></script>
+    <script src="../js/interests-history.js"></script>
   </body>
 </html>

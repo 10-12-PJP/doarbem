@@ -983,42 +983,6 @@
    INTERESSES
 ======================================== */
 
-.interest-dashboard-tabs {
-  display: flex;
-
-  gap: 5px;
-
-  margin-bottom: 20px;
-
-  padding: 5px;
-
-  width: fit-content;
-
-  border: 1px solid var(--border);
-  border-radius: 9px;
-
-  background: var(--white);
-}
-
-.interest-tab {
-  padding: 8px 12px;
-
-  border-radius: 6px;
-
-  background: transparent;
-
-  color: var(--text-light);
-
-  font-size: 0.68rem;
-}
-
-.interest-tab.active {
-  background: var(--primary-light);
-  color: var(--primary-dark);
-
-  font-weight: 700;
-}
-
 .dashboard-interests-list {
   display: flex;
   flex-direction: column;
@@ -1029,10 +993,7 @@
 .dashboard-interest-card {
   display: grid;
 
-  grid-template-columns:
-    90px
-    minmax(0, 1fr)
-    auto;
+  grid-template-columns: minmax(0, 1fr) auto;
 
   align-items: center;
 
@@ -1046,20 +1007,10 @@
   background: var(--white);
 }
 
-.interest-card-image {
-  width: 90px;
-  height: 85px;
-
+.interest-card-statuses {
   display: flex;
-  align-items: center;
-  justify-content: center;
-
-  border-radius: 10px;
-
-  color: rgba(32, 43, 38, 0.35);
-
-  font-size: 0.65rem;
-  font-weight: 800;
+  flex-wrap: wrap;
+  gap: 7px;
 }
 
 .interest-card-content h2 {
@@ -1866,16 +1817,9 @@
   }
 
   .dashboard-interest-card {
-    grid-template-columns:
-      70px
-      1fr;
+    grid-template-columns: 1fr;
 
     align-items: start;
-  }
-
-  .interest-card-image {
-    width: 70px;
-    height: 70px;
   }
 
   .interest-card-side {
@@ -1900,15 +1844,6 @@
     grid-template-columns: 1fr;
   }
 
-  .interest-dashboard-tabs {
-    width: 100%;
-
-    overflow-x: auto;
-  }
-
-  .interest-tab {
-    flex-shrink: 0;
-  }
 }
 
 /* ========================================
