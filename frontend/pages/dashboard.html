@@ -1262,6 +1262,54 @@
       </div>
     </div>
 
+    <div
+      class="modal-overlay dashboard-modal-overlay"
+      id="contactModal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="contactModalTitle"
+      aria-hidden="true"
+    >
+      <div class="modal dashboard-modal">
+        <button
+          type="button"
+          class="modal-close dashboard-modal-close"
+          data-close-modal
+          aria-label="Fechar modal"
+        >
+          <span class="icon icon-md" data-icon="close" aria-hidden="true"></span>
+        </button>
+
+        <span class="section-subtitle" id="contactDonationTitle"></span>
+        <h2 id="contactModalTitle">Contato da instituição selecionada</h2>
+        <p class="dashboard-modal-description">
+          Use estas informações para combinar a entrega da doação.
+        </p>
+
+        <div
+          class="form-message dashboard-modal-message"
+          id="contactMessage"
+          role="status"
+          aria-live="polite"
+        ></div>
+
+        <div class="contact-details" id="contactDetails" hidden>
+          <div>
+            <span>Nome</span>
+            <strong id="contactName"></strong>
+          </div>
+          <div>
+            <span>E-mail</span>
+            <strong id="contactEmail"></strong>
+          </div>
+          <div>
+            <span>Telefone</span>
+            <strong id="contactPhone"></strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- ========================================
          MODAL - FINALIZAR
     ========================================= -->

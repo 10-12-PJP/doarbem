@@ -17,6 +17,13 @@
   );
   const interestedList = document.getElementById("interestedList");
   const interestedMessage = document.getElementById("interestedMessage");
+  const contactModal = document.getElementById("contactModal");
+  const contactDonationTitle = document.getElementById("contactDonationTitle");
+  const contactMessage = document.getElementById("contactMessage");
+  const contactDetails = document.getElementById("contactDetails");
+  const contactName = document.getElementById("contactName");
+  const contactEmail = document.getElementById("contactEmail");
+  const contactPhone = document.getElementById("contactPhone");
 
   const pageSize = 12;
   let pageNumber = 0;
@@ -167,6 +174,9 @@
 
     if (donation.status === "EM_NEGOCIACAO") {
       actions.append(
+        createAction("Ver contato", "btn btn-primary btn-small", "contact"),
+      );
+      actions.append(
         createAction(
           "Ver instituição selecionada",
           "btn btn-outline btn-small dashboard-outline-button",
@@ -268,6 +278,83 @@
 
     return item;
   }
+
+  let contactRequestId = 0;
+
+  function clearContactInformation() {
+    contactRequestId += 1;
+    contactDetails.hidden = true;
+    contactName.textContent = "";
+    contactEmail.textContent = "";
+    contactPhone.textContent = "";
+    contactMessage.textContent = "";
+    contactMessage.className = "form-message dashboard-modal-message";
+  }
+
+  function showContactMessage(message, type = "info") {
+    contactMessage.textContent = message;
+    contactMessage.className =
+      `form-message dashboard-modal-message message-${type}`;
+  }
+
+  async function openDonationContact(donationId, title, trigger) {
+    const requestId = ++contactRequestId;
+    const originalText = trigger.textContent;
+    trigger.disabled = true;
+    trigger.textContent = "Carregando...";
+
+    contactDonationTitle.textContent = title;
+    contactDetails.hidden = true;
+    contactName.textContent = "";
+    contactEmail.textContent = "";
+    contactPhone.textContent = "";
+    showContactMessage("Consultando contato...");
+    window.openModal(contactModal, trigger);
+
+    try {
+      const contact = await api.request(
+        `/api/doacoes/${encodeURIComponent(donationId)}/contato`,
+      );
+
+      if (
+        requestId !== contactRequestId ||
+        !contactModal.classList.contains("open")
+      ) {
+        return;
+      }
+
+      contactName.textContent = contact.nome || "Não informado";
+      contactEmail.textContent = contact.email || "Não informado";
+      contactPhone.textContent = contact.telefone || "Não informado";
+      contactDetails.hidden = false;
+      contactMessage.textContent = "";
+      contactMessage.className = "form-message dashboard-modal-message";
+    } catch (error) {
+      if (
+        requestId !== contactRequestId ||
+        !contactModal.classList.contains("open")
+      ) {
+        return;
+      }
+
+      const message =
+        error.status === 401
+          ? "Sua sessão expirou. Entre novamente para consultar o contato."
+          : error.status === 403
+            ? "Somente os participantes da negociação podem consultar este contato."
+            : error.status === 404
+              ? "A doação não foi encontrada."
+              : error.status === 409
+                ? "O contato só está disponível durante uma negociação ativa."
+                : error.message || "Não foi possível consultar o contato.";
+      showContactMessage(message, "error");
+    } finally {
+      trigger.disabled = false;
+      trigger.textContent = originalText;
+    }
+  }
+
+  contactModal?.addEventListener("modal:closed", clearContactInformation);
 
   async function openInterestedList(donationId, title, status, trigger) {
     const donation = { id: donationId, title, status };
@@ -539,6 +626,9 @@
 
     if (button.dataset.action === "edit") {
       await prepareEdit(card.dataset.donationId, button);
+    } else if (button.dataset.action === "contact") {
+      const title = card.querySelector("h2")?.textContent || "esta doação";
+      await openDonationContact(card.dataset.donationId, title, button);
     } else if (button.dataset.action === "interested") {
       const title = card.querySelector("h2")?.textContent || "esta doação";
       await openInterestedList(
