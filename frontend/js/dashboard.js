@@ -120,15 +120,7 @@ if (userMenuButton && userDropdown) {
     ?.addEventListener("header-menu:closed", closeUserMenu);
 }
 
-/* =========================================
-   FILTRAR MINHAS DOAÇÕES
-========================================= */
-
-const donationStatusFilter = document.getElementById("donationStatusFilter");
-
-const donationSearch = document.getElementById("myDonationSearch");
-
-const myDonationCards = document.querySelectorAll(".my-donation-card");
+/* EMPTY STATE HELPER */
 
 function createEmptyState(container, id, message) {
   if (!container) return null;
@@ -143,47 +135,6 @@ function createEmptyState(container, id, message) {
 
   return emptyState;
 }
-
-const myDonationsEmpty = createEmptyState(
-  document.querySelector(".my-donations-list"),
-  "myDonationsEmpty",
-  "Nenhuma doação corresponde aos filtros. Ajuste a busca ou selecione outro status.",
-);
-
-function filterMyDonations() {
-  const status = donationStatusFilter ? donationStatusFilter.value : "ALL";
-
-  const search = donationSearch
-    ? donationSearch.value.toLowerCase().trim()
-    : "";
-
-  let visibleCards = 0;
-
-  myDonationCards.forEach((card) => {
-    const cardStatus = card.dataset.status;
-
-    const text = card.textContent.toLowerCase();
-
-    const statusMatches = status === "ALL" || cardStatus === status;
-
-    const searchMatches = text.includes(search);
-
-    const isVisible = statusMatches && searchMatches;
-    card.style.display = isVisible ? "" : "none";
-    if (isVisible) visibleCards += 1;
-  });
-
-  if (myDonationsEmpty) myDonationsEmpty.hidden = visibleCards > 0;
-}
-
-if (donationStatusFilter) {
-  donationStatusFilter.addEventListener("change", filterMyDonations);
-}
-
-if (donationSearch) {
-  donationSearch.addEventListener("input", filterMyDonations);
-}
-
 /* =========================================
    FILTRAR INTERESSES
 ========================================= */

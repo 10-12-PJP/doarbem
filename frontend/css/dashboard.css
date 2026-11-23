@@ -753,6 +753,18 @@
   font-size: 0.72rem;
 }
 
+.dashboard-status-filter {
+  min-width: 190px;
+  margin-bottom: 0;
+  color: var(--text-light);
+  font-size: 0.65rem;
+}
+
+.dashboard-status-filter select {
+  height: 42px;
+  color: var(--text);
+}
+
 /* ========================================
    MINHAS DOAÇÕES
 ======================================== */
@@ -764,12 +776,53 @@
   gap: 15px;
 }
 
+.dashboard-list-feedback {
+  margin: 0 0 16px;
+  color: var(--text-light);
+  font-size: 0.72rem;
+}
+
+.dashboard-list-feedback[data-type="error"] {
+  color: var(--danger);
+}
+
+.history-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 22px;
+}
+
+.history-pagination[hidden] {
+  display: none;
+}
+
+.history-pagination button {
+  min-height: 36px;
+  padding: 0 13px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--white);
+  color: var(--primary);
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.history-pagination button:disabled {
+  color: var(--text-light);
+  cursor: not-allowed;
+}
+
+.history-pagination span {
+  color: var(--text-light);
+  font-size: 0.68rem;
+}
+
 .my-donation-card {
   display: grid;
 
-  grid-template-columns:
-    170px
-    minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
 
   overflow: hidden;
 
@@ -1345,6 +1398,44 @@
   border-radius: 19px;
 }
 
+.donation-edit-modal {
+  width: min(100%, 680px);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.dashboard-edit-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 16px;
+  margin-top: 20px;
+}
+
+.dashboard-edit-field {
+  margin-bottom: 14px;
+  font-size: 0.7rem;
+}
+
+.dashboard-edit-field.form-full {
+  grid-column: 1 / -1;
+}
+
+.dashboard-edit-field input,
+.dashboard-edit-field select {
+  height: 42px;
+  padding: 0 11px;
+  border-radius: 8px;
+  font: inherit;
+}
+
+.dashboard-edit-field textarea {
+  min-height: 100px;
+  padding: 11px;
+  border-radius: 8px;
+  resize: vertical;
+  font: inherit;
+}
+
 .interested-modal {
   width: min(100%, 560px);
 }
@@ -1624,6 +1715,14 @@
 ======================================== */
 
 @media (max-width: 650px) {
+  .dashboard-edit-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-edit-field.form-full {
+    grid-column: auto;
+  }
+
   .dashboard-main {
     padding-top: 20px;
   }

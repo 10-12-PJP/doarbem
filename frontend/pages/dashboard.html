@@ -584,248 +584,42 @@
             </div>
 
             <div class="dashboard-toolbar">
-              <div class="dashboard-search">
-                <span
-                  class="icon icon-md"
-                  data-icon="search"
-                  aria-hidden="true"
-                ></span>
-
-                <input
-                  type="search"
-                  placeholder="Buscar minhas doações..."
-                  id="myDonationSearch"
-                  name="buscaDoacoes"
-                  aria-label="Buscar minhas doações"
-                />
-              </div>
-
-              <select
-                id="donationStatusFilter"
-                aria-label="Filtrar doações por status"
-              >
-                <option value="ALL">Todos os status</option>
-
-                <option value="AVAILABLE">Disponível</option>
-
-                <option value="NEGOTIATION">Em negociação</option>
-
-                <option value="FINISHED">Finalizada</option>
-              </select>
+              <label class="form-group dashboard-status-filter">
+                <span>Filtrar por status</span>
+                <select
+                  id="donationStatusFilter"
+                  aria-label="Filtrar doações por status"
+                >
+                  <option value="">Todos os status</option>
+                  <option value="DISPONIVEL">Disponível</option>
+                  <option value="EM_NEGOCIACAO">Em negociação</option>
+                  <option value="FINALIZADA">Finalizada</option>
+                  <option value="CANCELADA">Cancelada</option>
+                </select>
+              </label>
             </div>
 
-            <div class="my-donations-list">
-              <!-- DISPONÍVEL -->
+            <p
+              class="dashboard-list-feedback"
+              id="myDonationsFeedback"
+              role="status"
+              aria-live="polite"
+            >
+              Carregando suas doações...
+            </p>
 
-              <article class="my-donation-card" data-status="AVAILABLE">
-                <div class="my-donation-image food-image">ALIMENTOS</div>
+            <div
+              class="my-donations-list"
+              aria-live="polite"
+              aria-busy="true"
+            ></div>
 
-                <div class="my-donation-main">
-                  <div class="my-donation-title-row">
-                    <div>
-                      <span class="status status-available"> Disponível </span>
-
-                      <h2>Cesta de alimentos não perecíveis</h2>
-                    </div>
-
-                    <button
-                      class="btn btn-icon dashboard-item-menu"
-                      type="button"
-                      aria-label="Abrir ações da doação Cesta de alimentos não perecíveis"
-                    >
-                      <span
-                        class="icon icon-md"
-                        data-icon="more-options"
-                        aria-hidden="true"
-                      ></span>
-                    </button>
-                  </div>
-
-                  <div class="my-donation-meta">
-                    <span> Alimentos </span>
-
-                    <span> • </span>
-
-                    <span> 2 caixas </span>
-
-                    <span> • </span>
-
-                    <span> Blumenau, SC </span>
-
-                    <span> • </span>
-
-                    <span> Publicado hoje </span>
-                  </div>
-
-                  <div class="interest-summary">
-                    <div class="interest-summary-icon">
-                      <span
-                        class="icon icon-md"
-                        data-icon="heart"
-                        aria-hidden="true"
-                      ></span>
-                    </div>
-
-                    <div>
-                      <strong> 3 instituições interessadas </strong>
-
-                      <span>
-                        Existem novos interesses aguardando sua análise.
-                      </span>
-                    </div>
-                  </div>
-
-                  <div class="my-donation-actions">
-                    <button
-                      type="button"
-                      class="btn btn-primary btn-small open-interested-modal"
-                    >
-                      Ver interessados
-                    </button>
-
-                    <a
-                      href="doacao.html"
-                      class="btn btn-outline btn-small dashboard-outline-button"
-                    >
-                      Ver publicação
-                    </a>
-
-                    <button
-                      type="button"
-                      class="btn btn-text btn-small dashboard-text-button"
-                    >
-                      Editar
-                    </button>
-                  </div>
-                </div>
-              </article>
-
-              <!-- NEGOCIAÇÃO -->
-
-              <article class="my-donation-card" data-status="NEGOTIATION">
-                <div class="my-donation-image clothes-image">ROUPAS</div>
-
-                <div class="my-donation-main">
-                  <div class="my-donation-title-row">
-                    <div>
-                      <span class="status status-negotiation">
-                        Em negociação
-                      </span>
-
-                      <h2>Roupas masculinas tamanho M e G</h2>
-                    </div>
-                  </div>
-
-                  <div class="my-donation-meta">
-                    <span> Roupas </span>
-
-                    <span> • </span>
-
-                    <span> 24 unidades </span>
-
-                    <span> • </span>
-
-                    <span> Blumenau, SC </span>
-                  </div>
-
-                  <div class="negotiation-summary">
-                    <div class="negotiation-avatar">IE</div>
-
-                    <div>
-                      <span> Negociando com </span>
-
-                      <strong> Instituto Esperança </strong>
-
-                      <small>
-                        <span
-                          class="icon icon-sm"
-                          data-icon="star"
-                          aria-hidden="true"
-                        ></span>
-                        4.9 • 38 avaliações
-                      </small>
-                    </div>
-                  </div>
-
-                  <div class="my-donation-actions">
-                    <button
-                      type="button"
-                      class="btn btn-primary btn-small"
-                      id="openFinalizeModal"
-                    >
-                      Finalizar doação
-                    </button>
-
-                    <button
-                      type="button"
-                      class="btn btn-outline btn-small dashboard-outline-button"
-                    >
-                      Ver contato
-                    </button>
-
-                    <a
-                      href="doacao.html"
-                      class="btn btn-text btn-small dashboard-text-button"
-                    >
-                      Ver publicação
-                    </a>
-                  </div>
-                </div>
-              </article>
-
-              <!-- FINALIZADA -->
-
-              <article class="my-donation-card" data-status="FINISHED">
-                <div class="my-donation-image furniture-image">MÓVEL</div>
-
-                <div class="my-donation-main">
-                  <div class="my-donation-title-row">
-                    <div>
-                      <span class="status status-completed"> Finalizada </span>
-
-                      <h2>Cadeira de madeira</h2>
-                    </div>
-                  </div>
-
-                  <div class="my-donation-meta">
-                    <span> Móveis </span>
-
-                    <span> • </span>
-
-                    <span> 1 unidade </span>
-
-                    <span> • </span>
-
-                    <span> Finalizada há 8 dias </span>
-                  </div>
-
-                  <div class="finished-summary">
-                    <span> Doado para </span>
-
-                    <strong> ONG Vida Nova </strong>
-
-                    <small> Doação concluída em 06/08/2026 </small>
-                  </div>
-
-                  <div class="my-donation-actions">
-                    <button
-                      type="button"
-                      class="btn btn-outline btn-small dashboard-outline-button"
-                      id="openReviewModal"
-                    >
-                      Avaliar instituição
-                    </button>
-
-                    <a
-                      href="doacao.html"
-                      class="btn btn-text btn-small dashboard-text-button"
-                    >
-                      Ver publicação
-                    </a>
-                  </div>
-                </div>
-              </article>
-            </div>
+            <nav
+              class="history-pagination"
+              id="myDonationsPagination"
+              aria-label="Paginação das minhas doações"
+              hidden
+            ></nav>
           </section>
 
           <!-- =====================================
@@ -1288,6 +1082,142 @@
 
     <div
       class="modal-overlay dashboard-modal-overlay"
+      id="editDonationModal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="editDonationModalTitle"
+      aria-hidden="true"
+    >
+      <div class="modal dashboard-modal donation-edit-modal">
+        <button
+          type="button"
+          class="modal-close dashboard-modal-close"
+          data-close-modal
+          aria-label="Fechar modal"
+        >
+          <span class="icon icon-md" data-icon="close" aria-hidden="true"></span>
+        </button>
+
+        <span class="section-subtitle">Minhas doações</span>
+        <h2 id="editDonationModalTitle">Editar doação</h2>
+        <p class="dashboard-modal-description">
+          Atualize as informações enquanto a doação estiver disponível.
+        </p>
+
+        <form id="editDonationForm">
+          <div class="dashboard-edit-grid">
+            <div class="form-group dashboard-edit-field form-full">
+              <label for="editDonationTitle">Título</label>
+              <input
+                id="editDonationTitle"
+                name="titulo"
+                type="text"
+                minlength="5"
+                maxlength="80"
+                required
+              />
+            </div>
+
+            <div class="form-group dashboard-edit-field">
+              <label for="editDonationCategory">Categoria</label>
+              <select id="editDonationCategory" name="categoria" required>
+                <option value="">Selecione</option>
+                <option value="ALIMENTOS">Alimentos</option>
+                <option value="ROUPAS">Roupas</option>
+                <option value="MOVEIS">Móveis</option>
+                <option value="HIGIENE">Higiene</option>
+                <option value="BRINQUEDOS">Brinquedos</option>
+                <option value="OUTROS">Outros</option>
+              </select>
+            </div>
+
+            <div class="form-group dashboard-edit-field">
+              <label for="editDonationState">Estado (UF)</label>
+              <select id="editDonationState" name="estado" required>
+                <option value="">Selecione</option>
+                <option value="AC">Acre</option>
+                <option value="AL">Alagoas</option>
+                <option value="AP">Amapá</option>
+                <option value="AM">Amazonas</option>
+                <option value="BA">Bahia</option>
+                <option value="CE">Ceará</option>
+                <option value="DF">Distrito Federal</option>
+                <option value="ES">Espírito Santo</option>
+                <option value="GO">Goiás</option>
+                <option value="MA">Maranhão</option>
+                <option value="MT">Mato Grosso</option>
+                <option value="MS">Mato Grosso do Sul</option>
+                <option value="MG">Minas Gerais</option>
+                <option value="PA">Pará</option>
+                <option value="PB">Paraíba</option>
+                <option value="PR">Paraná</option>
+                <option value="PE">Pernambuco</option>
+                <option value="PI">Piauí</option>
+                <option value="RJ">Rio de Janeiro</option>
+                <option value="RN">Rio Grande do Norte</option>
+                <option value="RS">Rio Grande do Sul</option>
+                <option value="RO">Rondônia</option>
+                <option value="RR">Roraima</option>
+                <option value="SC">Santa Catarina</option>
+                <option value="SP">São Paulo</option>
+                <option value="SE">Sergipe</option>
+                <option value="TO">Tocantins</option>
+              </select>
+            </div>
+
+            <div class="form-group dashboard-edit-field">
+              <label for="editDonationCity">Cidade</label>
+              <input
+                id="editDonationCity"
+                name="cidade"
+                type="text"
+                maxlength="100"
+                required
+              />
+            </div>
+
+            <div class="form-group dashboard-edit-field">
+              <label for="editDonationDistrict">Bairro</label>
+              <input
+                id="editDonationDistrict"
+                name="bairro"
+                type="text"
+                maxlength="100"
+                required
+              />
+            </div>
+
+            <div class="form-group dashboard-edit-field form-full">
+              <label for="editDonationDescription">Descrição</label>
+              <textarea
+                id="editDonationDescription"
+                name="descricao"
+                minlength="20"
+                maxlength="600"
+                rows="5"
+                required
+              ></textarea>
+            </div>
+          </div>
+
+          <div
+            class="form-message dashboard-modal-message"
+            id="editDonationMessage"
+            aria-live="polite"
+          ></div>
+
+          <button
+            type="submit"
+            class="btn btn-primary dashboard-modal-primary"
+            id="saveDonationChanges"
+          >
+            Salvar alterações
+          </button>
+        </form>
+      </div>
+    </div>
+    <div
+      class="modal-overlay dashboard-modal-overlay"
       id="interestedModal"
       role="dialog"
       aria-modal="true"
@@ -1592,7 +1522,10 @@
       </div>
     </div>
 
+    <script src="../js/config.js"></script>
+    <script src="../js/api.js"></script>
     <script src="../js/script.js"></script>
     <script src="../js/dashboard.js"></script>
+    <script src="../js/donation-history.js"></script>
   </body>
 </html>
