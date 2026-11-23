@@ -5,6 +5,13 @@
   const interestList = document.querySelector(".dashboard-interests-list");
   const feedback = document.getElementById("myInterestsFeedback");
   const pagination = document.getElementById("myInterestsPagination");
+  const contactModal = document.getElementById("contactModal");
+  const contactDonationTitle = document.getElementById("contactDonationTitle");
+  const contactMessage = document.getElementById("contactMessage");
+  const contactDetails = document.getElementById("contactDetails");
+  const contactName = document.getElementById("contactName");
+  const contactEmail = document.getElementById("contactEmail");
+  const contactPhone = document.getElementById("contactPhone");
   const pageSize = 12;
 
   if (!section || !statusFilter || !interestList || !feedback || !pagination) {
@@ -42,6 +49,7 @@
 
   let pageNumber = 0;
   let requestNumber = 0;
+  let contactRequestId = 0;
 
   function createTextElement(tagName, className, text) {
     const element = document.createElement(tagName);
@@ -144,6 +152,20 @@
     const actions = document.createElement("div");
     actions.className = "interest-card-side";
 
+    if (
+      interest.statusInteresse === "SELECIONADO" &&
+      interest.statusDoacao === "EM_NEGOCIACAO"
+    ) {
+      const contactButton = document.createElement("button");
+      contactButton.type = "button";
+      contactButton.className = "btn btn-primary btn-small";
+      contactButton.textContent = "Ver contato";
+      contactButton.addEventListener("click", () => {
+        openInterestContact(interest, contactButton);
+      });
+      actions.append(contactButton);
+    }
+
     if (interest.statusDoacao === "DISPONIVEL") {
       const detailsLink = document.createElement("a");
       detailsLink.className =
@@ -167,6 +189,99 @@
 
     if (actions.childElementCount > 0) card.append(actions);
     return card;
+  }
+
+  function clearContactInformation() {
+    contactRequestId += 1;
+    if (!contactDetails || !contactName || !contactEmail || !contactPhone) return;
+
+    contactDetails.hidden = true;
+    contactName.textContent = "";
+    contactEmail.textContent = "";
+    contactPhone.textContent = "";
+    if (contactMessage) {
+      contactMessage.textContent = "";
+      contactMessage.className = "form-message dashboard-modal-message";
+    }
+  }
+
+  function showContactMessage(message, type = "info") {
+    if (!contactMessage) return;
+
+    contactMessage.textContent = message;
+    contactMessage.className =
+      `form-message dashboard-modal-message message-${type}`;
+  }
+
+  async function openInterestContact(interest, trigger) {
+    if (
+      !api ||
+      !contactModal ||
+      !contactDonationTitle ||
+      !contactMessage ||
+      !contactDetails ||
+      !contactName ||
+      !contactEmail ||
+      !contactPhone
+    ) {
+      showFeedback("Não foi possível abrir a consulta de contato.", "error");
+      return;
+    }
+
+    const requestId = ++contactRequestId;
+    const originalText = trigger.textContent;
+    trigger.disabled = true;
+    trigger.textContent = "Carregando...";
+
+    contactDonationTitle.textContent = interest.titulo || "Doação";
+    contactDetails.hidden = true;
+    contactName.textContent = "";
+    contactEmail.textContent = "";
+    contactPhone.textContent = "";
+    showContactMessage("Consultando contato...");
+    window.openModal(contactModal, trigger);
+
+    try {
+      const contact = await api.request(
+        `/api/doacoes/${encodeURIComponent(interest.doacaoId)}/contato`,
+      );
+
+      if (
+        requestId !== contactRequestId ||
+        !contactModal.classList.contains("open")
+      ) {
+        return;
+      }
+
+      contactName.textContent = contact.nome || "Não informado";
+      contactEmail.textContent = contact.email || "Não informado";
+      contactPhone.textContent = contact.telefone || "Não informado";
+      contactDetails.hidden = false;
+      contactMessage.textContent = "";
+      contactMessage.className = "form-message dashboard-modal-message";
+    } catch (error) {
+      if (
+        requestId !== contactRequestId ||
+        !contactModal.classList.contains("open")
+      ) {
+        return;
+      }
+
+      const message =
+        error.status === 401
+          ? "Sua sessão expirou. Entre novamente para consultar o contato."
+          : error.status === 403
+            ? "Somente os participantes da negociação podem consultar este contato."
+            : error.status === 404
+              ? "A doação não foi encontrada."
+              : error.status === 409
+                ? "O contato só está disponível durante uma negociação ativa."
+                : error.message || "Não foi possível consultar o contato.";
+      showContactMessage(message, "error");
+    } finally {
+      trigger.disabled = false;
+      trigger.textContent = originalText;
+    }
   }
 
   function renderPagination(page) {
@@ -309,6 +424,8 @@
     pageNumber = 0;
     loadInterests();
   });
+
+  contactModal?.addEventListener("modal:closed", clearContactInformation);
 
   document
     .querySelectorAll('[data-dashboard-section="interests"]')
