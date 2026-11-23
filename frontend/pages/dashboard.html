@@ -875,17 +875,25 @@
                 <div class="dashboard-card account-security-card">
                   <h3>Segurança</h3>
 
-                  <p>
-                    Mantenha sua conta segura alterando sua senha
-                    periodicamente.
-                  </p>
+                  <p>Altere sua senha ou desative sua conta.</p>
 
-                  <button
-                    type="button"
-                    class="btn btn-outline btn-small dashboard-outline-button"
-                  >
-                    Alterar senha
-                  </button>
+                  <div class="account-security-actions">
+                    <button
+                      type="button"
+                      class="btn btn-outline btn-small dashboard-outline-button"
+                      id="openChangePasswordModal"
+                    >
+                      Alterar senha
+                    </button>
+
+                    <button
+                      type="button"
+                      class="btn btn-text btn-danger btn-small"
+                      id="openDeactivateAccountModal"
+                    >
+                      Desativar conta
+                    </button>
+                  </div>
                 </div>
               </aside>
             </div>
@@ -1365,6 +1373,144 @@
       </div>
     </div>
 
+    <div
+      class="modal-overlay dashboard-modal-overlay"
+      id="changePasswordModal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="changePasswordModalTitle"
+      aria-hidden="true"
+    >
+      <div class="modal dashboard-modal">
+        <button
+          type="button"
+          class="modal-close dashboard-modal-close"
+          data-close-modal
+          aria-label="Fechar modal"
+        >
+          <span class="icon icon-md" data-icon="close" aria-hidden="true"></span>
+        </button>
+
+        <span class="section-subtitle">Segurança</span>
+        <h2 id="changePasswordModalTitle">Alterar senha</h2>
+        <p class="dashboard-modal-description">
+          Informe sua senha atual e escolha uma nova senha.
+        </p>
+
+        <form id="changePasswordForm">
+          <div class="form-group dashboard-edit-field form-full">
+            <label for="currentPassword">Senha atual</label>
+            <input
+              id="currentPassword"
+              name="senhaAtual"
+              type="password"
+              autocomplete="current-password"
+              required
+            />
+          </div>
+
+          <div class="form-group dashboard-edit-field form-full">
+            <label for="newPassword">Nova senha</label>
+            <input
+              id="newPassword"
+              name="novaSenha"
+              type="password"
+              minlength="8"
+              maxlength="72"
+              autocomplete="new-password"
+              required
+            />
+            <small class="form-hint">
+              Use de 8 a 72 caracteres, com pelo menos uma letra, um número e
+              um caractere especial. O limite também considera 72 bytes em UTF-8.
+            </small>
+          </div>
+
+          <div class="form-group dashboard-edit-field form-full">
+            <label for="confirmNewPassword">Confirmar nova senha</label>
+            <input
+              id="confirmNewPassword"
+              name="confirmacaoNovaSenha"
+              type="password"
+              maxlength="72"
+              autocomplete="new-password"
+              required
+            />
+          </div>
+
+          <div
+            class="form-message dashboard-modal-message"
+            id="changePasswordMessage"
+            role="status"
+            aria-live="polite"
+          ></div>
+
+          <button
+            type="submit"
+            class="btn btn-primary dashboard-modal-primary"
+            id="changePasswordSubmit"
+          >
+            Salvar nova senha
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <div
+      class="modal-overlay dashboard-modal-overlay"
+      id="deactivateAccountModal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="deactivateAccountModalTitle"
+      aria-describedby="deactivateAccountDescription"
+      aria-hidden="true"
+    >
+      <div class="modal dashboard-modal">
+        <button
+          type="button"
+          class="modal-close dashboard-modal-close"
+          data-close-modal
+          aria-label="Fechar modal"
+        >
+          <span class="icon icon-md" data-icon="close" aria-hidden="true"></span>
+        </button>
+
+        <span class="section-subtitle">Segurança</span>
+        <h2 id="deactivateAccountModalTitle">Desativar conta?</h2>
+        <p class="dashboard-modal-description" id="deactivateAccountDescription">
+          A conta ficará inativa e não poderá ser reativada durante o MVP. O
+          histórico será preservado.
+        </p>
+
+        <ul class="deactivation-effects">
+          <li>Para doadores, doações DISPONIVEL ou EM_NEGOCIACAO e os interesses PENDENTE ou SELECIONADO vinculados a elas serão cancelados.</li>
+          <li>Para instituições, interesses PENDENTE serão cancelados. Se houver interesse SELECIONADO em uma doação EM_NEGOCIACAO, ele será cancelado e a doação voltará a DISPONIVEL.</li>
+          <li>Doações FINALIZADA e seus interesses SELECIONADO não serão alterados; o histórico será preservado.</li>
+        </ul>
+
+        <label class="dashboard-confirm-checkbox">
+          <input type="checkbox" id="confirmAccountDeactivation" />
+          <span>Confirmo que quero desativar minha conta.</span>
+        </label>
+
+        <div
+          class="form-message dashboard-modal-message"
+          id="deactivateAccountMessage"
+          role="status"
+          aria-live="polite"
+        ></div>
+
+        <button
+          type="button"
+          class="btn btn-account-deactivation dashboard-modal-primary"
+          id="confirmAccountDeactivationButton"
+          disabled
+        >
+          Desativar minha conta
+        </button>
+      </div>
+    </div>
+
     <script src="../js/config.js"></script>
     <script src="../js/api.js"></script>
     <script src="../js/script.js"></script>
@@ -1373,5 +1519,6 @@
     <script src="../js/interests-history.js"></script>
     <script src="../js/dashboard-overview.js"></script>
     <script src="../js/profile.js"></script>
+    <script src="../js/account-security.js"></script>
   </body>
 </html>
