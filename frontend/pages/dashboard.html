@@ -76,12 +76,12 @@
               aria-expanded="false"
               aria-controls="userDropdown"
             >
-              <div class="dashboard-avatar">AS</div>
+              <div class="dashboard-avatar" id="dashboardAvatar">--</div>
 
               <div>
-                <strong> Andrew </strong>
+                <strong id="dashboardUserName">Carregando...</strong>
 
-                <span> Doador </span>
+                <span id="dashboardUserRole"></span>
               </div>
 
               <span
@@ -132,12 +132,12 @@
 
         <aside class="dashboard-sidebar">
           <div class="dashboard-profile-summary">
-            <div class="profile-summary-avatar">AS</div>
+            <div class="profile-summary-avatar" id="profileSummaryAvatar">--</div>
 
             <div>
-              <strong> Andrew Souza </strong>
+              <strong id="profileSummaryName">Carregando perfil...</strong>
 
-              <span> Doador / Voluntário </span>
+              <span id="profileSummaryRole"></span>
             </div>
           </div>
 
@@ -254,7 +254,7 @@
               <div>
                 <span class="section-subtitle"> Minha conta </span>
 
-                <h1 class="page-title">Olá, Andrew!</h1>
+                <h1 class="page-title" id="dashboardGreeting">Olá!</h1>
 
                 <p class="page-description">
                   Veja o que está acontecendo com suas doações e negociações.
@@ -728,21 +728,21 @@
             <div class="profile-layout">
               <div class="dashboard-card profile-main-card">
                 <div class="profile-card-header">
-                  <div class="profile-large-avatar">AS</div>
+                  <div class="profile-large-avatar" id="profileMainAvatar">--</div>
 
                   <div>
-                    <h2>Andrew Souza</h2>
+                    <h2 id="profileDisplayName">Carregando perfil...</h2>
 
-                    <span> Doador / Voluntário </span>
+                    <span id="profileDisplayRole"></span>
 
-                    <div class="profile-rating">
+                    <div class="profile-rating" id="profileRating">
                       <span
                         class="icon icon-sm"
                         data-icon="star"
                         aria-hidden="true"
                       ></span>
-                      4.9
-                      <small> • 18 avaliações </small>
+                      <span id="profileRatingAverage">—</span>
+                      <small id="profileRatingCount">Carregando reputação...</small>
                     </div>
                   </div>
                 </div>
@@ -750,13 +750,16 @@
                 <form id="profileForm" class="profile-form">
                   <div class="profile-form-grid">
                     <div class="form-group profile-field">
-                      <label for="profileName"> Nome completo </label>
+                      <label for="profileName" id="profileNameLabel">Nome completo</label>
 
                       <input
                         type="text"
                         id="profileName"
                         name="nome"
-                        value="Andrew Souza"
+                        minlength="3"
+                        maxlength="120"
+                        required
+                        disabled
                         autocomplete="name"
                       />
                     </div>
@@ -768,7 +771,9 @@
                         type="tel"
                         id="profilePhone"
                         name="telefone"
-                        value="(47) 99999-9999"
+                        maxlength="20"
+                        required
+                        disabled
                         autocomplete="tel"
                       />
                     </div>
@@ -780,19 +785,20 @@
                         type="email"
                         id="profileEmail"
                         name="email"
-                        value="andrew@email.com"
+                        maxlength="150"
+                        required
+                        disabled
                         autocomplete="email"
                       />
                     </div>
 
                     <div class="form-group profile-field">
-                      <label for="profileDocument"> CPF </label>
+                      <label for="profileDocument" id="profileDocumentLabel">CPF</label>
 
                       <input
                         type="text"
                         id="profileDocument"
                         name="documento"
-                        value="***.***.***-00"
                         disabled
                       />
 
@@ -808,7 +814,6 @@
                         type="text"
                         id="profileType"
                         name="tipoPerfil"
-                        value="Doador / Voluntário"
                         disabled
                       />
                     </div>
@@ -821,7 +826,12 @@
                   ></div>
 
                   <div class="profile-form-footer">
-                    <button type="submit" class="btn btn-primary">
+                    <button
+                      type="submit"
+                      class="btn btn-primary"
+                      id="saveProfileButton"
+                      disabled
+                    >
                       Salvar alterações
                     </button>
                   </div>
@@ -829,12 +839,19 @@
               </div>
 
               <aside class="profile-sidebar">
-                <div class="dashboard-card reputation-card">
-                  <span> Sua reputação </span>
+                <div
+                  class="dashboard-card reputation-card"
+                  id="profileReputationCard"
+                >
+                  <span>Sua reputação</span>
 
-                  <strong> 4.9 </strong>
+                  <strong id="profileCardReputationAverage">—</strong>
 
-                  <div class="reputation-stars" aria-label="5 de 5 estrelas">
+                  <div
+                    class="reputation-stars"
+                    id="profileReputationStars"
+                    aria-label="Reputação ainda não carregada"
+                  >
                     <span
                       class="icon icon-stars"
                       data-icon="star"
@@ -842,13 +859,15 @@
                     ></span>
                   </div>
 
-                  <p>Baseado em 18 avaliações</p>
+                  <p id="profileCardReputationCount">
+                    Carregando reputação...
+                  </p>
 
                   <div class="reputation-stats">
                     <div>
-                      <strong> 21 </strong>
+                      <strong id="profileCreatedDate">—</strong>
 
-                      <span> doações concluídas </span>
+                      <span>conta criada em</span>
                     </div>
                   </div>
                 </div>
@@ -1353,5 +1372,6 @@
     <script src="../js/donation-history.js"></script>
     <script src="../js/interests-history.js"></script>
     <script src="../js/dashboard-overview.js"></script>
+    <script src="../js/profile.js"></script>
   </body>
 </html>

@@ -21,7 +21,11 @@ function closeUserMenu() {
 
   userDropdown.classList.remove("open");
   userMenuButton.setAttribute("aria-expanded", "false");
-  userMenuButton.setAttribute("aria-label", "Abrir menu da conta de Andrew");
+  const accountName = userMenuButton.dataset.accountName || "Andrew";
+  userMenuButton.setAttribute(
+    "aria-label",
+    `Abrir menu da conta de ${accountName}`,
+  );
   userDropdown.setAttribute("aria-hidden", "true");
 }
 
@@ -99,12 +103,13 @@ if (userMenuButton && userDropdown) {
 
     userDropdown.classList.toggle("open");
     const isOpen = userDropdown.classList.contains("open");
+    const accountName = userMenuButton.dataset.accountName || "Andrew";
     userMenuButton.setAttribute("aria-expanded", String(isOpen));
     userMenuButton.setAttribute(
       "aria-label",
       isOpen
-        ? "Fechar menu da conta de Andrew"
-        : "Abrir menu da conta de Andrew",
+        ? `Fechar menu da conta de ${accountName}`
+        : `Abrir menu da conta de ${accountName}`,
     );
     userDropdown.setAttribute("aria-hidden", String(!isOpen));
   });
@@ -313,40 +318,6 @@ if (markAllRead) {
 
     markAllRead.disabled = true;
     markAllRead.textContent = "Todas estão lidas";
-  });
-}
-
-/* =========================================
-   PERFIL
-========================================= */
-
-const profileForm = document.getElementById("profileForm");
-
-const profileMessage = document.getElementById("profileMessage");
-
-if (profileForm) {
-  profileForm.addEventListener("submit", (event) => {
-    event.preventDefault();
-
-    const profileData = {
-      nome: document.getElementById("profileName").value,
-
-      telefone: document.getElementById("profilePhone").value,
-
-      email: document.getElementById("profileEmail").value,
-    };
-
-    console.log("Perfil:", profileData);
-
-    profileMessage.textContent = "Informações atualizadas com sucesso.";
-
-    profileMessage.className = "form-message profile-message message-success";
-
-    /*
-                FUTURAMENTE:
-
-                PATCH /api/usuarios/me
-            */
   });
 }
 
