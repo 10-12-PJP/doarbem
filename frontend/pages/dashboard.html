@@ -273,7 +273,16 @@
 
             <!-- INDICADORES -->
 
-            <div class="dashboard-stats">
+            <p
+              class="dashboard-list-feedback"
+              id="overviewFeedback"
+              role="status"
+              aria-live="polite"
+            >
+              Carregando seu resumo...
+            </p>
+
+            <div class="dashboard-stats" id="dashboardStats" aria-busy="true">
               <div class="dashboard-stat-card">
                 <div class="dashboard-stat-icon">
                   <span
@@ -282,13 +291,10 @@
                     aria-hidden="true"
                   ></span>
                 </div>
-
                 <div>
-                  <span> Doações publicadas </span>
-
-                  <strong> 24 </strong>
-
-                  <small> 2 disponíveis </small>
+                  <span id="overviewPrimaryLabel">Indicador principal</span>
+                  <strong id="overviewPrimaryValue">—</strong>
+                  <small id="overviewPrimaryDetail"></small>
                 </div>
               </div>
 
@@ -300,31 +306,10 @@
                     aria-hidden="true"
                   ></span>
                 </div>
-
                 <div>
-                  <span> Concluídas </span>
-
-                  <strong> 21 </strong>
-
-                  <small> 87% das publicações </small>
-                </div>
-              </div>
-
-              <div class="dashboard-stat-card">
-                <div class="dashboard-stat-icon">
-                  <span
-                    class="icon icon-md"
-                    data-icon="heart"
-                    aria-hidden="true"
-                  ></span>
-                </div>
-
-                <div>
-                  <span> Interesses recebidos </span>
-
-                  <strong> 37 </strong>
-
-                  <small> 3 novos </small>
+                  <span id="overviewSecondaryLabel">Segundo indicador</span>
+                  <strong id="overviewSecondaryValue">—</strong>
+                  <small id="overviewSecondaryDetail"></small>
                 </div>
               </div>
 
@@ -336,17 +321,13 @@
                     aria-hidden="true"
                   ></span>
                 </div>
-
                 <div>
-                  <span> Reputação </span>
-
-                  <strong> 4.9 </strong>
-
-                  <small> 18 avaliações </small>
+                  <span>Reputação</span>
+                  <strong id="overviewReputationValue">—</strong>
+                  <small id="overviewReputationDetail"></small>
                 </div>
               </div>
             </div>
-
             <!-- ATIVIDADE -->
 
             <div class="dashboard-grid">
@@ -1457,5 +1438,6 @@
     <script src="../js/dashboard.js"></script>
     <script src="../js/donation-history.js"></script>
     <script src="../js/interests-history.js"></script>
+    <script src="../js/dashboard-overview.js"></script>
   </body>
 </html>
