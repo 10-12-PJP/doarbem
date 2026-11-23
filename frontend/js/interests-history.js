@@ -187,6 +187,23 @@
       actions.append(cancelButton);
     }
 
+    if (interest.podeAvaliar === true) {
+      const reviewButton = document.createElement("button");
+      reviewButton.type = "button";
+      reviewButton.className =
+        "btn btn-outline btn-small dashboard-outline-button";
+      reviewButton.textContent = "Avaliar doador";
+      reviewButton.addEventListener("click", () => {
+        window.openDonationReview?.(
+          interest.doacaoId,
+          interest.titulo,
+          reviewButton,
+          () => loadInterests("Avaliação enviada com sucesso."),
+        );
+      });
+      actions.append(reviewButton);
+    }
+
     if (actions.childElementCount > 0) card.append(actions);
     return card;
   }

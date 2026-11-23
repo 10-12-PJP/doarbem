@@ -223,6 +223,16 @@
       );
     }
 
+    if (donation.podeAvaliar === true) {
+      actions.append(
+        createAction(
+          "Avaliar instituição",
+          "btn btn-outline btn-small dashboard-outline-button",
+          "review",
+        ),
+      );
+    }
+
     if (actions.childElementCount > 0) main.append(actions);
     card.append(main);
     return card;
@@ -783,6 +793,14 @@
     } else if (button.dataset.action === "contact") {
       const title = card.querySelector("h2")?.textContent || "esta doação";
       await openDonationContact(card.dataset.donationId, title, button);
+    } else if (button.dataset.action === "review") {
+      const title = card.querySelector("h2")?.textContent || "Doação";
+      window.openDonationReview?.(
+        card.dataset.donationId,
+        title,
+        button,
+        () => loadDonations("Avaliação enviada com sucesso."),
+      );
     } else if (button.dataset.action === "interested") {
       const title = card.querySelector("h2")?.textContent || "esta doação";
       await openInterestedList(

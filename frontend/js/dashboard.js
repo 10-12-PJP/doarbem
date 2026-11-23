@@ -121,24 +121,68 @@ if (userMenuButton && userDropdown) {
 }
 
 const reviewModal = document.getElementById("reviewModal");
-
-const openReviewModal = document.getElementById("openReviewModal");
-
+const reviewDonationTitle = document.getElementById("reviewDonationTitle");
 const ratingButtons = document.querySelectorAll(".review-stars button");
-
 const submitReview = document.getElementById("submitReview");
-
 const reviewMessage = document.getElementById("reviewMessage");
-
 const reviewComment = document.getElementById("reviewComment");
 
 let selectedRating = 0;
+let reviewDonationId = null;
+let reviewSuccessCallback = null;
+let reviewSession = 0;
+let reviewSubmitting = false;
+let reviewSubmitted = false;
 
-if (openReviewModal) {
-  openReviewModal.addEventListener("click", () => {
-    openModal(reviewModal, openReviewModal);
+function resetReviewForm() {
+  selectedRating = 0;
+  reviewDonationId = null;
+  reviewSuccessCallback = null;
+  reviewSubmitted = false;
+
+  if (reviewDonationTitle) reviewDonationTitle.textContent = "";
+  if (reviewComment) reviewComment.value = "";
+  if (reviewMessage) {
+    reviewMessage.textContent = "";
+    reviewMessage.className = "form-message dashboard-modal-message";
+  }
+
+  ratingButtons.forEach((button) => {
+    button.classList.remove("active");
+    button.setAttribute("aria-pressed", "false");
+    button.disabled = reviewSubmitting;
   });
+  if (reviewComment) reviewComment.disabled = reviewSubmitting;
+  if (submitReview) {
+    submitReview.disabled = reviewSubmitting;
+    submitReview.textContent = "Enviar avaliação";
+  }
 }
+
+function showReviewMessage(message, type) {
+  if (!reviewMessage) return;
+  reviewMessage.textContent = message;
+  reviewMessage.className =
+    `form-message dashboard-modal-message message-${type}`;
+}
+
+window.openDonationReview = (donationId, donationTitle, trigger, onSuccess) => {
+  if (!reviewModal || !window.DoarBemApi || !window.openModal) return;
+
+  reviewSession += 1;
+  resetReviewForm();
+  reviewDonationId = donationId;
+  reviewSuccessCallback = onSuccess;
+  if (reviewDonationTitle) {
+    reviewDonationTitle.textContent = donationTitle || "Doação";
+  }
+  window.openModal(reviewModal, trigger);
+};
+
+reviewModal?.addEventListener("modal:closed", () => {
+  reviewSession += 1;
+  resetReviewForm();
+});
 
 ratingButtons.forEach((button) => {
   button.addEventListener("click", () => {
@@ -146,7 +190,6 @@ ratingButtons.forEach((button) => {
 
     ratingButtons.forEach((ratingButton) => {
       const value = Number(ratingButton.dataset.rating);
-
       ratingButton.classList.toggle("active", value <= selectedRating);
       ratingButton.setAttribute(
         "aria-pressed",
@@ -156,49 +199,94 @@ ratingButtons.forEach((button) => {
   });
 });
 
-if (submitReview) {
-  submitReview.addEventListener("click", () => {
-    if (selectedRating === 0) {
-      reviewMessage.textContent = "Selecione uma nota de 1 a 5.";
+submitReview?.addEventListener("click", async () => {
+  if (reviewSubmitting) return;
 
-      reviewMessage.className =
-        "form-message dashboard-modal-message message-error";
+  if (!reviewDonationId) {
+    showReviewMessage("Selecione uma doação pelo histórico para avaliar.", "error");
+    return;
+  }
 
+  if (selectedRating < 1 || selectedRating > 5) {
+    showReviewMessage("Selecione uma nota de 1 a 5.", "error");
+    return;
+  }
+
+  const session = reviewSession;
+  const donationId = reviewDonationId;
+  const onSuccess = reviewSuccessCallback;
+  const api = window.DoarBemApi;
+
+  reviewSubmitting = true;
+  submitReview.disabled = true;
+  submitReview.textContent = "Enviando...";
+  ratingButtons.forEach((button) => {
+    button.disabled = true;
+  });
+  if (reviewComment) reviewComment.disabled = true;
+
+  try {
+    try {
+      await api.request(
+        `/api/doacoes/${encodeURIComponent(donationId)}/avaliacoes`,
+        {
+          method: "POST",
+          body: {
+            nota: selectedRating,
+            comentario: reviewComment.value.trim() || null,
+          },
+        },
+      );
+    } catch (error) {
+      if (session === reviewSession && reviewModal.classList.contains("open")) {
+        const message =
+          error.status === 401
+            ? "Sua sessão expirou. Entre novamente para enviar a avaliação."
+            : error.status === 403
+              ? "Somente participantes da doação podem avaliá-la."
+              : error.status === 404
+                ? "A doação não foi encontrada."
+                : error.status === 409
+                  ? "Esta avaliação não está mais disponível ou já foi enviada."
+                  : error.message || "Não foi possível enviar a avaliação.";
+        showReviewMessage(message, "error");
+      }
       return;
     }
 
-    const reviewData = {
-      nota: selectedRating,
+    if (session === reviewSession && reviewModal.classList.contains("open")) {
+      reviewSubmitted = true;
+      showReviewMessage("Avaliação enviada com sucesso.", "success");
+    }
 
-      comentario: reviewComment.value.trim(),
-    };
-
-    console.log("Avaliação:", reviewData);
-
-    reviewMessage.textContent = "Avaliação enviada com sucesso.";
-
-    reviewMessage.className =
-      "form-message dashboard-modal-message message-success";
-
-    /*
-                FUTURAMENTE:
-
-                POST /api/avaliacoes
-
-                {
-                    doacaoId,
-                    usuarioAvaliadoId,
-                    nota,
-                    comentario
-                }
-            */
-  });
-}
+    if (typeof onSuccess === "function") {
+      try {
+        await onSuccess();
+      } catch {
+        if (session === reviewSession && reviewModal.classList.contains("open")) {
+          showReviewMessage(
+            "Avaliação enviada, mas não foi possível atualizar o histórico.",
+            "info",
+          );
+        }
+      }
+    }
+  } finally {
+    reviewSubmitting = false;
+    if (reviewModal.classList.contains("open")) {
+      submitReview.disabled = reviewSubmitted;
+      submitReview.textContent = "Enviar avaliação";
+      ratingButtons.forEach((button) => {
+        button.disabled = reviewSubmitted;
+      });
+      if (reviewComment) reviewComment.disabled = reviewSubmitted;
+    }
+  }
+});
 
 /* =========================================
    NOTIFICAÇÕES
 ========================================= */
-
 const markAllRead = document.getElementById("markAllRead");
 
 if (markAllRead) {
