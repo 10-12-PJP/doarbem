@@ -94,90 +94,6 @@ if (description && descriptionCount) {
 }
 
 /* ==========================================
-   UPLOAD E PREVIEW DE IMAGENS
-========================================== */
-
-const donationImages = document.getElementById("donationImages");
-
-const imagePreviewList = document.getElementById("imagePreviewList");
-
-let selectedImages = [];
-
-if (donationImages && imagePreviewList) {
-    donationImages.addEventListener("change", (event) => {
-        const files = Array.from(event.target.files);
-
-        files.forEach((file) => {
-            if (selectedImages.length >= 5) {
-                return;
-            }
-
-            if (!file.type.startsWith("image/")) {
-                return;
-            }
-
-            selectedImages.push(file);
-        });
-
-        renderImagePreviews();
-
-        donationImages.value = "";
-    });
-}
-
-function renderImagePreviews() {
-    if (!imagePreviewList) {
-        return;
-    }
-
-    imagePreviewList.innerHTML = "";
-
-    selectedImages.forEach((file, index) => {
-        const preview = document.createElement("div");
-
-        preview.classList.add("image-preview");
-
-        const image = document.createElement("img");
-
-        const imageURL = URL.createObjectURL(file);
-
-        image.src = imageURL;
-
-        image.alt = `Imagem ${index + 1} da doação`;
-
-        image.onload = () => {
-            URL.revokeObjectURL(imageURL);
-        };
-
-        const removeButton = document.createElement("button");
-
-        removeButton.type = "button";
-
-        removeButton.setAttribute("aria-label", "Remover imagem");
-
-        const removeIcon = document.createElement("span");
-
-        removeIcon.className = "icon icon-md";
-
-        removeIcon.dataset.icon = "close";
-
-        removeIcon.setAttribute("aria-hidden", "true");
-
-        removeButton.addEventListener("click", () => {
-            selectedImages.splice(index, 1);
-
-            renderImagePreviews();
-        });
-
-        preview.appendChild(image);
-        removeButton.appendChild(removeIcon);
-        preview.appendChild(removeButton);
-
-        imagePreviewList.appendChild(preview);
-    });
-}
-
-/* ==========================================
    FORMULÁRIO DE DOAÇÃO
 ========================================== */
 
@@ -199,14 +115,12 @@ if (donationForm) {
         });
     });
 
-    donationForm.addEventListener("submit", (event) => {
+    donationForm.addEventListener("submit", async (event) => {
         event.preventDefault();
 
         const titulo = document.getElementById("donationTitle");
 
         const categoria = document.getElementById("category");
-
-        const quantidade = document.getElementById("quantity");
 
         const descricao = document.getElementById("description");
 
@@ -235,64 +149,73 @@ if (donationForm) {
             return;
         }
 
+        if (!DoarBemApi.getToken()) {
+            exibirMensagemDoacao(
+                "Entre com uma conta de doador para publicar uma doação.",
+                "error",
+            );
+            return;
+        }
+
         const dados = {
             titulo: titulo.value.trim(),
-
             categoria: categoria.value,
-
-            quantidade: Number(quantidade.value),
-
-            unidade: document.getElementById("unit").value,
-
             descricao: descricao.value.trim(),
-
             estado: estado.value,
-
             cidade: cidade.value.trim(),
-
             bairro: bairro.value.trim(),
         };
 
-        console.log("Nova doação:", dados);
+        const submitButton = donationForm.querySelector('button[type="submit"]');
+        const originalButtonText = submitButton?.textContent;
 
-        console.log("Imagens:", selectedImages);
+        if (submitButton) {
+            submitButton.disabled = true;
+            submitButton.textContent = "Publicando...";
+        }
 
-        exibirMensagemDoacao(
-            "Doação validada com sucesso. Quando o backend estiver conectado, ela será enviada para a API.",
-            "success",
-        );
+        let published = false;
 
-        /*
-                FUTURAMENTE:
-    
-                const formData = new FormData();
-    
-                formData.append(
-                    "dados",
-                    new Blob(
-                        [JSON.stringify(dados)],
-                        {
-                            type: "application/json"
-                        }
-                    )
-                );
-    
-                selectedImages.forEach(image => {
-                    formData.append(
-                        "imagens",
-                        image
-                    );
-                });
-    
-    
-                fetch(
-                    "http://localhost:8080/api/doacoes",
-                    {
-                        method: "POST",
-                        body: formData
-                    }
-                );
-            */
+        try {
+            const response = await DoarBemApi.request("/api/doacoes", {
+                method: "POST",
+                body: dados,
+            });
+
+            if (!response || response.id === undefined || response.id === null) {
+                throw new Error("A API não retornou o ID da doação criada.");
+            }
+
+            published = true;
+            exibirMensagemDoacao(
+                "Doação publicada com sucesso. Abrindo os detalhes...",
+                "success",
+            );
+
+            window.setTimeout(() => {
+                window.location.href =
+                    `doacao.html?id=${encodeURIComponent(response.id)}`;
+            }, 1000);
+        } catch (error) {
+            let message = "Não foi possível publicar a doação. Tente novamente.";
+
+            if (error.status === 401) {
+                message = "Sua sessão expirou. Entre novamente como doador.";
+            } else if (error.status === 403) {
+                message = "Somente doadores ativos podem publicar doações.";
+            } else if (error.status === 400 && error.message) {
+                message = error.message;
+            } else if (error instanceof Error && error.message.includes("ID da doação")) {
+                message = error.message;
+            }
+
+            exibirMensagemDoacao(message, "error");
+        } finally {
+            if (!published && submitButton) {
+                submitButton.disabled = false;
+                submitButton.textContent = originalButtonText;
+            }
+        }
     });
 }
 

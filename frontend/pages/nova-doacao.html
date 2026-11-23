@@ -114,6 +114,7 @@
                     type="text"
                     id="donationTitle"
                     name="titulo"
+                    minlength="5"
                     maxlength="80"
                     placeholder="Ex: Cesta de alimentos não perecíveis"
                     required
@@ -144,33 +145,6 @@
                   </select>
                 </div>
 
-                <div class="form-group">
-                  <label for="quantity"> Quantidade </label>
-
-                  <div class="quantity-field">
-                    <input
-                      type="number"
-                      id="quantity"
-                      name="quantidade"
-                      min="1"
-                      placeholder="1"
-                      required
-                    />
-
-                    <select id="unit" name="unidade">
-                      <option value="UNIDADES">unidades</option>
-
-                      <option value="CAIXAS">caixas</option>
-
-                      <option value="KITS">kits</option>
-
-                      <option value="KG">kg</option>
-
-                      <option value="SACOLAS">sacolas</option>
-                    </select>
-                  </div>
-                </div>
-
                 <div class="form-group form-full">
                   <div class="label-counter">
                     <label for="description"> Descrição </label>
@@ -183,6 +157,7 @@
                   <textarea
                     id="description"
                     name="descricao"
+                    minlength="20"
                     maxlength="600"
                     rows="7"
                     placeholder="Descreva os itens, estado de conservação, tamanhos ou qualquer informação importante..."
@@ -193,58 +168,12 @@
             </section>
 
             <!-- =====================================
-                         FOTOS
-                    ====================================== -->
-
-            <section class="form-card">
-              <div class="form-card-heading">
-                <div class="form-step-number">2</div>
-
-                <div>
-                  <h2>Fotos</h2>
-
-                  <p>
-                    Imagens ajudam as instituições a entender melhor o que está
-                    sendo oferecido.
-                  </p>
-                </div>
-              </div>
-
-              <label class="upload-area">
-                <input
-                  type="file"
-                  id="donationImages"
-                  name="imagens"
-                  accept="image/png, image/jpeg, image/webp"
-                  multiple
-                  hidden
-                />
-
-                <div class="upload-icon">
-                  <span
-                    class="icon icon-lg"
-                    data-icon="upload"
-                    aria-hidden="true"
-                  ></span>
-                </div>
-
-                <strong> Adicione fotos da doação </strong>
-
-                <span> Clique para selecionar ou arraste imagens aqui </span>
-
-                <small> PNG, JPG ou WEBP • Máximo de 5 fotos </small>
-              </label>
-
-              <div class="image-preview-list" id="imagePreviewList"></div>
-            </section>
-
-            <!-- =====================================
                          LOCALIZAÇÃO
                     ====================================== -->
 
             <section class="form-card">
               <div class="form-card-heading">
-                <div class="form-step-number">3</div>
+                <div class="form-step-number">2</div>
 
                 <div>
                   <h2>Localização</h2>
@@ -277,14 +206,33 @@
 
                   <select id="state" name="estado" required>
                     <option value="">Selecione</option>
-
-                    <option value="SC">Santa Catarina</option>
-
+                    <option value="AC">Acre</option>
+                    <option value="AL">Alagoas</option>
+                    <option value="AP">Amapá</option>
+                    <option value="AM">Amazonas</option>
+                    <option value="BA">Bahia</option>
+                    <option value="CE">Ceará</option>
+                    <option value="DF">Distrito Federal</option>
+                    <option value="ES">Espírito Santo</option>
+                    <option value="GO">Goiás</option>
+                    <option value="MA">Maranhão</option>
+                    <option value="MT">Mato Grosso</option>
+                    <option value="MS">Mato Grosso do Sul</option>
+                    <option value="MG">Minas Gerais</option>
+                    <option value="PA">Pará</option>
+                    <option value="PB">Paraíba</option>
                     <option value="PR">Paraná</option>
-
+                    <option value="PE">Pernambuco</option>
+                    <option value="PI">Piauí</option>
+                    <option value="RJ">Rio de Janeiro</option>
+                    <option value="RN">Rio Grande do Norte</option>
                     <option value="RS">Rio Grande do Sul</option>
-
+                    <option value="RO">Rondônia</option>
+                    <option value="RR">Roraima</option>
+                    <option value="SC">Santa Catarina</option>
                     <option value="SP">São Paulo</option>
+                    <option value="SE">Sergipe</option>
+                    <option value="TO">Tocantins</option>
                   </select>
                 </div>
 
@@ -295,6 +243,7 @@
                     type="text"
                     id="city"
                     name="cidade"
+                    maxlength="100"
                     placeholder="Ex: Blumenau"
                     required
                   />
@@ -307,6 +256,7 @@
                     type="text"
                     id="district"
                     name="bairro"
+                    maxlength="100"
                     placeholder="Ex: Itoupava Norte"
                     required
                   />
@@ -344,6 +294,8 @@
       </section>
     </main>
 
+    <script src="../js/config.js"></script>
+    <script src="../js/api.js"></script>
     <script src="../js/script.js"></script>
     <script src="../js/donations.js"></script>
   </body>
