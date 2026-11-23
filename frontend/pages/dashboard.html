@@ -1216,6 +1216,7 @@
         </form>
       </div>
     </div>
+
     <div
       class="modal-overlay dashboard-modal-overlay"
       id="interestedModal"
@@ -1238,94 +1239,26 @@
           ></span>
         </button>
 
-        <span class="section-subtitle"> Cesta de alimentos </span>
+        <span class="section-subtitle" id="interestedDonationTitle"></span>
 
         <h2 id="interestedModalTitle">Instituições interessadas</h2>
 
-        <p class="dashboard-modal-description">
-          Selecione uma instituição para liberar seu contato e iniciar a
-          negociação.
+        <p
+          class="dashboard-modal-description"
+          id="interestedModalDescription"
+        >
+          Confira os interesses recebidos para esta doação.
         </p>
 
-        <div class="interested-list">
-          <article class="interested-item">
-            <div class="institution-avatar">IE</div>
+        <p
+          class="interested-message"
+          id="interestedMessage"
+          role="status"
+          aria-live="polite"
+          hidden
+        ></p>
 
-            <div class="institution-info">
-              <strong> Instituto Esperança </strong>
-
-              <span>
-                <span
-                  class="icon icon-sm"
-                  data-icon="star"
-                  aria-hidden="true"
-                ></span>
-                4.9 • 38 avaliações
-              </span>
-
-              <small> Blumenau, SC </small>
-            </div>
-
-            <button
-              type="button"
-              class="btn btn-primary btn-small select-institution"
-            >
-              Selecionar
-            </button>
-          </article>
-
-          <article class="interested-item">
-            <div class="institution-avatar">VN</div>
-
-            <div class="institution-info">
-              <strong> ONG Vida Nova </strong>
-
-              <span>
-                <span
-                  class="icon icon-sm"
-                  data-icon="star"
-                  aria-hidden="true"
-                ></span>
-                5.0 • 24 avaliações
-              </span>
-
-              <small> Gaspar, SC </small>
-            </div>
-
-            <button
-              type="button"
-              class="btn btn-primary btn-small select-institution"
-            >
-              Selecionar
-            </button>
-          </article>
-
-          <article class="interested-item">
-            <div class="institution-avatar">CS</div>
-
-            <div class="institution-info">
-              <strong> Casa Solidária </strong>
-
-              <span>
-                <span
-                  class="icon icon-sm"
-                  data-icon="star"
-                  aria-hidden="true"
-                ></span>
-                4.8 • 19 avaliações
-              </span>
-
-              <small> Blumenau, SC </small>
-            </div>
-
-            <button
-              type="button"
-              class="btn btn-primary btn-small select-institution"
-            >
-              Selecionar
-            </button>
-          </article>
-        </div>
+        <div class="interested-list" id="interestedList"></div>
       </div>
     </div>
 

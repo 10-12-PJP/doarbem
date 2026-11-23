@@ -1485,6 +1485,20 @@
   margin-top: 22px;
 }
 
+.interested-message {
+  margin-top: 14px;
+  color: var(--text-light);
+  font-size: 0.68rem;
+}
+
+.interested-message[data-type="error"] {
+  color: var(--danger);
+}
+
+.interested-message[hidden] {
+  display: none;
+}
+
 .interested-item {
   display: grid;
 
@@ -1533,6 +1547,31 @@
   color: var(--rating);
 
   font-size: 0.6rem;
+}
+
+.institution-info .institution-rating {
+  color: var(--rating);
+}
+
+.interested-item-metadata {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.interested-item-metadata small {
+  color: var(--text-light);
+  font-size: 0.57rem;
+}
+
+.interested-item-metadata .status-pending {
+  color: var(--info-text);
+}
+
+.interested-item-metadata .status-approved {
+  color: var(--warning-text);
 }
 
 .institution-info small {

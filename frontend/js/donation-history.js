@@ -8,6 +8,15 @@
   const editForm = document.getElementById("editDonationForm");
   const editMessage = document.getElementById("editDonationMessage");
   const saveButton = document.getElementById("saveDonationChanges");
+  const interestedModal = document.getElementById("interestedModal");
+  const interestedDonationTitle = document.getElementById(
+    "interestedDonationTitle",
+  );
+  const interestedDescription = document.getElementById(
+    "interestedModalDescription",
+  );
+  const interestedList = document.getElementById("interestedList");
+  const interestedMessage = document.getElementById("interestedMessage");
 
   const pageSize = 12;
   let pageNumber = 0;
@@ -137,6 +146,14 @@
     const actions = document.createElement("div");
     actions.className = "my-donation-actions";
     if (donation.status === "DISPONIVEL") {
+      actions.append(
+        createAction(
+          "Ver interessados",
+          "btn btn-primary btn-small",
+          "interested",
+        ),
+      );
+
       const detailsLink = document.createElement("a");
       detailsLink.className =
         "btn btn-outline btn-small dashboard-outline-button";
@@ -145,6 +162,16 @@
       actions.append(
         detailsLink,
         createAction("Editar", "btn btn-primary btn-small", "edit"),
+      );
+    }
+
+    if (donation.status === "EM_NEGOCIACAO") {
+      actions.append(
+        createAction(
+          "Ver instituição selecionada",
+          "btn btn-outline btn-small dashboard-outline-button",
+          "interested",
+        ),
       );
     }
 
@@ -161,6 +188,170 @@
     if (actions.childElementCount > 0) main.append(actions);
     card.append(main);
     return card;
+  }
+
+  function showInterestedMessage(message, type = "info") {
+    if (!interestedMessage) return;
+
+    interestedMessage.textContent = message;
+    interestedMessage.dataset.type = type;
+    interestedMessage.hidden = !message;
+  }
+
+  function renderInterestedInstitution(donation, interest) {
+    const item = document.createElement("article");
+    item.className = "interested-item";
+
+    const name = interest.razaoSocial || "Instituição";
+    const initials = name
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0])
+      .join("")
+      .toLocaleUpperCase("pt-BR");
+    const avatar = createTextElement(
+      "div",
+      "institution-avatar",
+      initials || "I",
+    );
+
+    const info = document.createElement("div");
+    info.className = "institution-info";
+    info.append(createTextElement("strong", "", name));
+
+    const reputation = interest.reputacao;
+    const ratingCount = Number(reputation?.quantidadeAvaliacoes || 0);
+    const rating = Number(reputation?.media);
+    const ratingLabel =
+      ratingCount > 0 && Number.isFinite(rating)
+        ? `★ ${rating.toFixed(1)} · ${ratingCount} ${ratingCount === 1 ? "avaliação" : "avaliações"}`
+        : "Sem avaliações";
+    info.append(createTextElement("span", "institution-rating", ratingLabel));
+
+    const metadata = document.createElement("div");
+    metadata.className = "interested-item-metadata";
+    const interestStatus =
+      interest.status === "SELECIONADO"
+        ? { label: "Selecionada", className: "status-approved" }
+        : { label: "Pendente", className: "status-pending" };
+    metadata.append(
+      createTextElement(
+        "span",
+        `status ${interestStatus.className}`,
+        interestStatus.label,
+      ),
+      createTextElement(
+        "small",
+        "",
+        `Manifestado em ${formatDate(interest.manifestadoEm)}`,
+      ),
+    );
+    info.append(metadata);
+    item.append(avatar, info);
+
+    if (
+      donation.status === "DISPONIVEL" &&
+      interest.status === "PENDENTE"
+    ) {
+      const selectButton = createAction(
+        "Selecionar",
+        "btn btn-primary btn-small",
+        "select-interest",
+      );
+      selectButton.addEventListener("click", () => {
+        selectInterestedInstitution(donation, interest, selectButton);
+      });
+      item.append(selectButton);
+    }
+
+    return item;
+  }
+
+  async function openInterestedList(donationId, title, status, trigger) {
+    const donation = { id: donationId, title, status };
+    interestedDonationTitle.textContent = title;
+    interestedDescription.textContent =
+      status === "DISPONIVEL"
+        ? "Confira os interesses recebidos e selecione uma instituição para iniciar a negociação."
+        : "A instituição selecionada iniciou a negociação. Os demais interesses permanecem pendentes.";
+    interestedList.replaceChildren();
+    showInterestedMessage("Carregando interesses...");
+    window.openModal(interestedModal, trigger);
+
+    try {
+      const interests = await api.request(
+        `/api/doacoes/${encodeURIComponent(donation.id)}/interesses`,
+      );
+
+      if (!Array.isArray(interests)) {
+        throw new Error("A resposta de interessados veio em formato inválido.");
+      }
+
+      interestedList.replaceChildren(
+        ...interests.map((interest) =>
+          renderInterestedInstitution(donation, interest),
+        ),
+      );
+      showInterestedMessage(
+        interests.length === 0 ? "Ainda não há interesses nesta doação." : "",
+      );
+    } catch (error) {
+      const message =
+        error.status === 401
+          ? "Sua sessão expirou. Entre novamente para consultar os interessados."
+          : error.status === 403
+            ? "Somente o doador responsável pode consultar os interessados."
+            : error.status === 404
+              ? "A doação não foi encontrada. Atualizando a lista."
+              : error.message || "Não foi possível carregar os interessados.";
+      showInterestedMessage(message, "error");
+      if (error.status === 404) await loadDonations();
+    }
+  }
+
+  async function selectInterestedInstitution(donation, interest, button) {
+    const confirmed = window.confirm(
+      `Selecionar ${interest.razaoSocial} para esta doação? Isso iniciará a negociação.`,
+    );
+    if (!confirmed) return;
+
+    button.disabled = true;
+    const originalText = button.textContent;
+    button.textContent = "Selecionando...";
+    showInterestedMessage("Iniciando a negociação...");
+
+    try {
+      await api.request(
+        `/api/doacoes/${encodeURIComponent(donation.id)}/interesses/${encodeURIComponent(interest.interesseId)}/selecao`,
+        { method: "PATCH" },
+      );
+
+      window.closeModal(interestedModal);
+      if (statusFilter?.value === "DISPONIVEL") statusFilter.value = "";
+      pageNumber = 0;
+      await loadDonations(
+        `Instituição ${interest.razaoSocial} selecionada. A negociação foi iniciada.`,
+      );
+    } catch (error) {
+      const message =
+        error.status === 401
+          ? "Sua sessão expirou. Entre novamente para selecionar a instituição."
+          : error.status === 403
+            ? "Somente o doador responsável pode selecionar a instituição."
+            : error.status === 404
+              ? "A doação ou o interesse não foi encontrado."
+              : error.status === 409
+                ? "Este interesse não pode mais ser selecionado. Atualizando a lista."
+                : error.message || "Não foi possível selecionar a instituição.";
+      showInterestedMessage(message, "error");
+      button.disabled = false;
+      button.textContent = originalText;
+      if (error.status === 404 || error.status === 409) {
+        await loadDonations();
+      }
+    }
   }
 
   function renderPagination(page) {
@@ -348,6 +539,14 @@
 
     if (button.dataset.action === "edit") {
       await prepareEdit(card.dataset.donationId, button);
+    } else if (button.dataset.action === "interested") {
+      const title = card.querySelector("h2")?.textContent || "esta doação";
+      await openInterestedList(
+        card.dataset.donationId,
+        title,
+        card.dataset.status,
+        button,
+      );
     } else if (button.dataset.action === "cancel") {
       const title = card.querySelector("h2")?.textContent || "esta doação";
       await cancelDonation(card.dataset.donationId, title, button);

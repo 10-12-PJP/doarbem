@@ -178,44 +178,6 @@ interestTabs.forEach((tab) => {
 });
 
 /* =========================================
-   INTERESSADOS
-========================================= */
-
-const interestedModal = document.getElementById("interestedModal");
-
-const interestedButtons = document.querySelectorAll(".open-interested-modal");
-
-interestedButtons.forEach((button) => {
-  button.addEventListener("click", () => {
-    openModal(interestedModal, button);
-  });
-});
-
-const institutionButtons = document.querySelectorAll(".select-institution");
-
-institutionButtons.forEach((button) => {
-  button.addEventListener("click", () => {
-    institutionButtons.forEach((item) => {
-      item.disabled = true;
-    });
-
-    button.textContent = "Selecionada";
-
-    button.disabled = false;
-
-    /*
-                FUTURAMENTE:
-
-                PATCH /api/doacoes/{id}/negociacao
-
-                {
-                    "instituicaoId": 10
-                }
-            */
-  });
-});
-
-/* =========================================
    FINALIZAR DOAÇÃO
 ========================================= */
 
