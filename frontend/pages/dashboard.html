@@ -51,24 +51,6 @@
             </a>
 
             <button
-              class="notification-header-button"
-              id="notificationButton"
-              type="button"
-              aria-label="Notificações"
-              data-dashboard-section="notifications"
-              data-menu-close
-            >
-              <span
-                class="icon icon-md"
-                data-icon="notification"
-                aria-hidden="true"
-              ></span>
-              <span class="mobile-action-label">Notificações</span>
-
-              <small> 3 </small>
-            </button>
-
-            <button
               class="dashboard-user-button"
               id="userMenuButton"
               type="button"
@@ -201,24 +183,6 @@
             <button
               type="button"
               class="dashboard-nav-item"
-              data-dashboard-section="notifications"
-            >
-              <span class="dashboard-nav-icon">
-                <span
-                  class="icon icon-sm"
-                  data-icon="notification"
-                  aria-hidden="true"
-                ></span>
-              </span>
-
-              Notificações
-
-              <small> 3 </small>
-            </button>
-
-            <button
-              type="button"
-              class="dashboard-nav-item"
               data-dashboard-section="profile"
             >
               <span class="dashboard-nav-icon">
@@ -334,128 +298,44 @@
                 </div>
               </div>
             </div>
-            <!-- ATIVIDADE -->
+            <section class="dashboard-card recent-donations-card">
+              <div class="dashboard-card-header">
+                <div>
+                  <h2>Minhas doações</h2>
 
-            <div class="dashboard-grid">
-              <section class="dashboard-card recent-donations-card">
-                <div class="dashboard-card-header">
-                  <div>
-                    <h2>Minhas doações</h2>
-
-                    <p>Publicações mais recentes</p>
-                  </div>
-
-                  <button
-                    type="button"
-                    class="dashboard-link-button"
-                    data-dashboard-section="donations"
-                  >
-                    <span id="overviewHistoryLinkLabel">Ver todas</span>
-                    <span
-                      class="icon icon-sm"
-                      data-icon="arrow-right"
-                      aria-hidden="true"
-                    ></span>
-                  </button>
-                </div>
-
-                <p
-                  class="dashboard-list-feedback"
-                  id="overviewHistoryFeedback"
-                  role="status"
-                  aria-live="polite"
-                >
-                  Carregando itens recentes...
-                </p>
-
-                <div
-                  class="overview-history-list"
-                  id="overviewHistoryList"
-                  aria-live="polite"
-                  aria-busy="true"
-                ></div>
-              </section>
-
-              <!-- NOTIFICAÇÕES -->
-
-              <section class="dashboard-card activity-card">
-                <div class="dashboard-card-header">
-                  <div>
-                    <h2>Atividade recente</h2>
-
-                    <p>Últimas atualizações</p>
-                  </div>
-                </div>
-
-                <div class="activity-list">
-                  <article class="activity-item unread">
-                    <div class="activity-icon">
-                      <span
-                        class="icon icon-sm"
-                        data-icon="heart"
-                        aria-hidden="true"
-                      ></span>
-                    </div>
-
-                    <div>
-                      <p>
-                        <strong> Instituto Esperança </strong>
-                        demonstrou interesse na sua doação de alimentos.
-                      </p>
-
-                      <span> Há 12 minutos </span>
-                    </div>
-                  </article>
-
-                  <article class="activity-item unread">
-                    <div class="activity-icon">
-                      <span
-                        class="icon icon-sm"
-                        data-icon="heart"
-                        aria-hidden="true"
-                      ></span>
-                    </div>
-
-                    <div>
-                      <p>
-                        <strong> ONG Vida Nova </strong>
-                        demonstrou interesse na sua publicação.
-                      </p>
-
-                      <span> Há 47 minutos </span>
-                    </div>
-                  </article>
-
-                  <article class="activity-item">
-                    <div class="activity-icon">
-                      <span
-                        class="icon icon-sm"
-                        data-icon="check"
-                        aria-hidden="true"
-                      ></span>
-                    </div>
-
-                    <div>
-                      <p>
-                        Sua doação
-                        <strong> "Cadeira de madeira" </strong>
-                        foi finalizada.
-                      </p>
-
-                      <span> Há 8 dias </span>
-                    </div>
-                  </article>
+                  <p>Publicações mais recentes</p>
                 </div>
 
                 <button
                   type="button"
-                  class="activity-view-all"
-                  data-dashboard-section="notifications"
+                  class="dashboard-link-button"
+                  data-dashboard-section="donations"
                 >
-                  Ver todas as notificações
+                  <span id="overviewHistoryLinkLabel">Ver todas</span>
+                  <span
+                    class="icon icon-sm"
+                    data-icon="arrow-right"
+                    aria-hidden="true"
+                  ></span>
                 </button>
-              </section>
-            </div>
+              </div>
+
+              <p
+                class="dashboard-list-feedback"
+                id="overviewHistoryFeedback"
+                role="status"
+                aria-live="polite"
+              >
+                Carregando itens recentes...
+              </p>
+
+              <div
+                class="overview-history-list"
+                id="overviewHistoryList"
+                aria-live="polite"
+                aria-busy="true"
+              ></div>
+            </section>
           </section>
 
           <!-- =====================================

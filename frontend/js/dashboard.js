@@ -334,14 +334,6 @@ if (markAllRead) {
         }
       });
 
-    const notificationCount = document.querySelector(
-      ".notification-header-button small",
-    );
-
-    if (notificationCount) {
-      notificationCount.style.display = "none";
-    }
-
     markAllRead.disabled = true;
     markAllRead.textContent = "Todas estão lidas";
   });

@@ -26,48 +26,6 @@
    HEADER USER
 ======================================== */
 
-.notification-header-button {
-  position: relative;
-
-  width: 40px;
-  height: 40px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  border: 1px solid var(--border);
-  border-radius: 10px;
-
-  background: var(--white);
-
-  color: var(--text);
-
-  font-size: 1.1rem;
-}
-
-.notification-header-button small {
-  position: absolute;
-
-  top: -5px;
-  right: -5px;
-
-  width: 18px;
-  height: 18px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  border-radius: 50%;
-
-  background: var(--primary);
-  color: var(--white);
-
-  font-size: 0.6rem;
-  font-weight: 700;
-}
-
 .dashboard-user-button {
   display: flex;
   align-items: center;
@@ -447,16 +405,6 @@
    CARDS
 ======================================== */
 
-.dashboard-grid {
-  display: grid;
-
-  grid-template-columns:
-    minmax(0, 1.7fr)
-    minmax(260px, 0.8fr);
-
-  gap: 20px;
-}
-
 .dashboard-card {
   border: 1px solid var(--border);
   border-radius: 16px;
@@ -661,98 +609,6 @@
   color: var(--text-light);
 
   font-size: 1rem;
-}
-
-/* ========================================
-   ATIVIDADE
-======================================== */
-
-.activity-list {
-  padding: 5px 20px;
-}
-
-.activity-item {
-  position: relative;
-
-  display: flex;
-
-  gap: 10px;
-
-  padding: 15px 0;
-
-  border-bottom: 1px solid var(--border);
-}
-
-.activity-item:last-child {
-  border-bottom: none;
-}
-
-.activity-item.unread::before {
-  content: "";
-
-  position: absolute;
-
-  top: 17px;
-  right: 0;
-
-  width: 6px;
-  height: 6px;
-
-  border-radius: 50%;
-
-  background: var(--primary);
-}
-
-.activity-icon {
-  width: 30px;
-  height: 30px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  flex-shrink: 0;
-
-  border-radius: 8px;
-
-  background: var(--primary-light);
-  color: var(--primary);
-
-  font-size: 0.7rem;
-}
-
-.activity-item p {
-  padding-right: 10px;
-
-  color: var(--text);
-
-  font-size: 0.65rem;
-  line-height: 1.5;
-}
-
-.activity-item span {
-  display: block;
-
-  margin-top: 3px;
-
-  color: var(--text-light);
-
-  font-size: 0.57rem;
-}
-
-.activity-view-all {
-  width: 100%;
-
-  padding: 15px;
-
-  border-top: 1px solid var(--border);
-
-  background: transparent;
-
-  color: var(--primary);
-
-  font-size: 0.65rem;
-  font-weight: 700;
 }
 
 /* ========================================
@@ -1762,10 +1618,6 @@
 @media (max-width: 1050px) {
   .dashboard-stats {
     grid-template-columns: 1fr 1fr;
-  }
-
-  .dashboard-grid {
-    grid-template-columns: 1fr;
   }
 
   .dashboard-donation-item {

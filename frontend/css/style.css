@@ -1536,22 +1536,11 @@ textarea:disabled {
     display: inline;
   }
 
-  .header-actions-user .notification-header-button,
   .header-actions-user .dashboard-user-button {
     width: 100%;
     min-height: 48px;
     justify-content: flex-start;
     padding: 5px 10px;
-  }
-
-  .header-actions-user .notification-header-button {
-    gap: 10px;
-  }
-
-  .header-actions-user .notification-header-button small {
-    top: 50%;
-    right: 12px;
-    transform: translateY(-50%);
   }
 
   .header-actions-user .user-arrow {
