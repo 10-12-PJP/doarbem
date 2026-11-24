@@ -66,7 +66,7 @@ function atualizarCamposPerfil(tipoPerfil) {
         nomeLabel.textContent = "Nome / Razão social";
         nomeInput.placeholder = "Nome da instituição";
         documentoLabel.textContent = "CNPJ";
-        documentoInput.placeholder = "00.000.000/0000-00";
+        documentoInput.placeholder = "12.ABC.345/01DE-35";
     } else {
         nomeLabel.textContent = "Nome completo";
         nomeInput.placeholder = "Digite seu nome completo";
@@ -85,20 +85,39 @@ if (documentoInput) {
         const perfilSelecionado = document.querySelector(
             'input[name="tipoPerfil"]:checked',
         );
-        let valor = documentoInput.value.replace(/\D/g, "");
         if (perfilSelecionado && perfilSelecionado.value === "INSTITUICAO") {
-            valor = valor.slice(0, 14);
-            valor = valor.replace(/^(\d{2})(\d)/, "$1.$2");
-            valor = valor.replace(/^(\d{2})\.(\d{3})(\d)/, "$1.$2.$3");
-            valor = valor.replace(/\.(\d{3})(\d)/, ".$1/$2");
-            valor = valor.replace(/(\d{4})(\d)/, "$1-$2");
+            const caracteres = documentoInput.value
+                .toUpperCase()
+                .replace(/[^A-Z0-9]/g, "");
+            const base = caracteres.slice(0, 12);
+            const digitosVerificadores = caracteres
+                .slice(12)
+                .replace(/\D/g, "")
+                .slice(0, 2);
+            const partes = [
+                base.slice(0, 2),
+                base.slice(2, 5),
+                base.slice(5, 8),
+                base.slice(8, 12),
+            ];
+
+            let valorFormatado = partes[0];
+            if (partes[1]) valorFormatado += `.${partes[1]}`;
+            if (partes[2]) valorFormatado += `.${partes[2]}`;
+            if (partes[3]) valorFormatado += `/${partes[3]}`;
+            if (digitosVerificadores) {
+                valorFormatado += `-${digitosVerificadores}`;
+            }
+
+            documentoInput.value = valorFormatado;
         } else {
+            let valor = documentoInput.value.replace(/\D/g, "");
             valor = valor.slice(0, 11);
             valor = valor.replace(/(\d{3})(\d)/, "$1.$2");
             valor = valor.replace(/(\d{3})(\d)/, "$1.$2");
             valor = valor.replace(/(\d{3})(\d{1,2})$/, "$1-$2");
+            documentoInput.value = valor;
         }
-        documentoInput.value = valor;
     });
 }
 
