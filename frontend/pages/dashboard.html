@@ -40,10 +40,10 @@
             </a>
           </nav>
 
-          <div class="header-actions header-actions-user">
+          <div class="header-actions header-actions-user" data-authenticated-nav hidden>
             <a href="nova-doacao.html" class="btn btn-primary btn-small">
               <span
-                class="icon icon-sm"
+                class="i "
                 data-icon="add"
                 aria-hidden="true"
               ></span>
@@ -72,7 +72,7 @@
               class="dashboard-user-button"
               id="userMenuButton"
               type="button"
-              aria-label="Abrir menu da conta de Andrew"
+              aria-label="Abrir menu da conta"
               aria-expanded="false"
               aria-controls="userDropdown"
             >
@@ -100,8 +100,12 @@
                 Meu perfil
               </button>
 
-              <a href="../index.html"> Sair </a>
+              <a href="../index.html" data-logout> Sair </a>
             </div>
+          </div>
+          <div class="header-actions header-actions-guest" data-auth-guest>
+            <a href="login.html" class="btn-login">Entrar</a>
+            <a href="registro.html" class="btn btn-primary btn-small">Criar conta</a>
           </div>
         </div>
 
@@ -1513,6 +1517,7 @@
 
     <script src="../js/config.js"></script>
     <script src="../js/api.js"></script>
+    <script src="../js/auth-navigation.js"></script>
     <script src="../js/script.js"></script>
     <script src="../js/dashboard.js"></script>
     <script src="../js/donation-history.js"></script>

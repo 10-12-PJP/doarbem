@@ -35,11 +35,17 @@
             <a href="#sobre" class="nav-link"> Sobre </a>
           </nav>
 
-          <div class="header-actions header-actions-guest">
+          <div class="header-actions header-actions-guest" data-auth-guest>
             <a href="pages/login.html" class="btn-login"> Entrar </a>
             <a href="pages/registro.html" class="btn btn-primary btn-small">
               Criar conta
             </a>
+          </div>
+          <div class="header-actions header-actions-user" data-authenticated-nav hidden>
+            <a href="pages/dashboard.html" class="btn btn-primary btn-small">
+              Minha conta
+            </a>
+            <a href="index.html" class="btn-login" data-logout>Sair</a>
           </div>
         </div>
 
@@ -440,7 +446,10 @@
       </div>
     </footer>
 
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
     <script src="js/script.js"></script>
+    <script src="js/auth-navigation.js"></script>
     
   </body>
 </html>
