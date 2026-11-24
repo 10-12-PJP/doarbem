@@ -280,6 +280,7 @@
       const summary = await api.request("/api/usuarios/meu-resumo");
 
       if (summary.tipoPerfil === "DOADOR") {
+        window.setDashboardProfile?.(summary.tipoPerfil);
         setHistoryHeader(summary.tipoPerfil);
         setMetric(
           "overviewPrimary",
@@ -294,6 +295,7 @@
           "Entregas concluídas",
         );
       } else if (summary.tipoPerfil === "INSTITUICAO") {
+        window.setDashboardProfile?.(summary.tipoPerfil);
         setHistoryHeader(summary.tipoPerfil);
         setMetric(
           "overviewPrimary",

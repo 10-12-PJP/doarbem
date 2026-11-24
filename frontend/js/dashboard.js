@@ -12,6 +12,28 @@ const dashboardSidebarButtons = document.querySelectorAll(
   ".dashboard-nav-item",
 );
 
+const dashboardSectionProfiles = {
+  donations: "DOADOR",
+  interests: "INSTITUICAO",
+};
+
+let dashboardProfile = null;
+
+function setDashboardProfile(tipoPerfil) {
+  if (tipoPerfil !== "DOADOR" && tipoPerfil !== "INSTITUICAO") return;
+
+  dashboardProfile = tipoPerfil;
+
+  dashboardSidebarButtons.forEach((button) => {
+    const requiredProfile = dashboardSectionProfiles[
+      button.dataset.dashboardSection
+    ];
+    if (requiredProfile) button.hidden = requiredProfile !== tipoPerfil;
+  });
+}
+
+window.setDashboardProfile = setDashboardProfile;
+
 const userMenuButton = document.getElementById("userMenuButton");
 
 const userDropdown = document.getElementById("userDropdown");
@@ -30,6 +52,16 @@ function closeUserMenu() {
 }
 
 function openDashboardSection(sectionName) {
+  const selectedSection = document.getElementById(`section-${sectionName}`);
+  const requiredProfile = dashboardSectionProfiles[sectionName];
+
+  if (
+    !selectedSection ||
+    (requiredProfile && requiredProfile !== dashboardProfile)
+  ) {
+    return;
+  }
+
   dashboardSections.forEach((section) => {
     section.classList.remove("active");
     section.hidden = true;
@@ -39,12 +71,6 @@ function openDashboardSection(sectionName) {
     button.classList.remove("active");
     button.setAttribute("aria-pressed", "false");
   });
-
-  const selectedSection = document.getElementById(`section-${sectionName}`);
-
-  if (!selectedSection) {
-    return;
-  }
 
   selectedSection.classList.add("active");
   selectedSection.hidden = false;

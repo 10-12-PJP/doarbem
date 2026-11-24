@@ -271,6 +271,10 @@
     color var(--transition);
 }
 
+.dashboard-nav-item[hidden] {
+  display: none;
+}
+
 .dashboard-nav-item:hover {
   background: var(--background-light);
 
