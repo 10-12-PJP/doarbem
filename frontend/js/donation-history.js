@@ -201,7 +201,7 @@
           "interested",
         ),
         createAction(
-          "Encerrar negociação",
+          "Cancelar negociação",
           "btn btn-outline btn-small dashboard-outline-button",
           "close-negotiation",
         ),
@@ -681,7 +681,7 @@
     actionDonationId = donationId;
     closeNegotiationDonationTitle.textContent = title;
     confirmCloseNegotiation.disabled = false;
-    confirmCloseNegotiation.textContent = "Confirmar encerramento";
+    confirmCloseNegotiation.textContent = "Confirmar cancelamento";
     resetActionModalMessage(closeNegotiationMessage);
     window.openModal(closeNegotiationModal, trigger);
   }
@@ -745,10 +745,10 @@
 
     const donationId = actionDonationId;
     confirmCloseNegotiation.disabled = true;
-    confirmCloseNegotiation.textContent = "Encerrando...";
+    confirmCloseNegotiation.textContent = "Cancelando...";
     setActionModalMessage(
       closeNegotiationMessage,
-      "Encerrando a negociação...",
+      "Cancelando a negociação...",
       "info",
     );
 
@@ -759,26 +759,26 @@
       );
       window.closeModal(closeNegotiationModal);
       await refreshNegotiationHistory(
-        "Negociação encerrada. A doação voltou a ficar disponível e os demais interesses foram mantidos.",
+        "Negociação cancelada. A doação voltou a ficar disponível e os demais interesses foram mantidos.",
       );
     } catch (error) {
       const message =
         error.status === 401
-          ? "Sua sessão expirou. Entre novamente para encerrar a negociação."
+          ? "Sua sessão expirou. Entre novamente para cancelar a negociação."
           : error.status === 403
-            ? "Somente o doador responsável pode encerrar esta negociação."
+            ? "Somente o doador responsável pode cancelar esta negociação."
             : error.status === 404
               ? "A doação não foi encontrada."
               : error.status === 409
                 ? "A doação não está mais em uma negociação ativa. Atualizando o histórico."
-                : error.message || "Não foi possível encerrar a negociação.";
+                : error.message || "Não foi possível cancelar a negociação.";
       setActionModalMessage(closeNegotiationMessage, message);
       if (error.status === 404 || error.status === 409) {
         await refreshNegotiationHistory();
       }
     } finally {
       confirmCloseNegotiation.disabled = false;
-      confirmCloseNegotiation.textContent = "Confirmar encerramento";
+      confirmCloseNegotiation.textContent = "Confirmar cancelamento";
     }
   });
 
