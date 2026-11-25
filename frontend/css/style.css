@@ -1536,24 +1536,6 @@ textarea:disabled {
     display: inline;
   }
 
-  .header-actions-user .dashboard-user-button {
-    width: 100%;
-    min-height: 48px;
-    justify-content: flex-start;
-    padding: 5px 10px;
-  }
-
-  .header-actions-user .user-arrow {
-    margin-left: auto;
-  }
-
-  .header-actions-user .user-dropdown {
-    position: static;
-    width: 100%;
-    margin-top: -4px;
-    box-shadow: none;
-  }
-
   /* HERO */
 
   .hero {

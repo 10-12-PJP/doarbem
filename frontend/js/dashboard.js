@@ -31,25 +31,7 @@ function setDashboardProfile(tipoPerfil) {
     if (requiredProfile) button.hidden = requiredProfile !== tipoPerfil;
   });
 }
-
 window.setDashboardProfile = setDashboardProfile;
-
-const userMenuButton = document.getElementById("userMenuButton");
-
-const userDropdown = document.getElementById("userDropdown");
-
-function closeUserMenu() {
-  if (!userMenuButton || !userDropdown) return;
-
-  userDropdown.classList.remove("open");
-  userMenuButton.setAttribute("aria-expanded", "false");
-  const accountName = userMenuButton.dataset.accountName || "Andrew";
-  userMenuButton.setAttribute(
-    "aria-label",
-    `Abrir menu da conta de ${accountName}`,
-  );
-  userDropdown.setAttribute("aria-hidden", "true");
-}
 
 function openDashboardSection(sectionName) {
   const selectedSection = document.getElementById(`section-${sectionName}`);
@@ -114,42 +96,8 @@ dashboardNavigationButtons.forEach((button) => {
     event.preventDefault();
 
     openDashboardSection(section);
-
-    closeUserMenu();
   });
 });
-
-/* =========================================
-   MENU DO USUÁRIO
-========================================= */
-
-if (userMenuButton && userDropdown) {
-  userMenuButton.addEventListener("click", (event) => {
-    event.stopPropagation();
-
-    userDropdown.classList.toggle("open");
-    const isOpen = userDropdown.classList.contains("open");
-    const accountName = userMenuButton.dataset.accountName || "Andrew";
-    userMenuButton.setAttribute("aria-expanded", String(isOpen));
-    userMenuButton.setAttribute(
-      "aria-label",
-      isOpen
-        ? `Fechar menu da conta de ${accountName}`
-        : `Abrir menu da conta de ${accountName}`,
-    );
-    userDropdown.setAttribute("aria-hidden", String(!isOpen));
-  });
-
-  document.addEventListener("click", (event) => {
-    if (!userDropdown.contains(event.target)) {
-      closeUserMenu();
-    }
-  });
-
-  document
-    .getElementById("nav")
-    ?.addEventListener("header-menu:closed", closeUserMenu);
-}
 
 const reviewModal = document.getElementById("reviewModal");
 const reviewDonationTitle = document.getElementById("reviewDonationTitle");
@@ -338,17 +286,3 @@ if (markAllRead) {
     markAllRead.textContent = "Todas estão lidas";
   });
 }
-
-/* =========================================
-   ESC
-========================================= */
-
-document.addEventListener("keydown", (event) => {
-  if (event.key !== "Escape") {
-    return;
-  }
-
-  if (userDropdown) {
-    closeUserMenu();
-  }
-});

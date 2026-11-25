@@ -70,7 +70,6 @@
   function getRoleLabels(tipoPerfil) {
     if (tipoPerfil === "DOADOR") {
       return {
-        header: "Doador",
         profile: "Doador / Voluntário",
         nameField: "Nome completo",
         documentField: "CPF",
@@ -78,7 +77,6 @@
     }
     if (tipoPerfil === "INSTITUICAO") {
       return {
-        header: "Instituição",
         profile: "Instituição",
         nameField: "Nome da instituição",
         documentField: "CNPJ",
@@ -92,9 +90,6 @@
     const firstName = name.trim().split(/\s+/)[0] || name;
     const initials = getInitials(name);
 
-    document.getElementById("dashboardAvatar").textContent = initials;
-    document.getElementById("dashboardUserName").textContent = firstName;
-    document.getElementById("dashboardUserRole").textContent = role.header;
     document.getElementById("dashboardGreeting").textContent = `Olá, ${firstName}!`;
     document.getElementById("profileSummaryAvatar").textContent = initials;
     document.getElementById("profileSummaryName").textContent = name;
@@ -102,15 +97,6 @@
     document.getElementById("profileMainAvatar").textContent = initials;
     document.getElementById("profileDisplayName").textContent = name;
     document.getElementById("profileDisplayRole").textContent = role.profile;
-
-    const userMenuButton = document.getElementById("userMenuButton");
-    if (userMenuButton) {
-      userMenuButton.dataset.accountName = name;
-      userMenuButton.setAttribute(
-        "aria-label",
-        `Abrir menu da conta de ${name}`,
-      );
-    }
 
     document.querySelector('label[for="profileName"]').textContent =
       role.nameField;
