@@ -476,7 +476,9 @@ document.addEventListener("keydown", (event) => {
         const location = createElement(
             "div",
             "donation-location",
-            `${donation.cidade}, ${donation.estado}`,
+            [donation.bairro, donation.cidade, donation.estado]
+                .filter(Boolean)
+                .join(", "),
         );
 
         const footer = createElement("div", "donation-card-footer");
