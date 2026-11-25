@@ -131,6 +131,10 @@
   display: none;
 }
 
+[data-dashboard-profile][hidden] {
+  display: none;
+}
+
 .dashboard-nav-item:hover {
   background: var(--background-light);
 

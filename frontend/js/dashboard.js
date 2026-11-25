@@ -11,6 +11,9 @@ const dashboardSections = document.querySelectorAll(".dashboard-section");
 const dashboardSidebarButtons = document.querySelectorAll(
   ".dashboard-nav-item",
 );
+const dashboardProfileControls = document.querySelectorAll(
+  "[data-dashboard-profile]",
+);
 
 const dashboardSectionProfiles = {
   donations: "DOADOR",
@@ -23,6 +26,10 @@ function setDashboardProfile(tipoPerfil) {
   if (tipoPerfil !== "DOADOR" && tipoPerfil !== "INSTITUICAO") return;
 
   dashboardProfile = tipoPerfil;
+
+  dashboardProfileControls.forEach((element) => {
+    element.hidden = element.dataset.dashboardProfile !== tipoPerfil;
+  });
 
   dashboardSidebarButtons.forEach((button) => {
     const requiredProfile = dashboardSectionProfiles[
