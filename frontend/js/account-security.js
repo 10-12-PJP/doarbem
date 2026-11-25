@@ -140,15 +140,9 @@
         },
       });
 
-      if (
-        session === passwordSession &&
-        passwordModal.classList.contains("open")
-      ) {
-        passwordForm.reset();
-        newPassword.setCustomValidity("");
-        confirmNewPassword.setCustomValidity("");
-        showMessage(passwordMessage, "Senha alterada com sucesso.", "success");
-      }
+      passwordForm.reset();
+      api.clearToken();
+      window.location.replace("login.html");
     } catch (error) {
       if (
         session === passwordSession &&

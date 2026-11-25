@@ -17,7 +17,9 @@
 
   function showMessage(text, type = "info") {
     message.textContent = text;
-    message.className = `form-message profile-message message-${type}`;
+    message.className = text
+      ? `form-message profile-message message-${type}`
+      : "form-message profile-message";
   }
 
   function setFormEnabled(enabled) {
