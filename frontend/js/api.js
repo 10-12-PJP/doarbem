@@ -18,7 +18,7 @@
             headers["Content-Type"] = "application/json";
         }
 
-        const token = sessionStorage.getItem(tokenKey);
+        const token = localStorage.getItem(tokenKey);
 
         if (requiresAuth && token) {
             headers.Authorization = `Bearer ${token}`;
@@ -58,15 +58,15 @@
             throw new TypeError("O token recebido é inválido.");
         }
 
-        sessionStorage.setItem(tokenKey, token);
+        localStorage.setItem(tokenKey, token);
     }
 
     function getToken() {
-        return sessionStorage.getItem(tokenKey);
+        return localStorage.getItem(tokenKey);
     }
 
     function clearToken() {
-        sessionStorage.removeItem(tokenKey);
+        localStorage.removeItem(tokenKey);
     }
 
     window.DoarBemApi = Object.freeze({

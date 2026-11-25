@@ -1,16 +1,27 @@
 (() => {
   const api = window.DoarBemApi;
-  const authenticated = Boolean(api?.getToken());
+  const guestNavigation = document.querySelectorAll("[data-auth-guest]");
+  const authenticatedNavigation = document.querySelectorAll(
+    "[data-authenticated-nav]",
+  );
 
-  document.querySelectorAll("[data-auth-guest]").forEach((element) => {
-    element.hidden = authenticated;
-    element.setAttribute("aria-hidden", String(authenticated));
-  });
+  function updateNavigation() {
+    const authenticated = Boolean(api?.getToken());
 
-  document.querySelectorAll("[data-authenticated-nav]").forEach((element) => {
-    element.hidden = !authenticated;
-    element.setAttribute("aria-hidden", String(!authenticated));
-  });
+    guestNavigation.forEach((element) => {
+      element.hidden = authenticated;
+      element.setAttribute("aria-hidden", String(authenticated));
+    });
+
+    authenticatedNavigation.forEach((element) => {
+      element.hidden = !authenticated;
+      element.setAttribute("aria-hidden", String(!authenticated));
+    });
+  }
+
+  updateNavigation();
+  window.addEventListener("pageshow", updateNavigation);
+  window.addEventListener("storage", updateNavigation);
 
   if (!api) return;
 
