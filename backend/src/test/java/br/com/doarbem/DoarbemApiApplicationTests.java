@@ -38,9 +38,13 @@ import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.server.ResponseStatusException;
 
+import br.com.doarbem.dto.InteresseAcaoResponseDTO;
 import br.com.doarbem.model.CategoriaDoacao;
 import br.com.doarbem.model.AvaliacaoModel;
 import br.com.doarbem.model.DoacaoModel;
@@ -61,8 +65,22 @@ import br.com.doarbem.service.InteresseService;
 @Transactional
 class DoarbemApiApplicationTests {
 
+    private record SelecaoApiFixture(
+            Long doacaoId,
+            Long interesseEscolhidoId,
+            Long outroInteresseId,
+            Long doadorId,
+            Long instituicaoSelecionadaId,
+            Long outraInstituicaoId,
+            String instituicaoNome,
+            String token) {
+    }
+
     @Autowired
     private MockMvc mockMvc;
+
+    @Autowired
+    private PlatformTransactionManager transactionManager;
 
     @Autowired
     private JwtEncoder jwtEncoder;
@@ -899,10 +917,13 @@ class DoarbemApiApplicationTests {
         InteresseModel outroInteresse = criarInteresseTeste(
                 doacao, outraInstituicao, StatusInteresse.PENDENTE);
 
-        InteresseModel selecionado = interesseService.selecionar(
+        InteresseAcaoResponseDTO selecionado = interesseService.selecionar(
                 doacao.getId(), interesseEscolhido.getId(), doador.getId());
 
-        assertEquals(StatusInteresse.SELECIONADO, selecionado.getStatus());
+        assertEquals(StatusInteresse.SELECIONADO, selecionado.status());
+        assertEquals(
+                instituicaoSelecionada.getNome(),
+                selecionado.razaoSocial());
         assertEquals(StatusDoacao.EM_NEGOCIACAO, doacao.getStatus());
         assertEquals(
                 StatusInteresse.PENDENTE,
@@ -922,43 +943,79 @@ class DoarbemApiApplicationTests {
     }
 
     @Test
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
     void deveSelecionarInteressePelaApi() throws Exception {
-        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
-        UsuarioModel instituicaoSelecionada =
-                criarUsuarioTeste(TipoPerfil.INSTITUICAO);
-        UsuarioModel outraInstituicao =
-                criarUsuarioTeste(TipoPerfil.INSTITUICAO);
-        DoacaoModel doacao = criarDoacaoInteresseTeste(
-                doador, StatusDoacao.DISPONIVEL);
-        InteresseModel interesseEscolhido = criarInteresseTeste(
-                doacao, instituicaoSelecionada, StatusInteresse.PENDENTE);
-        InteresseModel outroInteresse = criarInteresseTeste(
-                doacao, outraInstituicao, StatusInteresse.PENDENTE);
+        TransactionTemplate transaction = new TransactionTemplate(transactionManager);
+        SelecaoApiFixture fixture = transaction.execute(status -> {
+            UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+            UsuarioModel instituicaoSelecionada =
+                    criarUsuarioTeste(TipoPerfil.INSTITUICAO);
+            UsuarioModel outraInstituicao =
+                    criarUsuarioTeste(TipoPerfil.INSTITUICAO);
+            DoacaoModel doacao = criarDoacaoInteresseTeste(
+                    doador, StatusDoacao.DISPONIVEL);
+            InteresseModel interesseEscolhido = criarInteresseTeste(
+                    doacao, instituicaoSelecionada, StatusInteresse.PENDENTE);
+            InteresseModel outroInteresse = criarInteresseTeste(
+                    doacao, outraInstituicao, StatusInteresse.PENDENTE);
 
-        mockMvc.perform(patch(
-                        "/api/doacoes/{doacaoId}/interesses/{interesseId}/selecao",
-                        doacao.getId(), interesseEscolhido.getId())
-                        .header("Authorization", "Bearer " + gerarToken(doador)))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.interesseId").value(interesseEscolhido.getId()))
-                .andExpect(jsonPath("$.razaoSocial")
-                        .value(instituicaoSelecionada.getNome()))
-                .andExpect(jsonPath("$.status").value("SELECIONADO"))
-                .andExpect(jsonPath("$.reputacao").doesNotExist())
-                .andExpect(jsonPath("$.telefone").doesNotExist())
-                .andExpect(jsonPath("$.email").doesNotExist())
-                .andExpect(jsonPath("$.documento").doesNotExist());
+            return new SelecaoApiFixture(
+                    doacao.getId(),
+                    interesseEscolhido.getId(),
+                    outroInteresse.getId(),
+                    doador.getId(),
+                    instituicaoSelecionada.getId(),
+                    outraInstituicao.getId(),
+                    instituicaoSelecionada.getNome(),
+                    gerarToken(doador));
+        });
+        assertNotNull(fixture);
 
-        assertEquals(
-                StatusDoacao.EM_NEGOCIACAO,
-                doacaoRepository.findById(doacao.getId())
-                        .orElseThrow()
-                        .getStatus());
-        assertEquals(
-                StatusInteresse.PENDENTE,
-                interesseRepository.findById(outroInteresse.getId())
-                        .orElseThrow()
-                        .getStatus());
+        try {
+            mockMvc.perform(patch(
+                            "/api/doacoes/{doacaoId}/interesses/{interesseId}/selecao",
+                            fixture.doacaoId(), fixture.interesseEscolhidoId())
+                            .header("Authorization", "Bearer " + fixture.token()))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.interesseId")
+                            .value(fixture.interesseEscolhidoId()))
+                    .andExpect(jsonPath("$.razaoSocial")
+                            .value(fixture.instituicaoNome()))
+                    .andExpect(jsonPath("$.status").value("SELECIONADO"))
+                    .andExpect(jsonPath("$.reputacao").doesNotExist())
+                    .andExpect(jsonPath("$.telefone").doesNotExist())
+                    .andExpect(jsonPath("$.email").doesNotExist())
+                    .andExpect(jsonPath("$.documento").doesNotExist());
+
+            transaction.executeWithoutResult(status -> {
+                assertEquals(
+                        StatusDoacao.EM_NEGOCIACAO,
+                        doacaoRepository.findById(fixture.doacaoId())
+                                .orElseThrow()
+                                .getStatus());
+                assertEquals(
+                        StatusInteresse.SELECIONADO,
+                        interesseRepository.findById(fixture.interesseEscolhidoId())
+                                .orElseThrow()
+                                .getStatus());
+                assertEquals(
+                        StatusInteresse.PENDENTE,
+                        interesseRepository.findById(fixture.outroInteresseId())
+                                .orElseThrow()
+                                .getStatus());
+            });
+        } finally {
+            transaction.executeWithoutResult(status -> {
+                interesseRepository.deleteAllById(List.of(
+                        fixture.interesseEscolhidoId(),
+                        fixture.outroInteresseId()));
+                doacaoRepository.deleteById(fixture.doacaoId());
+                usuarioRepository.deleteAllById(List.of(
+                        fixture.doadorId(),
+                        fixture.instituicaoSelecionadaId(),
+                        fixture.outraInstituicaoId()));
+            });
+        }
     }
 
     @Test

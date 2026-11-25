@@ -140,17 +140,10 @@ public class DoacaoController {
             @AuthenticationPrincipal Jwt jwt) {
             
         Long doadorId = Long.valueOf(jwt.getSubject());
-        InteresseModel interesse = interesseService.selecionar(
+        InteresseAcaoResponseDTO resposta = interesseService.selecionar(
             doacaoId, interesseId, doadorId
         );
-    
-        InteresseAcaoResponseDTO resposta = new InteresseAcaoResponseDTO(
-            interesse.getId(),
-            interesse.getInstituicao().getNome(),
-            interesse.getStatus(),
-            interesse.getManifestadoEm()
-        );
-    
+
         return ResponseEntity.ok(resposta);
     }
 

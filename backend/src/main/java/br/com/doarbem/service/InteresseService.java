@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Map;
 
 import br.com.doarbem.dto.ContatoResponseDTO;
+import br.com.doarbem.dto.InteresseAcaoResponseDTO;
 import br.com.doarbem.dto.HistoricoInteresseResponseDTO;
 import br.com.doarbem.dto.InteresseResponseDTO;
 import br.com.doarbem.dto.ReputacaoResponseDTO;
@@ -185,7 +186,7 @@ public class InteresseService {
     }
 
     @Transactional
-    public InteresseModel selecionar(
+    public InteresseAcaoResponseDTO selecionar(
             Long doacaoId,
             Long interesseId,
             Long doadorId) {
@@ -225,7 +226,12 @@ public class InteresseService {
         interesseRepository.save(interesse);
         doacaoRepository.save(doacao);
 
-        return interesse;
+        return new InteresseAcaoResponseDTO(
+            interesse.getId(),
+            interesse.getInstituicao().getNome(),
+            interesse.getStatus(),
+            interesse.getManifestadoEm()
+        );
     }
 
     @Transactional(readOnly = true)

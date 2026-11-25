@@ -217,7 +217,7 @@
       actions.append(
         createAction(
           "Cancelar doação",
-          "btn btn-text btn-small dashboard-text-button",
+          "btn btn-text btn-small dashboard-text-button btn-danger",
           "cancel",
         ),
       );
