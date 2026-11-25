@@ -640,6 +640,7 @@
         { method: "PATCH" },
       );
       await loadDonations("Doação cancelada com sucesso.");
+      await window.refreshDashboardSidebarCounts?.();
     } catch (error) {
       const message =
         error.status === 401

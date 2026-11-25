@@ -263,6 +263,29 @@
     );
   }
 
+  function updateSidebarCounts(summary) {
+    const donationsCount = document.getElementById("donationsNavCount");
+    const interestsCount = document.getElementById("interestsNavCount");
+
+    if (donationsCount) {
+      donationsCount.textContent = formatCount(summary.totalDoacoesPublicadas);
+    }
+    if (interestsCount) {
+      interestsCount.textContent = formatCount(summary.totalInteressesManifestados);
+    }
+  }
+
+  window.refreshDashboardSidebarCounts = async () => {
+    if (!api) return;
+
+    try {
+      const summary = await api.request("/api/usuarios/meu-resumo");
+      updateSidebarCounts(summary);
+    } catch {
+      // Mantém o último contador conhecido se a atualização não estiver disponível.
+    }
+  };
+
   async function loadOverview() {
     if (!api || !stats) {
       const message = "Não foi possível inicializar a integração com a API.";
@@ -278,6 +301,7 @@
 
     try {
       const summary = await api.request("/api/usuarios/meu-resumo");
+      updateSidebarCounts(summary);
 
       if (summary.tipoPerfil === "DOADOR") {
         window.setDashboardProfile?.(summary.tipoPerfil);
