@@ -508,12 +508,13 @@ document.addEventListener("keydown", (event) => {
 
     function renderPagination(page) {
         pagination.replaceChildren();
-
-        if (page.totalPages <= 1) return;
+        pagination.hidden = page.totalPages <= 1;
+        if (pagination.hidden) return;
 
         const previous = createElement("button", "", "Anterior");
         previous.type = "button";
         previous.disabled = page.first;
+        previous.setAttribute("aria-label", "Página anterior");
         previous.addEventListener("click", () => loadDonations(currentPage - 1));
 
         const label = createElement(
@@ -521,10 +522,12 @@ document.addEventListener("keydown", (event) => {
             "",
             `Página ${page.number + 1} de ${page.totalPages}`,
         );
+        label.setAttribute("aria-live", "polite");
 
         const next = createElement("button", "", "Próxima");
         next.type = "button";
         next.disabled = page.last;
+        next.setAttribute("aria-label", "Próxima página");
         next.addEventListener("click", () => loadDonations(currentPage + 1));
 
         pagination.append(previous, label, next);
@@ -539,6 +542,7 @@ document.addEventListener("keydown", (event) => {
         grid.setAttribute("aria-busy", "true");
         count.textContent = "…";
         pagination.replaceChildren();
+        pagination.hidden = true;
         showMessage("Carregando doações...");
 
         const params = new URLSearchParams({

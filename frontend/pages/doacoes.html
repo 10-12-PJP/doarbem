@@ -96,12 +96,6 @@
                             placeholder="Buscar alimentos, roupas, móveis..." />
                     </div>
 
-                    <div class="search-location">
-                        <span>Cidade</span>
-
-                        <input type="text" id="searchCity" placeholder="Digite uma cidade" aria-label="Cidade" />
-                    </div>
-
                     <button type="button" class="btn btn-primary search-button" id="searchButton">
                         Buscar doações
                     </button>
@@ -199,6 +193,18 @@
                             <option value="SE">Sergipe</option>
                             <option value="TO">Tocantins</option>
                         </select>
+                    </div>
+
+                    <div class="filter-group">
+                        <h3>Cidade</h3>
+
+                        <input
+                            type="text"
+                            id="searchCity"
+                            placeholder="Digite uma cidade"
+                            class="filter-input"
+                            aria-label="Filtrar por cidade"
+                        />
                     </div>
 
                     <div class="filter-group">
@@ -562,27 +568,12 @@
 
                     <!-- PAGINAÇÃO -->
 
-                    <div class="pagination" id="donationsPagination" aria-label="Paginação das doações">
-                        <button type="button" disabled aria-label="Página anterior">
-                            <span class="icon icon-sm" data-icon="arrow-left" aria-hidden="true"></span>
-                        </button>
-
-                        <button type="button" class="active" aria-current="page">
-                            1
-                        </button>
-
-                        <button type="button">2</button>
-
-                        <button type="button">3</button>
-
-                        <span> ... </span>
-
-                        <button type="button">12</button>
-
-                        <button type="button" aria-label="Próxima página">
-                            <span class="icon icon-sm" data-icon="arrow-right" aria-hidden="true"></span>
-                        </button>
-                    </div>
+                    <nav
+                        class="pagination"
+                        id="donationsPagination"
+                        aria-label="Paginação das doações"
+                        hidden
+                    ></nav>
                 </div>
             </div>
         </section>
