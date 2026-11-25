@@ -679,6 +679,11 @@ textarea:disabled {
   transition: color var(--transition);
 }
 
+.nav-link[data-auth-guest][hidden],
+.nav-link[data-authenticated-nav][hidden] {
+  display: none;
+}
+
 .nav-link:hover,
 .nav-link.active,
 .nav-link[aria-current="page"],
