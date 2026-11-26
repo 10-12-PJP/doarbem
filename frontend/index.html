@@ -30,16 +30,22 @@
             <a href="#inicio" class="nav-link active" aria-current="location">
               Início
             </a>
-            <a href="#doacoes" class="nav-link"> Doações </a>
+            <a href="pages/doacoes.html" class="nav-link"> Doações </a>
             <a href="#como-funciona" class="nav-link"> Como funciona </a>
             <a href="#sobre" class="nav-link"> Sobre </a>
           </nav>
 
-          <div class="header-actions header-actions-guest">
+          <div class="header-actions header-actions-guest" data-auth-guest>
             <a href="pages/login.html" class="btn-login"> Entrar </a>
             <a href="pages/registro.html" class="btn btn-primary btn-small">
               Criar conta
             </a>
+          </div>
+          <div class="header-actions header-actions-user" data-authenticated-nav hidden>
+            <a href="pages/dashboard.html" class="btn btn-primary btn-small">
+              Minha conta
+            </a>
+            <a href="index.html" class="btn-login" data-logout>Sair</a>
           </div>
         </div>
 
@@ -122,7 +128,7 @@
               <div class="donation-card-content">
                 <span class="category"> Alimentos </span>
                 <h3>Cesta de alimentos</h3>
-                <p>Blumenau, SC</p>
+                <p>Centro, Blumenau, SC</p>
                 <div class="donation-user">
                   <div class="avatar">A</div>
                   <div>
@@ -137,19 +143,6 @@
                     </span>
                   </div>
                 </div>
-              </div>
-            </div>
-            <div class="floating-card floating-card-one">
-              <div class="floating-icon">
-                <span
-                  class="icon icon-md"
-                  data-icon="check"
-                  aria-hidden="true"
-                ></span>
-              </div>
-              <div>
-                <strong>Doação realizada!</strong>
-                <span>Mais uma entrega concluída</span>
               </div>
             </div>
             <div class="floating-card floating-card-two">
@@ -172,17 +165,13 @@
       <!-- =========================
              CATEGORIAS
         ========================== -->
-      <section class="section categories" id="doacoes">
-        <div class="container">
-          <div class="section-header">
-            <div>
-              <span class="section-subtitle"> Categorias </span>
-              <h2>O que você pode doar?</h2>
-            </div>
-            <p>
-              Praticamente tudo que ainda esteja em boas condições pode ganhar
-              um novo destino.
-            </p>
+          <div class="section-title-center">
+            <span class="section-subtitle"> Categorias </span>
+            <h2>O que você pode doar?</h2>
+              <p>
+                Praticamente tudo que ainda esteja em boas condições pode ganhar
+                um novo destino.
+              </p>
           </div>
           <div class="category-grid">
             <a href="#" class="category-card">
@@ -423,7 +412,6 @@
           <h4>Plataforma</h4>
           <a href="pages/doacoes.html">Doações</a>
           <a href="#como-funciona">Como funciona</a>
-          <a href="#">Instituições</a>
         </div>
         <div class="footer-column">
           <h4>Conta</h4>
@@ -440,7 +428,10 @@
       </div>
     </footer>
 
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
     <script src="js/script.js"></script>
+    <script src="js/auth-navigation.js"></script>
     
   </body>
 </html>

@@ -23,150 +23,6 @@
 }
 
 /* ========================================
-   HEADER USER
-======================================== */
-
-.notification-header-button {
-  position: relative;
-
-  width: 40px;
-  height: 40px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  border: 1px solid var(--border);
-  border-radius: 10px;
-
-  background: var(--white);
-
-  color: var(--text);
-
-  font-size: 1.1rem;
-}
-
-.notification-header-button small {
-  position: absolute;
-
-  top: -5px;
-  right: -5px;
-
-  width: 18px;
-  height: 18px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  border-radius: 50%;
-
-  background: var(--primary);
-  color: var(--white);
-
-  font-size: 0.6rem;
-  font-weight: 700;
-}
-
-.dashboard-user-button {
-  display: flex;
-  align-items: center;
-
-  gap: 9px;
-
-  padding: 0;
-
-  background: transparent;
-}
-
-.dashboard-avatar {
-  width: 38px;
-  height: 38px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  border-radius: 50%;
-
-  background: var(--primary);
-  color: var(--white);
-
-  font-size: 0.7rem;
-  font-weight: 700;
-}
-
-.dashboard-user-button > div:nth-child(2) {
-  display: flex;
-  flex-direction: column;
-
-  align-items: flex-start;
-}
-
-.dashboard-user-button strong {
-  font-size: 0.72rem;
-}
-
-.dashboard-user-button span {
-  color: var(--text-light);
-
-  font-size: 0.63rem;
-}
-
-.user-arrow {
-  margin-left: 4px;
-}
-
-.user-dropdown {
-  position: absolute;
-
-  top: 67px;
-  right: 0;
-
-  z-index: 1200;
-
-  width: 160px;
-
-  display: none;
-  flex-direction: column;
-
-  padding: 8px;
-
-  border: 1px solid var(--border);
-  border-radius: 11px;
-
-  background: var(--white);
-
-  box-shadow: var(--shadow-md);
-}
-
-.user-dropdown.open {
-  display: flex;
-}
-
-.user-dropdown button,
-.user-dropdown a {
-  width: 100%;
-
-  padding: 10px;
-
-  border-radius: 7px;
-
-  background: transparent;
-
-  color: var(--text);
-
-  text-align: left;
-
-  font-size: 0.74rem;
-}
-
-.user-dropdown button:hover,
-.user-dropdown a:hover {
-  background: var(--background-light);
-}
-
-/* ========================================
    SIDEBAR
 ======================================== */
 
@@ -271,6 +127,14 @@
     color var(--transition);
 }
 
+.dashboard-nav-item[hidden] {
+  display: none;
+}
+
+[data-dashboard-profile][hidden] {
+  display: none;
+}
+
 .dashboard-nav-item:hover {
   background: var(--background-light);
 
@@ -373,7 +237,7 @@
 .dashboard-stats {
   display: grid;
 
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
 
   gap: 15px;
 
@@ -442,16 +306,6 @@
 /* ========================================
    CARDS
 ======================================== */
-
-.dashboard-grid {
-  display: grid;
-
-  grid-template-columns:
-    minmax(0, 1.7fr)
-    minmax(260px, 0.8fr);
-
-  gap: 20px;
-}
 
 .dashboard-card {
   border: 1px solid var(--border);
@@ -593,104 +447,70 @@
   font-size: 0.55rem;
 }
 
+.overview-history-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.overview-history-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 15px 22px;
+  border-bottom: 1px solid var(--border);
+}
+
+.overview-history-item:last-child {
+  border-bottom: none;
+}
+
+.overview-history-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.overview-history-info strong {
+  overflow: hidden;
+  font-size: 0.73rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.overview-history-info span,
+.overview-history-info small {
+  color: var(--text-light);
+  font-size: 0.61rem;
+}
+
+.overview-history-statuses {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+@media (max-width: 600px) {
+  .overview-history-item {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 14px;
+  }
+
+  .overview-history-statuses {
+    justify-content: flex-start;
+  }
+}
+
 .dashboard-item-menu {
   background: transparent;
 
   color: var(--text-light);
 
   font-size: 1rem;
-}
-
-/* ========================================
-   ATIVIDADE
-======================================== */
-
-.activity-list {
-  padding: 5px 20px;
-}
-
-.activity-item {
-  position: relative;
-
-  display: flex;
-
-  gap: 10px;
-
-  padding: 15px 0;
-
-  border-bottom: 1px solid var(--border);
-}
-
-.activity-item:last-child {
-  border-bottom: none;
-}
-
-.activity-item.unread::before {
-  content: "";
-
-  position: absolute;
-
-  top: 17px;
-  right: 0;
-
-  width: 6px;
-  height: 6px;
-
-  border-radius: 50%;
-
-  background: var(--primary);
-}
-
-.activity-icon {
-  width: 30px;
-  height: 30px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  flex-shrink: 0;
-
-  border-radius: 8px;
-
-  background: var(--primary-light);
-  color: var(--primary);
-
-  font-size: 0.7rem;
-}
-
-.activity-item p {
-  padding-right: 10px;
-
-  color: var(--text);
-
-  font-size: 0.65rem;
-  line-height: 1.5;
-}
-
-.activity-item span {
-  display: block;
-
-  margin-top: 3px;
-
-  color: var(--text-light);
-
-  font-size: 0.57rem;
-}
-
-.activity-view-all {
-  width: 100%;
-
-  padding: 15px;
-
-  border-top: 1px solid var(--border);
-
-  background: transparent;
-
-  color: var(--primary);
-
-  font-size: 0.65rem;
-  font-weight: 700;
 }
 
 /* ========================================
@@ -753,6 +573,18 @@
   font-size: 0.72rem;
 }
 
+.dashboard-status-filter {
+  min-width: 190px;
+  margin-bottom: 0;
+  color: var(--text-light);
+  font-size: 0.65rem;
+}
+
+.dashboard-status-filter select {
+  height: 42px;
+  color: var(--text);
+}
+
 /* ========================================
    MINHAS DOAÇÕES
 ======================================== */
@@ -764,12 +596,53 @@
   gap: 15px;
 }
 
+.dashboard-list-feedback {
+  margin: 0 0 16px;
+  color: var(--text-light);
+  font-size: 0.72rem;
+}
+
+.dashboard-list-feedback[data-type="error"] {
+  color: var(--danger);
+}
+
+.history-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 22px;
+}
+
+.history-pagination[hidden] {
+  display: none;
+}
+
+.history-pagination button {
+  min-height: 36px;
+  padding: 0 13px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--white);
+  color: var(--primary);
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.history-pagination button:disabled {
+  color: var(--text-light);
+  cursor: not-allowed;
+}
+
+.history-pagination span {
+  color: var(--text-light);
+  font-size: 0.68rem;
+}
+
 .my-donation-card {
   display: grid;
 
-  grid-template-columns:
-    170px
-    minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
 
   overflow: hidden;
 
@@ -919,6 +792,7 @@
 .my-donation-actions {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
 
   gap: 9px;
 
@@ -928,42 +802,6 @@
 /* ========================================
    INTERESSES
 ======================================== */
-
-.interest-dashboard-tabs {
-  display: flex;
-
-  gap: 5px;
-
-  margin-bottom: 20px;
-
-  padding: 5px;
-
-  width: fit-content;
-
-  border: 1px solid var(--border);
-  border-radius: 9px;
-
-  background: var(--white);
-}
-
-.interest-tab {
-  padding: 8px 12px;
-
-  border-radius: 6px;
-
-  background: transparent;
-
-  color: var(--text-light);
-
-  font-size: 0.68rem;
-}
-
-.interest-tab.active {
-  background: var(--primary-light);
-  color: var(--primary-dark);
-
-  font-weight: 700;
-}
 
 .dashboard-interests-list {
   display: flex;
@@ -975,10 +813,7 @@
 .dashboard-interest-card {
   display: grid;
 
-  grid-template-columns:
-    90px
-    minmax(0, 1fr)
-    auto;
+  grid-template-columns: minmax(0, 1fr) auto;
 
   align-items: center;
 
@@ -992,20 +827,10 @@
   background: var(--white);
 }
 
-.interest-card-image {
-  width: 90px;
-  height: 85px;
-
+.interest-card-statuses {
   display: flex;
-  align-items: center;
-  justify-content: center;
-
-  border-radius: 10px;
-
-  color: rgba(32, 43, 38, 0.35);
-
-  font-size: 0.65rem;
-  font-weight: 800;
+  flex-wrap: wrap;
+  gap: 7px;
 }
 
 .interest-card-content h2 {
@@ -1335,6 +1160,45 @@
   line-height: 1.6;
 }
 
+.account-security-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.deactivation-effects {
+  margin: 14px 0 0 18px;
+  color: var(--text-light);
+  font-size: 0.68rem;
+  line-height: 1.6;
+}
+
+.deactivation-effects li + li {
+  margin-top: 7px;
+}
+
+.btn-account-deactivation {
+  width: 100%;
+  min-height: 42px;
+  padding: 0 14px;
+  border: 1px solid var(--danger);
+  border-radius: 9px;
+  background: var(--white);
+  color: var(--danger);
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.btn-account-deactivation:hover:not(:disabled) {
+  background: var(--danger-background);
+}
+
+.btn-account-deactivation:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
 /* ========================================
    MODAL
 ======================================== */
@@ -1343,6 +1207,44 @@
   width: min(100%, 470px);
   padding: 32px;
   border-radius: 19px;
+}
+
+.donation-edit-modal {
+  width: min(100%, 680px);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.dashboard-edit-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 16px;
+  margin-top: 20px;
+}
+
+.dashboard-edit-field {
+  margin-bottom: 14px;
+  font-size: 0.7rem;
+}
+
+.dashboard-edit-field.form-full {
+  grid-column: 1 / -1;
+}
+
+.dashboard-edit-field input,
+.dashboard-edit-field select {
+  height: 42px;
+  padding: 0 11px;
+  border-radius: 8px;
+  font: inherit;
+}
+
+.dashboard-edit-field textarea {
+  min-height: 100px;
+  padding: 11px;
+  border-radius: 8px;
+  resize: vertical;
+  font: inherit;
 }
 
 .interested-modal {
@@ -1365,6 +1267,37 @@
 
   font-size: 0.72rem;
   line-height: 1.6;
+}
+
+.contact-details {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.contact-details[hidden] {
+  display: none;
+}
+
+.contact-details > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--background-light);
+}
+
+.contact-details span {
+  color: var(--text-light);
+  font-size: 0.62rem;
+}
+
+.contact-details strong {
+  overflow-wrap: anywhere;
+  font-size: 0.74rem;
 }
 
 .dashboard-modal-icon {
@@ -1392,6 +1325,20 @@
   gap: 10px;
 
   margin-top: 22px;
+}
+
+.interested-message {
+  margin-top: 14px;
+  color: var(--text-light);
+  font-size: 0.68rem;
+}
+
+.interested-message[data-type="error"] {
+  color: var(--danger);
+}
+
+.interested-message[hidden] {
+  display: none;
 }
 
 .interested-item {
@@ -1442,6 +1389,31 @@
   color: var(--rating);
 
   font-size: 0.6rem;
+}
+
+.institution-info .institution-rating {
+  color: var(--rating);
+}
+
+.interested-item-metadata {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.interested-item-metadata small {
+  color: var(--text-light);
+  font-size: 0.57rem;
+}
+
+.interested-item-metadata .status-pending {
+  color: var(--info-text);
+}
+
+.interested-item-metadata .status-approved {
+  color: var(--warning-text);
 }
 
 .institution-info small {
@@ -1550,10 +1522,6 @@
     grid-template-columns: 1fr 1fr;
   }
 
-  .dashboard-grid {
-    grid-template-columns: 1fr;
-  }
-
   .dashboard-donation-item {
     grid-template-columns:
       48px
@@ -1624,6 +1592,14 @@
 ======================================== */
 
 @media (max-width: 650px) {
+  .dashboard-edit-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-edit-field.form-full {
+    grid-column: auto;
+  }
+
   .dashboard-main {
     padding-top: 20px;
   }
@@ -1696,16 +1672,9 @@
   }
 
   .dashboard-interest-card {
-    grid-template-columns:
-      70px
-      1fr;
+    grid-template-columns: 1fr;
 
     align-items: start;
-  }
-
-  .interest-card-image {
-    width: 70px;
-    height: 70px;
   }
 
   .interest-card-side {
@@ -1730,15 +1699,6 @@
     grid-template-columns: 1fr;
   }
 
-  .interest-dashboard-tabs {
-    width: 100%;
-
-    overflow-x: auto;
-  }
-
-  .interest-tab {
-    flex-shrink: 0;
-  }
 }
 
 /* ========================================

@@ -679,6 +679,11 @@ textarea:disabled {
   transition: color var(--transition);
 }
 
+.nav-link[data-auth-guest][hidden],
+.nav-link[data-authenticated-nav][hidden] {
+  display: none;
+}
+
 .nav-link:hover,
 .nav-link.active,
 .nav-link[aria-current="page"],
@@ -702,6 +707,10 @@ textarea:disabled {
   display: flex;
   align-items: center;
   gap: 15px;
+}
+
+.header-actions[hidden] {
+  display: none;
 }
 
 .btn-login {
@@ -1530,35 +1539,6 @@ textarea:disabled {
 
   .mobile-action-label {
     display: inline;
-  }
-
-  .header-actions-user .notification-header-button,
-  .header-actions-user .dashboard-user-button {
-    width: 100%;
-    min-height: 48px;
-    justify-content: flex-start;
-    padding: 5px 10px;
-  }
-
-  .header-actions-user .notification-header-button {
-    gap: 10px;
-  }
-
-  .header-actions-user .notification-header-button small {
-    top: 50%;
-    right: 12px;
-    transform: translateY(-50%);
-  }
-
-  .header-actions-user .user-arrow {
-    margin-left: auto;
-  }
-
-  .header-actions-user .user-dropdown {
-    position: static;
-    width: 100%;
-    margin-top: -4px;
-    box-shadow: none;
   }
 
   /* HERO */

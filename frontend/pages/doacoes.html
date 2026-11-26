@@ -1,738 +1,593 @@
 <!doctype html>
 <html lang="pt-BR">
-  <head>
+
+<head>
     <meta charset="UTF-8" />
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <meta
-      name="description"
-      content="Encontre doações disponíveis próximas de você."
-    />
+    <meta name="description" content="Encontre doações disponíveis próximas de você." />
 
     <title>Doações disponíveis | DoarBem</title>
 
     <link rel="stylesheet" href="../css/style.css" />
     <link rel="stylesheet" href="../css/donations.css" />
     <link rel="icon" href="../assets/logo-icon.svg" type="image/svg+xml" />
-  </head>
+</head>
 
-  <body>
+<body>
     <!-- =====================================
          HEADER
     ====================================== -->
 
     <header class="header">
-      <div class="container header-container">
-        <a href="../index.html" class="logo">
-          <span class="logo-icon" aria-hidden="true"></span>
+        <div class="container header-container">
+            <a href="../index.html" class="logo">
+                <span class="logo-icon" aria-hidden="true"></span>
 
-          <span class="logo-text"> Doar<span>Bem</span> </span>
-        </a>
-
-        <div class="header-menu" id="nav" aria-hidden="false">
-          <nav class="nav" aria-label="Navegação principal">
-            <a href="../index.html" class="nav-link"> Início </a>
-
-            <a href="doacoes.html" class="nav-link active" aria-current="page">
-              Doações
+                <span class="logo-text"> Doar<span>Bem</span> </span>
             </a>
 
-            <a href="../index.html#como-funciona" class="nav-link">
-              Como funciona
-            </a>
+            <div class="header-menu" id="nav" aria-hidden="false">
+                <nav class="nav" aria-label="Navegação principal">
+                    <a href="../index.html" class="nav-link"> Início </a>
 
-            <a href="../index.html#sobre" class="nav-link"> Sobre </a>
-          </nav>
+                    <a href="doacoes.html" class="nav-link active" aria-current="page">
+                        Doações
+                    </a>
 
-          <div class="header-actions header-actions-guest">
-            <a href="login.html" class="btn-login"> Entrar </a>
+                    <a href="nova-doacao.html" class="nav-link" data-authenticated-nav hidden>
+                        Nova doação
+                    </a>
 
-            <a href="registro.html" class="btn btn-primary btn-small">
-              Criar conta
-            </a>
-          </div>
+                    <a href="../index.html#como-funciona" class="nav-link" data-auth-guest>
+                        Como funciona
+                    </a>
+
+                    <a href="../index.html#sobre" class="nav-link" data-auth-guest> Sobre </a>
+                </nav>
+
+                <div class="header-actions header-actions-guest" data-auth-guest>
+                    <a href="login.html" class="btn-login"> Entrar </a>
+
+                    <a href="registro.html" class="btn btn-primary btn-small">
+                        Criar conta
+                    </a>
+                </div>
+                <div class="header-actions header-actions-user" data-authenticated-nav hidden>
+                    <a href="dashboard.html" class="btn btn-primary btn-small">
+                        Minha conta
+                    </a>
+                    <a href="../index.html" class="btn-login" data-logout>Sair</a>
+                </div>
+            </div>
+
+            <button type="button" class="menu-button" id="menuButton" aria-label="Abrir menu" aria-expanded="false"
+                aria-controls="nav">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
         </div>
-
-        <button
-          type="button"
-          class="menu-button"
-          id="menuButton"
-          aria-label="Abrir menu"
-          aria-expanded="false"
-          aria-controls="nav"
-        >
-          <span></span>
-          <span></span>
-          <span></span>
-        </button>
-      </div>
     </header>
 
     <main>
-      <!-- =====================================
+        <!-- =====================================
              CABEÇALHO DA PÁGINA
         ====================================== -->
 
-      <section class="page-header donations-hero">
-        <div class="container">
-          <span class="section-subtitle"> Doações disponíveis </span>
+        <section class="page-header donations-hero">
+            <div class="container">
+                <span class="section-subtitle"> Doações disponíveis </span>
 
-          <h1 class="page-title">
-            Encontre algo que sua
-            <span>instituição precisa.</span>
-          </h1>
+                <h1 class="page-title">
+                    Encontre algo que sua
+                    <span>instituição precisa.</span>
+                </h1>
 
-          <p class="page-description">
-            Explore doações disponíveis e encontre itens próximos da sua
-            instituição ou entidade.
-          </p>
+                <p class="page-description">
+                    Explore doações disponíveis e encontre itens próximos da sua
+                    instituição ou entidade.
+                </p>
 
-          <div class="donation-search">
-            <div class="search-input">
-              <span class="search-icon">
-                <span
-                  class="icon icon-md"
-                  data-icon="search"
-                  aria-hidden="true"
-                ></span>
-              </span>
+                <div class="donation-search">
+                    <div class="search-input">
+                        <span class="search-icon">
+                            <span class="icon icon-md" data-icon="search" aria-hidden="true"></span>
+                        </span>
 
-              <input
-                type="search"
-                id="searchDonation"
-                name="busca"
-                aria-label="Buscar doações"
-                placeholder="Buscar alimentos, roupas, móveis..."
-              />
+                        <input type="search" id="searchDonation" name="busca" aria-label="Buscar doações"
+                            placeholder="Buscar alimentos, roupas, móveis..." />
+                    </div>
+
+                    <button type="button" class="btn btn-primary search-button" id="searchButton">
+                        Buscar doações
+                    </button>
+                </div>
             </div>
+        </section>
 
-            <div class="search-location">
-              <span> Localização </span>
-
-              <input
-                type="text"
-                placeholder="Cidade ou bairro"
-                aria-label="Cidade ou bairro"
-              />
-            </div>
-
-            <button type="button" class="btn btn-primary search-button">
-              Buscar doações
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <!-- =====================================
+        <!-- =====================================
              CONTEÚDO
         ====================================== -->
 
-      <section class="donations-content">
-        <div class="container donations-layout">
-          <!-- FILTROS -->
+        <section class="donations-content">
+            <div class="container donations-layout">
+                <!-- FILTROS -->
 
-          <aside
-            class="filters-panel"
-            id="filtersPanel"
-            aria-label="Filtros de doações"
-          >
-            <div class="filters-mobile-header">
-              <strong>Filtros</strong>
+                <aside class="filters-panel" id="filtersPanel" aria-label="Filtros de doações">
+                    <div class="filters-mobile-header">
+                        <strong>Filtros</strong>
 
-              <button
-                type="button"
-                id="closeFilters"
-                aria-label="Fechar filtros"
-              >
-                <span
-                  class="icon icon-md"
-                  data-icon="close"
-                  aria-hidden="true"
-                ></span>
-              </button>
-            </div>
-
-            <div class="filter-header">
-              <h2>Filtros</h2>
-
-              <button type="button" class="clear-filters">Limpar</button>
-            </div>
-
-            <div class="filter-group">
-              <h3>Categoria</h3>
-
-              <label class="filter-checkbox">
-                <input type="checkbox" />
-                <span>Alimentos</span>
-                <small>42</small>
-              </label>
-
-              <label class="filter-checkbox">
-                <input type="checkbox" />
-                <span>Roupas</span>
-                <small>31</small>
-              </label>
-
-              <label class="filter-checkbox">
-                <input type="checkbox" />
-                <span>Móveis</span>
-                <small>18</small>
-              </label>
-
-              <label class="filter-checkbox">
-                <input type="checkbox" />
-                <span>Higiene</span>
-                <small>12</small>
-              </label>
-
-              <label class="filter-checkbox">
-                <input type="checkbox" />
-                <span>Brinquedos</span>
-                <small>9</small>
-              </label>
-
-              <label class="filter-checkbox">
-                <input type="checkbox" />
-                <span>Outros</span>
-                <small>15</small>
-              </label>
-            </div>
-
-            <div class="filter-group">
-              <h3>Estado</h3>
-
-              <select>
-                <option value="">Todos os estados</option>
-                <option>Santa Catarina</option>
-                <option>Paraná</option>
-                <option>Rio Grande do Sul</option>
-                <option>São Paulo</option>
-              </select>
-            </div>
-
-            <div class="filter-group">
-              <h3>Cidade</h3>
-
-              <input
-                type="text"
-                placeholder="Digite uma cidade"
-                class="filter-input"
-              />
-            </div>
-
-            <div class="filter-group">
-              <h3>Publicado</h3>
-
-              <label class="filter-radio">
-                <input type="radio" name="periodo" checked />
-                <span>Qualquer período</span>
-              </label>
-
-              <label class="filter-radio">
-                <input type="radio" name="periodo" />
-                <span>Hoje</span>
-              </label>
-
-              <label class="filter-radio">
-                <input type="radio" name="periodo" />
-                <span>Últimos 7 dias</span>
-              </label>
-
-              <label class="filter-radio">
-                <input type="radio" name="periodo" />
-                <span>Últimos 30 dias</span>
-              </label>
-            </div>
-
-            <button type="button" class="btn btn-primary apply-filters">
-              Aplicar filtros
-            </button>
-          </aside>
-
-          <div class="filters-overlay" id="filtersOverlay"></div>
-
-          <!-- LISTAGEM -->
-
-          <div class="donations-results">
-            <div class="results-header">
-              <div>
-                <h2>Doações disponíveis</h2>
-
-                <p><strong>127</strong> doações encontradas</p>
-              </div>
-
-              <div class="results-actions">
-                <button
-                  type="button"
-                  class="mobile-filter-button"
-                  id="openFilters"
-                  aria-expanded="false"
-                  aria-controls="filtersPanel"
-                >
-                  Filtros
-                </button>
-
-                <select class="order-select">
-                  <option>Mais recentes</option>
-
-                  <option>Mais próximas</option>
-
-                  <option>Mais antigas</option>
-                </select>
-              </div>
-            </div>
-
-            <!-- CARDS -->
-
-            <div class="donations-grid">
-              <!-- CARD 1 -->
-
-              <article class="donation-list-card">
-                <a href="doacao.html" class="donation-photo food-photo">
-                  <span class="donation-category"> Alimentos </span>
-
-                  <button
-                    type="button"
-                    class="btn btn-icon favorite-button"
-                    aria-label="Adicionar aos favoritos"
-                  >
-                    <span
-                      class="icon icon-md"
-                      data-icon="heart"
-                      aria-hidden="true"
-                    ></span>
-                  </button>
-
-                  <span class="photo-placeholder"> ALIMENTOS </span>
-                </a>
-
-                <div class="donation-list-content">
-                  <div class="donation-meta">
-                    <span class="status status-available"> Disponível </span>
-
-                    <span> Há 2 horas </span>
-                  </div>
-
-                  <a href="doacao.html">
-                    <h3>Cesta de alimentos não perecíveis</h3>
-                  </a>
-
-                  <p class="donation-description">
-                    Arroz, feijão, macarrão, óleo e outros alimentos em boas
-                    condições.
-                  </p>
-
-                  <div class="donation-location">Blumenau, SC</div>
-
-                  <div class="donation-card-footer">
-                    <div class="donor-small">
-                      <div class="donor-avatar">AS</div>
-
-                      <div>
-                        <strong> André Souza </strong>
-
-                        <span>
-                          <span
-                            class="icon icon-sm"
-                            data-icon="star"
-                            aria-hidden="true"
-                          ></span>
-                          4.9
-                        </span>
-                      </div>
+                        <button type="button" id="closeFilters" aria-label="Fechar filtros">
+                            <span class="icon icon-md" data-icon="close" aria-hidden="true"></span>
+                        </button>
                     </div>
 
-                    <a href="doacao.html" class="card-details-link">
-                      Ver detalhes
-                      <span
-                        class="icon icon-sm"
-                        data-icon="arrow-right"
-                        aria-hidden="true"
-                      ></span>
-                    </a>
-                  </div>
-                </div>
-              </article>
+                    <div class="filter-header">
+                        <h2>Filtros</h2>
 
-              <!-- CARD 2 -->
-
-              <article class="donation-list-card">
-                <a href="doacao.html" class="donation-photo clothes-photo">
-                  <span class="donation-category"> Roupas </span>
-
-                  <button
-                    type="button"
-                    class="btn btn-icon favorite-button"
-                    aria-label="Adicionar aos favoritos"
-                  >
-                    <span
-                      class="icon icon-md"
-                      data-icon="heart"
-                      aria-hidden="true"
-                    ></span>
-                  </button>
-
-                  <span class="photo-placeholder"> ROUPAS </span>
-                </a>
-
-                <div class="donation-list-content">
-                  <div class="donation-meta">
-                    <span class="status status-available"> Disponível </span>
-
-                    <span> Ontem </span>
-                  </div>
-
-                  <a href="doacao.html">
-                    <h3>Roupas infantis variadas</h3>
-                  </a>
-
-                  <p class="donation-description">
-                    Aproximadamente 30 peças infantis em ótimo estado.
-                  </p>
-
-                  <div class="donation-location">Gaspar, SC</div>
-
-                  <div class="donation-card-footer">
-                    <div class="donor-small">
-                      <div class="donor-avatar">MC</div>
-
-                      <div>
-                        <strong> Mariana Costa </strong>
-
-                        <span>
-                          <span
-                            class="icon icon-sm"
-                            data-icon="star"
-                            aria-hidden="true"
-                          ></span>
-                          5.0
-                        </span>
-                      </div>
+                        <button type="button" class="clear-filters" id="clearFilters">Limpar</button>
                     </div>
 
-                    <a href="doacao.html" class="card-details-link">
-                      Ver detalhes
-                      <span
-                        class="icon icon-sm"
-                        data-icon="arrow-right"
-                        aria-hidden="true"
-                      ></span>
-                    </a>
-                  </div>
-                </div>
-              </article>
+                    <div class="filter-group">
+                        <h3>Categoria</h3>
 
-              <!-- CARD 3 -->
+                        <label class="filter-checkbox">
+                            <input type="radio" name="categoria" value="ALIMENTOS" />
+                            <span>Alimentos</span>
+                        </label>
 
-              <article class="donation-list-card">
-                <a href="doacao.html" class="donation-photo furniture-photo">
-                  <span class="donation-category"> Móveis </span>
+                        <label class="filter-checkbox">
+                            <input type="radio" name="categoria" value="ROUPAS" />
+                            <span>Roupas</span>
+                        </label>
 
-                  <button
-                    type="button"
-                    class="btn btn-icon favorite-button"
-                    aria-label="Adicionar aos favoritos"
-                  >
-                    <span
-                      class="icon icon-md"
-                      data-icon="heart"
-                      aria-hidden="true"
-                    ></span>
-                  </button>
+                        <label class="filter-checkbox">
+                            <input type="radio" name="categoria" value="MOVEIS" />
+                            <span>Móveis</span>
+                        </label>
 
-                  <span class="photo-placeholder"> MÓVEIS </span>
-                </a>
+                        <label class="filter-checkbox">
+                            <input type="radio" name="categoria" value="HIGIENE" />
+                            <span>Higiene</span>
+                        </label>
 
-                <div class="donation-list-content">
-                  <div class="donation-meta">
-                    <span class="status status-available"> Disponível </span>
+                        <label class="filter-checkbox">
+                            <input type="radio" name="categoria" value="BRINQUEDOS" />
+                            <span>Brinquedos</span>
+                        </label>
 
-                    <span> Há 2 dias </span>
-                  </div>
-
-                  <a href="doacao.html">
-                    <h3>Mesa de jantar com quatro cadeiras</h3>
-                  </a>
-
-                  <p class="donation-description">
-                    Mesa de madeira usada e quatro cadeiras em boas condições.
-                  </p>
-
-                  <div class="donation-location">Indaial, SC</div>
-
-                  <div class="donation-card-footer">
-                    <div class="donor-small">
-                      <div class="donor-avatar">JP</div>
-
-                      <div>
-                        <strong> João Pereira </strong>
-
-                        <span>
-                          <span
-                            class="icon icon-sm"
-                            data-icon="star"
-                            aria-hidden="true"
-                          ></span>
-                          4.7
-                        </span>
-                      </div>
+                        <label class="filter-checkbox">
+                            <input type="radio" name="categoria" value="OUTROS" />
+                            <span>Outros</span>
+                        </label>
                     </div>
 
-                    <a href="doacao.html" class="card-details-link">
-                      Ver detalhes
-                      <span
-                        class="icon icon-sm"
-                        data-icon="arrow-right"
-                        aria-hidden="true"
-                      ></span>
-                    </a>
-                  </div>
-                </div>
-              </article>
+                    <div class="filter-group">
+                        <h3>Estado</h3>
 
-              <!-- CARD 4 -->
-
-              <article class="donation-list-card">
-                <a href="doacao.html" class="donation-photo hygiene-photo">
-                  <span class="donation-category"> Higiene </span>
-
-                  <button
-                    type="button"
-                    class="btn btn-icon favorite-button"
-                    aria-label="Adicionar aos favoritos"
-                  >
-                    <span
-                      class="icon icon-md"
-                      data-icon="heart"
-                      aria-hidden="true"
-                    ></span>
-                  </button>
-
-                  <span class="photo-placeholder"> HIGIENE </span>
-                </a>
-
-                <div class="donation-list-content">
-                  <div class="donation-meta">
-                    <span class="status status-available"> Disponível </span>
-
-                    <span> Há 3 dias </span>
-                  </div>
-
-                  <a href="doacao.html">
-                    <h3>Kits de higiene pessoal</h3>
-                  </a>
-
-                  <p class="donation-description">
-                    Dez kits contendo sabonete, creme dental, escova e shampoo.
-                  </p>
-
-                  <div class="donation-location">Blumenau, SC</div>
-
-                  <div class="donation-card-footer">
-                    <div class="donor-small">
-                      <div class="donor-avatar">RF</div>
-
-                      <div>
-                        <strong> Rafael Ferreira </strong>
-
-                        <span>
-                          <span
-                            class="icon icon-sm"
-                            data-icon="star"
-                            aria-hidden="true"
-                          ></span>
-                          4.8
-                        </span>
-                      </div>
+                        <select id="stateFilter" aria-label="Filtrar por estado">
+                            <option value="">Todos os estados</option>
+                            <option value="AC">Acre</option>
+                            <option value="AL">Alagoas</option>
+                            <option value="AP">Amapá</option>
+                            <option value="AM">Amazonas</option>
+                            <option value="BA">Bahia</option>
+                            <option value="CE">Ceará</option>
+                            <option value="DF">Distrito Federal</option>
+                            <option value="ES">Espírito Santo</option>
+                            <option value="GO">Goiás</option>
+                            <option value="MA">Maranhão</option>
+                            <option value="MT">Mato Grosso</option>
+                            <option value="MS">Mato Grosso do Sul</option>
+                            <option value="MG">Minas Gerais</option>
+                            <option value="PA">Pará</option>
+                            <option value="PB">Paraíba</option>
+                            <option value="PR">Paraná</option>
+                            <option value="PE">Pernambuco</option>
+                            <option value="PI">Piauí</option>
+                            <option value="RJ">Rio de Janeiro</option>
+                            <option value="RN">Rio Grande do Norte</option>
+                            <option value="RS">Rio Grande do Sul</option>
+                            <option value="RO">Rondônia</option>
+                            <option value="RR">Roraima</option>
+                            <option value="SC">Santa Catarina</option>
+                            <option value="SP">São Paulo</option>
+                            <option value="SE">Sergipe</option>
+                            <option value="TO">Tocantins</option>
+                        </select>
                     </div>
 
-                    <a href="doacao.html" class="card-details-link">
-                      Ver detalhes
-                      <span
-                        class="icon icon-sm"
-                        data-icon="arrow-right"
-                        aria-hidden="true"
-                      ></span>
-                    </a>
-                  </div>
-                </div>
-              </article>
+                    <div class="filter-group">
+                        <h3>Cidade</h3>
 
-              <!-- CARD 5 -->
-
-              <article class="donation-list-card">
-                <a href="doacao.html" class="donation-photo toys-photo">
-                  <span class="donation-category"> Brinquedos </span>
-
-                  <button
-                    type="button"
-                    class="btn btn-icon favorite-button"
-                    aria-label="Adicionar aos favoritos"
-                  >
-                    <span
-                      class="icon icon-md"
-                      data-icon="heart"
-                      aria-hidden="true"
-                    ></span>
-                  </button>
-
-                  <span class="photo-placeholder"> BRINQUEDOS </span>
-                </a>
-
-                <div class="donation-list-content">
-                  <div class="donation-meta">
-                    <span class="status status-available"> Disponível </span>
-
-                    <span> Há 4 dias </span>
-                  </div>
-
-                  <a href="doacao.html">
-                    <h3>Caixa com brinquedos infantis</h3>
-                  </a>
-
-                  <p class="donation-description">
-                    Carrinhos, bonecos, jogos e brinquedos educativos.
-                  </p>
-
-                  <div class="donation-location">Timbó, SC</div>
-
-                  <div class="donation-card-footer">
-                    <div class="donor-small">
-                      <div class="donor-avatar">CL</div>
-
-                      <div>
-                        <strong> Camila Lima </strong>
-
-                        <span>
-                          <span
-                            class="icon icon-sm"
-                            data-icon="star"
-                            aria-hidden="true"
-                          ></span>
-                          5.0
-                        </span>
-                      </div>
+                        <input
+                            type="text"
+                            id="searchCity"
+                            placeholder="Digite uma cidade"
+                            class="filter-input"
+                            aria-label="Filtrar por cidade"
+                        />
                     </div>
 
-                    <a href="doacao.html" class="card-details-link">
-                      Ver detalhes
-                      <span
-                        class="icon icon-sm"
-                        data-icon="arrow-right"
-                        aria-hidden="true"
-                      ></span>
-                    </a>
-                  </div>
-                </div>
-              </article>
+                    <div class="filter-group">
+                        <h3>Bairro</h3>
 
-              <!-- CARD 6 -->
-
-              <article class="donation-list-card">
-                <a href="doacao.html" class="donation-photo other-photo">
-                  <span class="donation-category"> Outros </span>
-
-                  <button
-                    type="button"
-                    class="btn btn-icon favorite-button"
-                    aria-label="Adicionar aos favoritos"
-                  >
-                    <span
-                      class="icon icon-md"
-                      data-icon="heart"
-                      aria-hidden="true"
-                    ></span>
-                  </button>
-
-                  <span class="photo-placeholder"> OUTROS </span>
-                </a>
-
-                <div class="donation-list-content">
-                  <div class="donation-meta">
-                    <span class="status status-available"> Disponível </span>
-
-                    <span> Há 5 dias </span>
-                  </div>
-
-                  <a href="doacao.html">
-                    <h3>Material escolar</h3>
-                  </a>
-
-                  <p class="donation-description">
-                    Cadernos, lápis, canetas, mochilas e outros materiais.
-                  </p>
-
-                  <div class="donation-location">Pomerode, SC</div>
-
-                  <div class="donation-card-footer">
-                    <div class="donor-small">
-                      <div class="donor-avatar">FG</div>
-
-                      <div>
-                        <strong> Fernanda Gomes </strong>
-
-                        <span>
-                          <span
-                            class="icon icon-sm"
-                            data-icon="star"
-                            aria-hidden="true"
-                          ></span>
-                          4.9
-                        </span>
-                      </div>
+                        <input type="text" id="bairroFilter" placeholder="Digite um bairro" class="filter-input" />
                     </div>
 
-                    <a href="doacao.html" class="card-details-link">
-                      Ver detalhes
-                      <span
-                        class="icon icon-sm"
-                        data-icon="arrow-right"
-                        aria-hidden="true"
-                      ></span>
-                    </a>
-                  </div>
+                    <button type="button" class="btn btn-primary apply-filters" id="applyFilters">
+                        Aplicar filtros
+                    </button>
+                </aside>
+
+                <div class="filters-overlay" id="filtersOverlay"></div>
+
+                <!-- LISTAGEM -->
+
+                <div class="donations-results">
+                    <div class="results-header">
+                        <div>
+                            <h2>Doações disponíveis</h2>
+
+                            <p><strong id="donationsCount">0</strong> doações encontradas</p>
+                        </div>
+
+                        <div class="results-actions">
+                            <button type="button" class="mobile-filter-button" id="openFilters" aria-expanded="false"
+                                aria-controls="filtersPanel">
+                                Filtros
+                            </button>
+
+                            <select class="order-select" id="orderSelect" aria-label="Ordenar doações">
+                                <option value="DESC">Mais recentes</option>
+                                <option value="ASC">Mais antigas</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- CARDS -->
+
+                    <div class="donations-grid" id="donationsGrid" aria-live="polite">
+                        <!-- CARD 1 -->
+
+                        <article class="donation-list-card">
+                            <a href="doacao.html" class="donation-photo food-photo">
+                                <span class="donation-category"> Alimentos </span>
+
+                                <button type="button" class="btn btn-icon favorite-button"
+                                    aria-label="Adicionar aos favoritos">
+                                    <span class="icon icon-md" data-icon="heart" aria-hidden="true"></span>
+                                </button>
+
+                                <span class="photo-placeholder"> ALIMENTOS </span>
+                            </a>
+
+                            <div class="donation-list-content">
+                                <div class="donation-meta">
+                                    <span class="status status-available"> Disponível </span>
+
+                                    <span> Há 2 horas </span>
+                                </div>
+
+                                <a href="doacao.html">
+                                    <h3>Cesta de alimentos não perecíveis</h3>
+                                </a>
+
+                                <p class="donation-description">
+                                    Arroz, feijão, macarrão, óleo e outros alimentos em boas
+                                    condições.
+                                </p>
+
+                                <div class="donation-location">Blumenau, SC</div>
+
+                                <div class="donation-card-footer">
+                                    <div class="donor-small">
+                                        <div class="donor-avatar">AS</div>
+
+                                        <div>
+                                            <strong> André Souza </strong>
+
+                                            <span>
+                                                <span class="icon icon-sm" data-icon="star" aria-hidden="true"></span>
+                                                4.9
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    <a href="doacao.html" class="card-details-link">
+                                        Ver detalhes
+                                        <span class="icon icon-sm" data-icon="arrow-right" aria-hidden="true"></span>
+                                    </a>
+                                </div>
+                            </div>
+                        </article>
+
+                        <!-- CARD 2 -->
+
+                        <article class="donation-list-card">
+                            <a href="doacao.html" class="donation-photo clothes-photo">
+                                <span class="donation-category"> Roupas </span>
+
+                                <button type="button" class="btn btn-icon favorite-button"
+                                    aria-label="Adicionar aos favoritos">
+                                    <span class="icon icon-md" data-icon="heart" aria-hidden="true"></span>
+                                </button>
+
+                                <span class="photo-placeholder"> ROUPAS </span>
+                            </a>
+
+                            <div class="donation-list-content">
+                                <div class="donation-meta">
+                                    <span class="status status-available"> Disponível </span>
+
+                                    <span> Ontem </span>
+                                </div>
+
+                                <a href="doacao.html">
+                                    <h3>Roupas infantis variadas</h3>
+                                </a>
+
+                                <p class="donation-description">
+                                    Aproximadamente 30 peças infantis em ótimo estado.
+                                </p>
+
+                                <div class="donation-location">Gaspar, SC</div>
+
+                                <div class="donation-card-footer">
+                                    <div class="donor-small">
+                                        <div class="donor-avatar">MC</div>
+
+                                        <div>
+                                            <strong> Mariana Costa </strong>
+
+                                            <span>
+                                                <span class="icon icon-sm" data-icon="star" aria-hidden="true"></span>
+                                                5.0
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    <a href="doacao.html" class="card-details-link">
+                                        Ver detalhes
+                                        <span class="icon icon-sm" data-icon="arrow-right" aria-hidden="true"></span>
+                                    </a>
+                                </div>
+                            </div>
+                        </article>
+
+                        <!-- CARD 3 -->
+
+                        <article class="donation-list-card">
+                            <a href="doacao.html" class="donation-photo furniture-photo">
+                                <span class="donation-category"> Móveis </span>
+
+                                <button type="button" class="btn btn-icon favorite-button"
+                                    aria-label="Adicionar aos favoritos">
+                                    <span class="icon icon-md" data-icon="heart" aria-hidden="true"></span>
+                                </button>
+
+                                <span class="photo-placeholder"> MÓVEIS </span>
+                            </a>
+
+                            <div class="donation-list-content">
+                                <div class="donation-meta">
+                                    <span class="status status-available"> Disponível </span>
+
+                                    <span> Há 2 dias </span>
+                                </div>
+
+                                <a href="doacao.html">
+                                    <h3>Mesa de jantar com quatro cadeiras</h3>
+                                </a>
+
+                                <p class="donation-description">
+                                    Mesa de madeira usada e quatro cadeiras em boas condições.
+                                </p>
+
+                                <div class="donation-location">Indaial, SC</div>
+
+                                <div class="donation-card-footer">
+                                    <div class="donor-small">
+                                        <div class="donor-avatar">JP</div>
+
+                                        <div>
+                                            <strong> João Pereira </strong>
+
+                                            <span>
+                                                <span class="icon icon-sm" data-icon="star" aria-hidden="true"></span>
+                                                4.7
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    <a href="doacao.html" class="card-details-link">
+                                        Ver detalhes
+                                        <span class="icon icon-sm" data-icon="arrow-right" aria-hidden="true"></span>
+                                    </a>
+                                </div>
+                            </div>
+                        </article>
+
+                        <!-- CARD 4 -->
+
+                        <article class="donation-list-card">
+                            <a href="doacao.html" class="donation-photo hygiene-photo">
+                                <span class="donation-category"> Higiene </span>
+
+                                <button type="button" class="btn btn-icon favorite-button"
+                                    aria-label="Adicionar aos favoritos">
+                                    <span class="icon icon-md" data-icon="heart" aria-hidden="true"></span>
+                                </button>
+
+                                <span class="photo-placeholder"> HIGIENE </span>
+                            </a>
+
+                            <div class="donation-list-content">
+                                <div class="donation-meta">
+                                    <span class="status status-available"> Disponível </span>
+
+                                    <span> Há 3 dias </span>
+                                </div>
+
+                                <a href="doacao.html">
+                                    <h3>Kits de higiene pessoal</h3>
+                                </a>
+
+                                <p class="donation-description">
+                                    Dez kits contendo sabonete, creme dental, escova e shampoo.
+                                </p>
+
+                                <div class="donation-location">Blumenau, SC</div>
+
+                                <div class="donation-card-footer">
+                                    <div class="donor-small">
+                                        <div class="donor-avatar">RF</div>
+
+                                        <div>
+                                            <strong> Rafael Ferreira </strong>
+
+                                            <span>
+                                                <span class="icon icon-sm" data-icon="star" aria-hidden="true"></span>
+                                                4.8
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    <a href="doacao.html" class="card-details-link">
+                                        Ver detalhes
+                                        <span class="icon icon-sm" data-icon="arrow-right" aria-hidden="true"></span>
+                                    </a>
+                                </div>
+                            </div>
+                        </article>
+
+                        <!-- CARD 5 -->
+
+                        <article class="donation-list-card">
+                            <a href="doacao.html" class="donation-photo toys-photo">
+                                <span class="donation-category"> Brinquedos </span>
+
+                                <button type="button" class="btn btn-icon favorite-button"
+                                    aria-label="Adicionar aos favoritos">
+                                    <span class="icon icon-md" data-icon="heart" aria-hidden="true"></span>
+                                </button>
+
+                                <span class="photo-placeholder"> BRINQUEDOS </span>
+                            </a>
+
+                            <div class="donation-list-content">
+                                <div class="donation-meta">
+                                    <span class="status status-available"> Disponível </span>
+
+                                    <span> Há 4 dias </span>
+                                </div>
+
+                                <a href="doacao.html">
+                                    <h3>Caixa com brinquedos infantis</h3>
+                                </a>
+
+                                <p class="donation-description">
+                                    Carrinhos, bonecos, jogos e brinquedos educativos.
+                                </p>
+
+                                <div class="donation-location">Timbó, SC</div>
+
+                                <div class="donation-card-footer">
+                                    <div class="donor-small">
+                                        <div class="donor-avatar">CL</div>
+
+                                        <div>
+                                            <strong> Camila Lima </strong>
+
+                                            <span>
+                                                <span class="icon icon-sm" data-icon="star" aria-hidden="true"></span>
+                                                5.0
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    <a href="doacao.html" class="card-details-link">
+                                        Ver detalhes
+                                        <span class="icon icon-sm" data-icon="arrow-right" aria-hidden="true"></span>
+                                    </a>
+                                </div>
+                            </div>
+                        </article>
+
+                        <!-- CARD 6 -->
+
+                        <article class="donation-list-card">
+                            <a href="doacao.html" class="donation-photo other-photo">
+                                <span class="donation-category"> Outros </span>
+
+                                <button type="button" class="btn btn-icon favorite-button"
+                                    aria-label="Adicionar aos favoritos">
+                                    <span class="icon icon-md" data-icon="heart" aria-hidden="true"></span>
+                                </button>
+
+                                <span class="photo-placeholder"> OUTROS </span>
+                            </a>
+
+                            <div class="donation-list-content">
+                                <div class="donation-meta">
+                                    <span class="status status-available"> Disponível </span>
+
+                                    <span> Há 5 dias </span>
+                                </div>
+
+                                <a href="doacao.html">
+                                    <h3>Material escolar</h3>
+                                </a>
+
+                                <p class="donation-description">
+                                    Cadernos, lápis, canetas, mochilas e outros materiais.
+                                </p>
+
+                                <div class="donation-location">Pomerode, SC</div>
+
+                                <div class="donation-card-footer">
+                                    <div class="donor-small">
+                                        <div class="donor-avatar">FG</div>
+
+                                        <div>
+                                            <strong> Fernanda Gomes </strong>
+
+                                            <span>
+                                                <span class="icon icon-sm" data-icon="star" aria-hidden="true"></span>
+                                                4.9
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    <a href="doacao.html" class="card-details-link">
+                                        Ver detalhes
+                                        <span class="icon icon-sm" data-icon="arrow-right" aria-hidden="true"></span>
+                                    </a>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+
+                    <!-- PAGINAÇÃO -->
+
+                    <nav
+                        class="pagination"
+                        id="donationsPagination"
+                        aria-label="Paginação das doações"
+                        hidden
+                    ></nav>
                 </div>
-              </article>
             </div>
-
-            <!-- PAGINAÇÃO -->
-
-            <div class="pagination">
-              <button type="button" disabled aria-label="Página anterior">
-                <span
-                  class="icon icon-sm"
-                  data-icon="arrow-left"
-                  aria-hidden="true"
-                ></span>
-              </button>
-
-              <button type="button" class="active" aria-current="page">
-                1
-              </button>
-
-              <button type="button">2</button>
-
-              <button type="button">3</button>
-
-              <span> ... </span>
-
-              <button type="button">12</button>
-
-              <button type="button" aria-label="Próxima página">
-                <span
-                  class="icon icon-sm"
-                  data-icon="arrow-right"
-                  aria-hidden="true"
-                ></span>
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
+        </section>
     </main>
 
+    <script src="../js/config.js"></script>
+    <script src="../js/api.js"></script>
+    <script src="../js/auth-navigation.js"></script>
     <script src="../js/script.js"></script>
     <script src="../js/donations.js"></script>
-  </body>
+</body>
+
 </html>
