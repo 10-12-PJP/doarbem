@@ -10,11 +10,11 @@ public final class DocumentoValidator {
             return false;
         }
 
-        if (documento.length() == 11) {
+        if (documento.matches("\\d{11}")) {
             return validarCpf(documento);
         }
 
-        if (documento.length() == 14) {
+        if (documento.matches("[A-Z0-9]{12}\\d{2}")) {
             return validarCnpj(documento);
         }
 
@@ -51,36 +51,54 @@ public final class DocumentoValidator {
         return digito2 == cpf.charAt(10) - '0';
     }
 
-    private static boolean validarCnpj(String cnpj) {
+     private static boolean validarCnpj(String cnpj) {
+        if (!cnpj.matches("[A-Z0-9]{12}\\d{2}")) {
+            return false;
+        }
+
+        // Mantém a rejeição a CNPJs numéricos com todos os dígitos iguais.
         if (cnpj.matches("(\\d)\\1{13}")) {
             return false;
         }
 
-        int[] pesos1 = {5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2};
-        int[] pesos2 = {6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2};
+        int[] pesosPrimeiroDigito = {
+            5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2
+        };
 
-        int soma = 0;
+        int[] pesosSegundoDigito = {
+            6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2
+        };
 
-        for (int i = 0; i < 12; i++) {
-            soma += (cnpj.charAt(i) - '0') * pesos1[i];
-        }
+        int primeiroDigito = calcularDigito(
+            cnpj.substring(0, 12),
+            pesosPrimeiroDigito
+        );
 
-        int resto = soma % 11;
-        int digito1 = resto < 2 ? 0 : 11 - resto;
-
-        if (digito1 != cnpj.charAt(12) - '0') {
+        if (primeiroDigito != cnpj.charAt(12) - '0') {
             return false;
         }
 
-        soma = 0;
+        int segundoDigito = calcularDigito(
+            cnpj.substring(0, 13),
+            pesosSegundoDigito
+        );
 
-        for (int i = 0; i < 13; i++) {
-            soma += (cnpj.charAt(i) - '0') * pesos2[i];
+        return segundoDigito == cnpj.charAt(13) - '0';
+    }
+
+    private static int calcularDigito(String caracteres, int[] pesos) {
+        int soma = 0;
+
+        for (int i = 0; i < caracteres.length(); i++) {
+            soma += converterCaractereParaValor(caracteres.charAt(i)) * pesos[i];
         }
 
-        resto = soma % 11;
-        int digito2 = resto < 2 ? 0 : 11 - resto;
+        int resto = soma % 11;
+        return resto < 2 ? 0 : 11 - resto;
+    }
 
-        return digito2 == cnpj.charAt(13) - '0';
+     //Regra oficial: valor ASCII menos 48.
+    private static int converterCaractereParaValor(char caractere) {
+        return caractere - '0';
     }
 }
