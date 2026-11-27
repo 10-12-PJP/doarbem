@@ -4,6 +4,7 @@ import br.com.doarbem.dto.AtualizarDoacaoRequestDTO;
 import br.com.doarbem.dto.ContatoResponseDTO;
 import br.com.doarbem.dto.CriarDoacaoRequestDTO;
 import br.com.doarbem.dto.DoacaoDetalheResponseDTO;
+import br.com.doarbem.dto.DoacaoProximaResponseDTO;
 import br.com.doarbem.dto.DoacaoResponseDTO;
 import br.com.doarbem.dto.InteresseResponseDTO;
 import br.com.doarbem.dto.InteresseAcaoResponseDTO;
@@ -104,6 +105,13 @@ public class DoacaoController {
 
         DoacaoModel doacao = doacaoService.buscarDisponivelPorId(id);
         return ResponseEntity.ok(paraRespostaDetalhada(doacao));
+    }
+
+    @GetMapping("/{id}/proximas")
+    public List<DoacaoProximaResponseDTO> buscarProximas(
+            @PathVariable Long id) {
+
+        return doacaoService.buscarProximas(id);
     }
 
     @GetMapping("/{id}/interesses")
