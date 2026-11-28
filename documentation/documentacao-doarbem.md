@@ -116,7 +116,7 @@ O Doador proprietário poderá editar parcialmente os dados da doação enquanto
 
 ## RF05 - Consulta pública de doações
 
-Visitantes e usuários autenticados poderão consultar doações com status DISPONIVEL. A listagem apresentará título, nome do Doador, categoria, descrição, bairro, cidade, estado, status e datas de criação e atualização. O detalhe da doação apresentará esses dados e a reputação do Doador. Imagens não serão exibidas no MVP.
+Visitantes e usuários autenticados poderão consultar doações com status DISPONIVEL. A listagem apresentará título, nome do Doador, categoria, descrição, bairro, cidade, estado, status e datas de criação e atualização. O detalhe da doação apresentará esses dados, reputação do Doador e cards com doações próximas. 
 
 CPF, CNPJ, telefone e e-mail não serão apresentados. Doações em negociação, finalizadas ou canceladas não serão exibidas na consulta pública; poderão ser consultadas por usuários autorizados nos históricos.
 
