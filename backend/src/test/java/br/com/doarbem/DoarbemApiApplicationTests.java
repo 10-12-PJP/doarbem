@@ -29,6 +29,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwsHeader;
@@ -96,6 +97,9 @@ class DoarbemApiApplicationTests {
 
     @Autowired
     private DoacaoRepository doacaoRepository;
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
 
     @Autowired
     private AvaliacaoRepository avaliacaoRepository;
@@ -3008,6 +3012,140 @@ class DoarbemApiApplicationTests {
             .andExpect(status().isForbidden());
     }
 
+    @Test
+    void deveBuscarDoacoesProximasPublicamente() throws Exception {
+        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+        String estado = estadoSemDoacoesTeste();
+        String cidade = cidadeUnicaTeste();
+        DoacaoModel atual = criarDoacaoComLocalizacaoTeste(
+            doador, "Centro", cidade, estado);
+        DoacaoModel proxima = criarDoacaoComLocalizacaoTeste(
+            doador, "Centro", cidade, estado);
+
+        mockMvc.perform(get("/api/doacoes/{id}/proximas", atual.getId()))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.length()").value(1))
+            .andExpect(jsonPath("$[0].id").value(proxima.getId()))
+            .andExpect(jsonPath("$[0].titulo").value("Doação próxima de teste"))
+            .andExpect(jsonPath("$[0].categoria").value("MOVEIS"))
+            .andExpect(jsonPath("$[0].criadoEm").exists())
+            .andExpect(jsonPath("$[0].bairro").value("Centro"))
+            .andExpect(jsonPath("$[0].cidade").value(cidade))
+            .andExpect(jsonPath("$[0].estado").value(estado))
+            .andExpect(jsonPath("$[0].status").value("DISPONIVEL"));
+    }
+
+    @Test
+    void deveRetornar404QuandoDoacaoBaseNaoExistir() throws Exception {
+        mockMvc.perform(get("/api/doacoes/{id}/proximas", Long.MAX_VALUE))
+            .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void naoDeveRetornarAPropriaDoacaoNasProximas() throws Exception {
+        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+        String estado = estadoSemDoacoesTeste();
+        String cidade = cidadeUnicaTeste();
+        DoacaoModel atual = criarDoacaoComLocalizacaoTeste(
+            doador, "Centro", cidade, estado);
+        DoacaoModel outra = criarDoacaoComLocalizacaoTeste(
+            doador, "Itoupava", cidade, estado);
+
+        mockMvc.perform(get("/api/doacoes/{id}/proximas", atual.getId()))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.length()").value(1))
+            .andExpect(jsonPath("$[0].id").value(outra.getId()));
+    }
+
+    @Test
+    void deveOrdenarDoacoesProximasPorProximidade() throws Exception {
+        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+        String estado = estadoSemDoacoesTeste();
+        String cidade = cidadeUnicaTeste();
+        DoacaoModel atual = criarDoacaoComLocalizacaoTeste(
+            doador, "Centro", cidade, estado);
+        DoacaoModel mesmaCidade = criarDoacaoComLocalizacaoTeste(
+            doador, "Itoupava", cidade, estado);
+        DoacaoModel mesmoEstado = criarDoacaoComLocalizacaoTeste(
+            doador, "Centro", "Outra cidade", estado);
+        DoacaoModel mesmoBairro = criarDoacaoComLocalizacaoTeste(
+            doador, "Centro", cidade, estado);
+
+        ajustarDataCriacaoTeste(mesmaCidade, LocalDateTime.of(2023, 1, 1, 0, 0));
+        ajustarDataCriacaoTeste(mesmoEstado, LocalDateTime.of(2024, 1, 1, 0, 0));
+        ajustarDataCriacaoTeste(mesmoBairro, LocalDateTime.of(2022, 1, 1, 0, 0));
+
+        mockMvc.perform(get("/api/doacoes/{id}/proximas", atual.getId()))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.length()").value(3))
+            .andExpect(jsonPath("$[0].id").value(mesmoBairro.getId()))
+            .andExpect(jsonPath("$[1].id").value(mesmaCidade.getId()))
+            .andExpect(jsonPath("$[2].id").value(mesmoEstado.getId()));
+    }
+
+    @Test
+    void deveLimitarTresDoacoesEOrdenarAsMaisRecentesPrimeiro() throws Exception {
+        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+        String estado = estadoSemDoacoesTeste();
+        String cidade = cidadeUnicaTeste();
+        DoacaoModel atual = criarDoacaoComLocalizacaoTeste(
+            doador, "Centro", cidade, estado);
+        DoacaoModel maisAntiga = criarDoacaoComLocalizacaoTeste(
+            doador, "Centro", cidade, estado);
+        DoacaoModel intermediaria = criarDoacaoComLocalizacaoTeste(
+            doador, "Centro", cidade, estado);
+        DoacaoModel recente = criarDoacaoComLocalizacaoTeste(
+            doador, "Centro", cidade, estado);
+        DoacaoModel maisRecente = criarDoacaoComLocalizacaoTeste(
+            doador, "Centro", cidade, estado);
+
+        ajustarDataCriacaoTeste(maisAntiga, LocalDateTime.of(2020, 1, 1, 0, 0));
+        ajustarDataCriacaoTeste(intermediaria, LocalDateTime.of(2021, 1, 1, 0, 0));
+        ajustarDataCriacaoTeste(recente, LocalDateTime.of(2022, 1, 1, 0, 0));
+        ajustarDataCriacaoTeste(maisRecente, LocalDateTime.of(2023, 1, 1, 0, 0));
+
+        mockMvc.perform(get("/api/doacoes/{id}/proximas", atual.getId()))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.length()").value(3))
+            .andExpect(jsonPath("$[0].id").value(maisRecente.getId()))
+            .andExpect(jsonPath("$[1].id").value(recente.getId()))
+            .andExpect(jsonPath("$[2].id").value(intermediaria.getId()));
+    }
+
+    @Test
+    void deveRetornarListaVaziaQuandoNaoHouverDoacoesNoMesmoEstado()
+            throws Exception {
+        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+        String estadoAtual = estadoSemDoacoesTeste();
+        String cidade = cidadeUnicaTeste();
+        DoacaoModel atual = criarDoacaoComLocalizacaoTeste(
+            doador, "Centro", cidade, estadoAtual);
+        String outroEstado = estadoSemDoacoesTeste();
+        criarDoacaoComLocalizacaoTeste(
+            doador, "Centro", "Outra cidade", outroEstado);
+
+        mockMvc.perform(get("/api/doacoes/{id}/proximas", atual.getId()))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.length()").value(0));
+    }
+
+    @Test
+    void deveIgnorarDoacoesQueNaoEstejamDisponiveis() throws Exception {
+        UsuarioModel doador = criarUsuarioTeste(TipoPerfil.DOADOR);
+        String estado = estadoSemDoacoesTeste();
+        String cidade = cidadeUnicaTeste();
+        DoacaoModel atual = criarDoacaoComLocalizacaoTeste(
+            doador, "Centro", cidade, estado);
+        DoacaoModel emNegociacao = criarDoacaoComLocalizacaoTeste(
+            doador, "Centro", cidade, estado);
+        emNegociacao.setStatus(StatusDoacao.EM_NEGOCIACAO);
+        doacaoRepository.saveAndFlush(emNegociacao);
+
+        mockMvc.perform(get("/api/doacoes/{id}/proximas", atual.getId()))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.length()").value(0));
+    }
+
     private long contarDoacoesDisponiveis() {
         return doacaoRepository
                 .findByStatus(StatusDoacao.DISPONIVEL, Pageable.unpaged())
@@ -3029,6 +3167,59 @@ class DoarbemApiApplicationTests {
         doacao.setStatus(status);
 
         return doacaoRepository.saveAndFlush(doacao);
+    }
+
+    private DoacaoModel criarDoacaoComLocalizacaoTeste(
+            UsuarioModel doador,
+            String bairro,
+            String cidade,
+            String estado) {
+
+        DoacaoModel doacao = new DoacaoModel();
+        doacao.setDoador(doador);
+        doacao.setTitulo("Doação próxima de teste");
+        doacao.setCategoria(CategoriaDoacao.MOVEIS);
+        doacao.setDescricao("Item em bom estado disponível para doação.");
+        doacao.setEstado(estado);
+        doacao.setCidade(cidade);
+        doacao.setBairro(bairro);
+        doacao.setStatus(StatusDoacao.DISPONIVEL);
+
+        return doacaoRepository.saveAndFlush(doacao);
+    }
+
+    private String estadoSemDoacoesTeste() {
+        List<String> estadosExistentes = doacaoRepository.findAll().stream()
+            .map(DoacaoModel::getEstado)
+            .toList();
+
+        for (char letra = 'A'; letra <= 'Z'; letra++) {
+            for (char digito = '0'; digito <= '9'; digito++) {
+                String candidato = "" + letra + digito;
+                if (!estadosExistentes.contains(candidato)) {
+                    return candidato;
+                }
+            }
+        }
+
+        throw new IllegalStateException(
+            "Não foi possível encontrar um estado isolado para o teste."
+        );
+    }
+
+    private String cidadeUnicaTeste() {
+        return "Cidade teste " + UUID.randomUUID();
+    }
+
+    private void ajustarDataCriacaoTeste(
+            DoacaoModel doacao,
+            LocalDateTime criadoEm) {
+
+        jdbcTemplate.update(
+            "UPDATE tb_doacoes SET criado_em = ? WHERE id = ?",
+            criadoEm,
+            doacao.getId()
+        );
     }
 
     private InteresseModel criarInteresseTeste(
