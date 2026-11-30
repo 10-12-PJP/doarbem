@@ -19,6 +19,7 @@ import org.springframework.data.jpa.domain.Specification;
 
 import br.com.doarbem.dto.AtualizarDoacaoRequestDTO;
 import br.com.doarbem.dto.CriarDoacaoRequestDTO;
+import br.com.doarbem.dto.DoacaoProximaResponseDTO;
 import br.com.doarbem.dto.HistoricoDoacaoResponseDTO;
 import br.com.doarbem.dto.InstituicaoSelecionadaDTO;
 import br.com.doarbem.model.StatusDoacao;
@@ -142,6 +143,32 @@ public class DoacaoService {
                 HttpStatus.NOT_FOUND,
                 "Doação não encontrada."
             ));
+    }
+
+    @Transactional(readOnly = true)
+    public List<DoacaoProximaResponseDTO> buscarProximas(Long doacaoId) {
+        DoacaoModel doacaoAtual = buscarDisponivelPorId(doacaoId);
+
+        return doacaoRepository.buscarProximas(
+                doacaoAtual.getId(),
+                StatusDoacao.DISPONIVEL,
+                doacaoAtual.getEstado(),
+                doacaoAtual.getCidade(),
+                doacaoAtual.getBairro(),
+                PageRequest.of(0, 3)
+            )
+            .stream()
+            .map(doacao -> new DoacaoProximaResponseDTO(
+                doacao.getId(),
+                doacao.getTitulo(),
+                doacao.getCategoria(),
+                doacao.getCriadoEm(),
+                doacao.getBairro(),
+                doacao.getCidade(),
+                doacao.getEstado(),
+                doacao.getStatus()
+            ))
+            .toList();
     }
 
     @Transactional

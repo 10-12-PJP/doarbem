@@ -646,6 +646,8 @@ document.addEventListener("keydown", (event) => {
 
     const message = document.getElementById("donationDetailMessage");
     const detailLayout = document.getElementById("donationDetailLayout");
+    const relatedSection = document.getElementById("relatedDonationsSection");
+    const relatedGrid = document.getElementById("relatedDonationsGrid");
 
     const categoryLabels = {
         ALIMENTOS: "Alimentos",
@@ -663,6 +665,15 @@ document.addEventListener("keydown", (event) => {
         CANCELADA: "Cancelada",
     };
 
+    const categoryPhotoClasses = {
+        ALIMENTOS: "food-photo",
+        ROUPAS: "clothes-photo",
+        MOVEIS: "furniture-photo",
+        HIGIENE: "hygiene-photo",
+        BRINQUEDOS: "toys-photo",
+        OUTROS: "other-photo",
+    };
+
     function setText(id, value) {
         const element = document.getElementById(id);
         if (element) element.textContent = value ?? "";
@@ -678,6 +689,84 @@ document.addEventListener("keydown", (event) => {
             dateStyle: "medium",
             timeStyle: "short",
         }).format(date);
+    }
+
+    function createRelatedDonationCard(donation) {
+        const category =
+            categoryLabels[donation.categoria] || donation.categoria || "";
+
+        const card = document.createElement("article");
+        card.className = "donation-list-card";
+
+        const photo = document.createElement("div");
+        photo.className = "donation-photo";
+        const photoClass = categoryPhotoClasses[donation.categoria];
+        if (photoClass) photo.classList.add(photoClass);
+
+        const categoryBadge = document.createElement("span");
+        categoryBadge.className = "donation-category";
+        categoryBadge.textContent = category;
+
+        const photoPlaceholder = document.createElement("span");
+        photoPlaceholder.className = "photo-placeholder";
+        photoPlaceholder.textContent = category.toLocaleUpperCase("pt-BR");
+        photo.append(categoryBadge, photoPlaceholder);
+
+        const content = document.createElement("div");
+        content.className = "donation-list-content";
+
+        const meta = document.createElement("div");
+        meta.className = "donation-meta";
+
+        const status = document.createElement("span");
+        status.className = "status status-available";
+        status.textContent = statusLabels[donation.status] || donation.status;
+
+        const date = document.createElement("span");
+        date.textContent = formatDate(donation.criadoEm);
+        meta.append(status, date);
+
+        const title = document.createElement("h3");
+        title.textContent = donation.titulo || "Doação sem título";
+
+        const location = document.createElement("div");
+        location.className = "donation-location";
+        location.textContent = [donation.bairro, donation.cidade, donation.estado]
+            .filter(Boolean)
+            .join(", ");
+
+        const link = document.createElement("a");
+        link.className = "card-details-link";
+        link.href = `doacao.html?id=${encodeURIComponent(donation.id)}`;
+        link.textContent = "Ver mais";
+
+        content.append(meta, title, location, link);
+        card.append(photo, content);
+
+        return card;
+    }
+
+    async function loadRelatedDonations(donationId) {
+        if (!relatedSection || !relatedGrid) return;
+
+        try {
+            const donations = await DoarBemApi.request(
+                `/api/doacoes/${encodeURIComponent(donationId)}/proximas`,
+                { requiresAuth: false },
+            );
+
+            if (!Array.isArray(donations) || donations.length === 0) {
+                relatedSection.hidden = true;
+                return;
+            }
+
+            relatedGrid.replaceChildren(
+                ...donations.slice(0, 3).map(createRelatedDonationCard),
+            );
+            relatedSection.hidden = false;
+        } catch {
+            relatedSection.hidden = true;
+        }
     }
 
     function initials(name) {
@@ -779,6 +868,7 @@ document.addEventListener("keydown", (event) => {
 
             if (detailLayout) detailLayout.hidden = false;
             if (message) message.hidden = true;
+            loadRelatedDonations(donationId);
         } catch (error) {
             showError(
                 error?.status === 404
